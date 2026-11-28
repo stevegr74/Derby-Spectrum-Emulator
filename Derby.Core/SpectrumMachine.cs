@@ -182,6 +182,7 @@ namespace Derby
             cpu.ReadMemory = ReadMemoryWithContention;
             cpu.InspectMemory = PeekMemory;
             cpu.ReadMemoryTimed = ReadMemoryWithContentionAtOffset;
+            cpu.ContendInternalMemoryCycles = ApplyInternalMemoryContention;
             cpu.WriteMemory = WriteMemoryWithContention;
             cpu.WriteMemoryTimed = WriteMemoryWithContentionAtOffset;
             cpu.ReadPort = ReadPortWithContention;
@@ -624,6 +625,15 @@ namespace Derby
             }
 
             return ReadMemory(addr);
+        }
+
+        private void ApplyInternalMemoryContention(ushort addr, int offsetTStates, int cycles)
+        {
+            if (!IsContendedMemoryAddress(addr))
+                return;
+
+            for (int cycle = 0; cycle < cycles; cycle++)
+                cpu.AddTStates(GetUlaContentionDelay(cpu.TStates + (ulong)(offsetTStates + cycle)));
         }
 
         private void WriteMemoryWithContention(ushort addr, byte value)

@@ -92,6 +92,40 @@ namespace Derby.Tests
             }
         }
 
+        [Theory]
+        [InlineData(SpectrumMachineModel.Spectrum48K, 0x4000, 0, 0x18, 39, true)]
+        [InlineData(SpectrumMachineModel.Spectrum128K, 0x4000, 0, 0x20, 39, true)]
+        [InlineData(SpectrumMachineModel.Spectrum48K, 0x4000, 0, 0x28, 17, false)]
+        [InlineData(SpectrumMachineModel.Spectrum128K, 0x4000, 123, 0x18, 15, true)]
+        [InlineData(SpectrumMachineModel.Spectrum48K, 0x7FFF, 0, 0x18, 18, true)]
+        [InlineData(SpectrumMachineModel.Spectrum48K, 0x8000, 0, 0x18, 12, true)]
+        public void RelativeJump_ContendsEachInternalCycleAtItsDisplacementAddress(
+            SpectrumMachineModel model, int address, int phase, byte opcode, int duration, bool taken)
+        {
+            string romFolder = CreateTempRoms();
+            try
+            {
+                var machine = new SpectrumMachine(romFolder);
+                machine.Reset(model);
+                machine.PokeMemory((ushort)address, opcode);
+                machine.PokeMemory((ushort)(address + 1), 0xFE);
+                machine.Cpu.Regs.PC = (ushort)address;
+                machine.Cpu.Regs.F = 0;
+                int start = UlaTimingProfile.ForModel(model).ContentionStartTState;
+                machine.SetSnapshotResumeFramePhase(start + phase);
+
+                ulong before = machine.Cpu.TStates;
+                machine.ExecuteTimeSlice(1);
+
+                Assert.Equal((ulong)duration, machine.Cpu.TStates - before);
+                Assert.Equal((ushort)(taken ? address : address + 2), machine.Cpu.Regs.PC);
+            }
+            finally
+            {
+                Directory.Delete(romFolder, true);
+            }
+        }
+
         [Fact]
         public void Contended48kMemoryAccess_Uses_The_48k_Ula_Window()
         {

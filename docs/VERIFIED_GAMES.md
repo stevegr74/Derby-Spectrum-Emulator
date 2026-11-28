@@ -274,7 +274,7 @@ that every level, control path, or hardware edge case has been tested.
 | 🟢 | Iron Maiden (SSC) | `.sna` | Restores to the selector; pressing `P` opens the picture and scroller. Audio was not verified (`ironmaid (SSC).sna`) |
 | 🟢 | Judgement Day 3 (Pentagram) | `.z80` | Runs the animated intro and credits |
 | 🟢 | Just For Fun | `.sna` | Restores to the illustrated prompt and responds to Space (`justfun.sna`) |
-| 🟠 | [Overscan (Busy)](https://busy.speccy.cz/tvorba/overscan.htm) | `.tap` | Original 128K renders animated stripes across the picture and border. Stock 48K rejects the machine and does not show the stripe effect; the author lists 48K with an AY add-on |
+| 🟢 | [Overscan (Busy)](https://busy.speccy.cz/tvorba/overscan.htm) | `.tap` | Press Enter to reach the animated stripes across the picture and border in stock 48K, 48K with Melodik-compatible AY enabled for diagnostic testing, and original 128K. AY is needed for music, not for the raster effect |
 | 🟢 | Rent | `.sna` | Renders the street scene and title (`rent.sna`) |
 | 🟢 | Strip | `.sna` | Restores and displays the artwork (`strip_d.sna`) |
 | 🟢 | The Beeper Demo (Mister Beep) | `.tap` | 48K reaches the music prompt and plays unclipped beeper audio. Later parts were not checked |

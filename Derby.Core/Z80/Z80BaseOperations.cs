@@ -99,13 +99,7 @@ namespace Derby.Z80
                 }
             };
 
-            opcodeTable[0x18] = () => // JR e
-            {
-                sbyte e = (sbyte)FetchByte();
-                Regs.PC = (ushort)(Regs.PC + e);
-                Memptr = Regs.PC;
-                TStates += 12;
-            };
+            opcodeTable[0x18] = () => JRcc(true); // JR e
 
             opcodeTable[0x20] = () => JRcc((Regs.F & 0x40) == 0); // JR NZ
             opcodeTable[0x28] = () => JRcc((Regs.F & 0x40) != 0); // JR Z
@@ -468,6 +462,8 @@ namespace Derby.Z80
             sbyte e = (sbyte)FetchByte();
             if (condition)
             {
+                // The displacement address remains on the bus for five internal cycles.
+                ContendInternalMemoryCycles?.Invoke((ushort)(Regs.PC - 1), instructionFetchOffsetTStates, 5);
                 Regs.PC = (ushort)(Regs.PC + e);
                 Memptr = Regs.PC;
                 TStates += 12;

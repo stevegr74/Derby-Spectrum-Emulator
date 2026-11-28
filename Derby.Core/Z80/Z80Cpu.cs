@@ -15,6 +15,7 @@ namespace Derby.Z80
         public Func<ushort, byte>? InspectMemory { get; set; }
         internal Action<ushort>? BeforeOpcodeFetch { get; set; }
         public Func<ushort, int, byte>? ReadMemoryTimed { get; set; }
+        internal Action<ushort, int, int>? ContendInternalMemoryCycles { get; set; }
         public Action<ushort, byte> WriteMemory { get; set; } = (_, _) => { };
         public Action<ushort, byte, int>? WriteMemoryTimed { get; set; }
         public Func<ushort, byte> ReadPort { get; set; } = _ => 0xFF;

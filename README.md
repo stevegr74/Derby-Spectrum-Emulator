@@ -361,7 +361,8 @@ with `mousetype=frame:off|amx|kempston`.
 
 The [ULA timing validation runbook](test-assets/ula/README.md) records how the
 48K/128K Timing Test and floating-bus diagnostics are run without redistributing
-their GPL-licensed media.
+their GPL-licensed media. It also records how Overscan checks machine timing
+and which diagnostics were rerun after the taken-`JR` contention fix.
 
 The headless harness also supports a read-only +D drive with the 8 KB
 G+DOS ROM and 80-track double-sided `.mgt` images. On original 128K, choose
@@ -385,6 +386,7 @@ A dedicated headless runner is included for CPU validation:
 
 ```text
 dotnet run -c Release --project Derby.Z80Compliance -- test-assets/z80/zexdoc.com 7000000000
+dotnet run -c Release --project Derby.Z80Compliance -- test-assets/z80/zexall.com 7000000000
 ```
 
 Notes:

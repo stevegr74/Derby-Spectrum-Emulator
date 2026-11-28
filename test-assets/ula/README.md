@@ -53,6 +53,21 @@ published Timing Test 0.3 reference captures pixel-for-pixel after excluding
 only their outer capture margins. Test 8 completed with a zero-delay matrix on
 the default uncontended 128K page.
 
+## Overscan Machine Detection
+
+Busy's unmodified Overscan TAP identifies the ULA by counting a loop in
+contended RAM between IM 2 interrupts. Both stock 48K and 48K with a
+Melodik-compatible AY produced an out-of-range `BC=0x0DB3` before the fix.
+Applying contention to each of the five internal taken-`JR` cycles at the
+displacement address gives `BC=0x0C33` in the tested 48K runs. Both select the
+48K raster path. Original 128K also reaches the stripe effect. These are
+emulator traces, not hardware counter measurements.
+
+After the change, Float48K, Float128K, and Timing Test cases 0, 2, and 4
+(contended NOP, `IN $00FE`, and `IN $7FFE`) for both models still matched
+their reference output pixel for pixel, excluding the outer capture margins.
+Busy's Border Demo also produced the same frame before and after the change.
+
 ## 128K EAR Sync Probe
 
 ```text
