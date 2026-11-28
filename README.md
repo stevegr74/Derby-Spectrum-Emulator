@@ -398,8 +398,8 @@ Notes:
 
 ## Roadmap
 
-Milestone numbers record delivery order. Completed milestones remain regression
-baselines, not claims of universal compatibility.
+Completed milestones record delivery order and remain regression baselines, not
+claims of universal compatibility. Planned milestones are not scheduled.
 
 | Milestone | Status | Outcome |
 | --- | --- | --- |
@@ -437,6 +437,11 @@ baselines, not claims of universal compatibility.
 | 32 | Complete | Stopped tape scrubbing and a host-only audio preview |
 | 33 | Complete | Digital, Soft CRT, and PAL TV display filters with independent size and filter shortcuts |
 | 34 | Complete | Searchable local Game Library with persistent recents and the existing tape, snapshot, recording, and disk workflows |
+| 35 | Planned | Linux desktop v1: standalone desktop project with keyboard input, audio, snapshots, and tape controls |
+| 36 | Planned | Web player v1: browser frontend using the shared C# core through WebAssembly, with local media selection and on-screen playback controls |
+
+The Linux desktop and web player will be separate runnable projects in this
+repository, sharing `Derby.Core` and leaving the existing Windows app unchanged.
 
 Detailed completion evidence is retained in [Milestone History](docs/MILESTONE_HISTORY.md).
 
@@ -451,7 +456,6 @@ Detailed completion evidence is retained in [Milestone History](docs/MILESTONE_H
   [Verified Games And Media](docs/VERIFIED_GAMES.md).
 - Extend PAL TV validation from a documented 128K composite ROM-menu photograph to a calibrated capture of the full colour range and transitions. The filters are visual approximations, not measured composite or RF signal models.
 - Optional artwork grid for the Game Library; retain the searchable file list and existing pickers
-- Additional platform frontends, including a browser/WebAssembly adapter using the established headless engine boundary
 
 ---
 
