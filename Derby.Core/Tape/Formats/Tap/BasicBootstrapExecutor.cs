@@ -1788,6 +1788,32 @@ namespace Derby.Tape
                 return TouchesProtectedInterpreterHandoff(parsedLines, startLineIndex);
             }
 
+            internal static bool HasBasicContinuationAfterUsr(byte[] program, ushort programLength, ushort autoStartLine)
+            {
+                bool sawUsr = false;
+                foreach (BasicLine line in ParseLinesFromData(program, programLength))
+                {
+                    if (line.Number < autoStartLine)
+                        continue;
+
+                    foreach (List<string> statement in line.Statements)
+                    {
+                        if (statement.Count == 0)
+                            continue;
+                        if (statement[0] == "REM")
+                            break;
+                        if (statement[0] == "DATA")
+                            continue;
+                        if (sawUsr)
+                            return true;
+
+                        sawUsr = statement.Count >= 3 && statement[0] == "RANDOMIZE" && statement[1] == "USR";
+                    }
+                }
+
+                return false;
+            }
+
             public static bool HasMachineCodeHandoffData(
                 byte[] programData,
                 ushort programLength,

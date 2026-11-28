@@ -264,15 +264,20 @@ that every level, control path, or hardware edge case has been tested.
 | 🟢 | Xenon | `.z80` | Snapshot reaches the control-selection screen and remains stable |
 | 🟢 | Xevious | `.sna` | Snapshot reaches the high-score/title screen and remains stable |
 
-## Demo And Music Snapshots
+## Demos And Music
 
 | Status | Title / release | Format | Verified checkpoint and notes |
 | :---: | --- | --- | --- |
+| 🟢 | AY 3 Demo (Trash Soft) | `.z80` | Original 128K reaches the animated analyzer and produces unclipped AY audio. Frame stepping and 1 ms and 8 ms slices yield identical sample counts and signal statistics |
+| 🟢 | AY 3-8910 Demo (John Dalthon) | `.z80` | Original 128K reaches the illustrated Part Two screen and produces unclipped AY audio |
+| 🟢 | [Border Demo (Busy)](https://busy.speccy.cz/tvorba/bordemo.htm) | `.tap` | Normal Load Tape runs in 48K through the ROM-driven BASIC path. The opening coloured border stripes match the forced ROM run pixel for pixel; a keypress advances to the next effect. The demo targets 48K |
 | 🟢 | Iron Maiden (SSC) | `.sna` | Restores to the selector; pressing `P` opens the picture and scroller. Audio was not verified (`ironmaid (SSC).sna`) |
 | 🟢 | Judgement Day 3 (Pentagram) | `.z80` | Runs the animated intro and credits |
 | 🟢 | Just For Fun | `.sna` | Restores to the illustrated prompt and responds to Space (`justfun.sna`) |
+| 🟠 | [Overscan (Busy)](https://busy.speccy.cz/tvorba/overscan.htm) | `.tap` | Original 128K renders animated stripes across the picture and border. Stock 48K rejects the machine and does not show the stripe effect; the author lists 48K with an AY add-on |
 | 🟢 | Rent | `.sna` | Renders the street scene and title (`rent.sna`) |
 | 🟢 | Strip | `.sna` | Restores and displays the artwork (`strip_d.sna`) |
+| 🟢 | The Beeper Demo (Mister Beep) | `.tap` | 48K reaches the music prompt and plays unclipped beeper audio. Later parts were not checked |
 | 🟢 | Waiter, Waiter | `.sna` | Runs the comic-panel display and scrolling text (`waiter.sna`) |
 | 🟢 | Wicked | `.sna` | Completes decrunching and runs the animated ribbon effect with audio output (`wicked.sna`) |
 | 🟢 | Yazz (Alfa Soft) | `.z80` | Runs the title display with audio output |

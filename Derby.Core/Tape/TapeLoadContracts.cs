@@ -87,7 +87,8 @@ namespace Derby.Tape
         LineZeroContinuationRequiresNativeLoad,
         CodeLoadCrossesBasicRamTop,
         ProtectedMachineCodeHandoffRequiresNativeLoad,
-        ScreenLoadOverridesHeaderAddress
+        ScreenLoadOverridesHeaderAddress,
+        BasicContinuationAfterUsrRequiresRom
     }
 
     public sealed class TapeLoadPlan

@@ -109,6 +109,14 @@ namespace Derby.Tape
                         "Standard tape contains a protected or chained loader stage that requires mounted LOAD semantics.");
                 }
 
+                if (canStartNativeRom && TapLoader.LeadingBasicContinuesAfterUsr(blocks))
+                {
+                    return new TapeLoadPlan(
+                        TapeLoadStrategy.RomBootstrapMounted,
+                        TapeLoadPlanReason.BasicContinuationAfterUsrRequiresRom,
+                        "The BASIC program continues after USR; leave the call and return under ROM control.");
+                }
+
                 if (TapLoader.HasTrailingCodeOverlappingBootstrapEntry(machine, blocks, use128kMode))
                 {
                     return new TapeLoadPlan(

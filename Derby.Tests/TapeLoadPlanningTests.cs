@@ -324,6 +324,47 @@ namespace Derby.Tests
         }
 
         [Theory]
+        [InlineData(SpectrumMachineModel.Spectrum48K, false, false)]
+        [InlineData(SpectrumMachineModel.Spectrum48K, true, false)]
+        [InlineData(SpectrumMachineModel.Spectrum48K, true, true)]
+        [InlineData(SpectrumMachineModel.Spectrum128K, true, true)]
+        public void StandardTape_UsesRomToContinueBasicAfterReturningUsr(
+            SpectrumMachineModel model, bool continues, bool nextLine)
+        {
+            var machine = new SpectrumMachine(Path.Combine(AppContext.BaseDirectory, "ROMs"));
+            machine.Reset(model);
+            byte[] poke = [244, .. Ascii("36864"), .. NumberMarker(36864), (byte)',', .. Ascii("42"), .. NumberMarker(42)];
+            byte[] usr = [249, 192, .. Ascii("32768"), .. NumberMarker(32768)];
+            byte[] load = BuildBasicLine(10, Token(239), QuoteQuote(), Token(175));
+            byte[] program = continues && nextLine
+                ? BuildBasicProgram(load, BuildBasicLine(20, usr), BuildBasicLine(30, poke))
+                : BuildBasicProgram(load, BuildBasicLine(20, continues ? [.. usr, (byte)':', .. poke] : usr),
+                    BuildBasicLine(30, Token(228), Ascii("42"), NumberMarker(42)),
+                    BuildBasicLine(40, Token(234), Ascii("end")));
+            IReadOnlyList<TapeBlock> blocks = TapLoader.ParseBlocks(BuildTap(
+                BuildHeaderBlock(0, "BOOT", (ushort)program.Length, 10, (ushort)program.Length),
+                BuildDataBlock(program),
+                BuildHeaderBlock(3, "CODE", 6, 0x8000, 0),
+                BuildDataBlock([0x3E, 0xA5, 0x32, 0x01, 0x90, 0xC9])));
+
+            TapeLoadPlan plan = TapeLoadPlanner.Create(machine, blocks);
+            if (!continues)
+            {
+                Assert.Equal(TapeLoadStrategy.FullFakeLoad, plan.Strategy);
+                return;
+            }
+
+            Assert.Equal(TapeLoadPlanReason.BasicContinuationAfterUsrRequiresRom, plan.ReasonCode);
+            TapeExecutionResult result = TapLoader.ExecutePlan(machine, "returning-usr.tap", blocks, plan);
+            Assert.Equal(2, result.ConsumedBlockCount);
+            for (int frame = 0; frame < 500 && machine.PeekMemory(0x9000) != 42; frame++)
+                machine.ExecuteFrame();
+
+            Assert.Equal((byte)0xA5, machine.PeekMemory(0x9001));
+            Assert.Equal((byte)42, machine.PeekMemory(0x9000));
+        }
+
+        [Theory]
         [InlineData(0x8000, TapeLoadStrategy.RomBootstrapMounted, TapeLoadPlanReason.TrailingCodeOverlapsBootstrapEntry)]
         [InlineData(0x9000, TapeLoadStrategy.FullFakeLoad, TapeLoadPlanReason.StandardTapeFullyAccelerated)]
         public void CreateExecutionPlan_DoesNotPreloadTrailingCodeOverBootstrapEntry(
