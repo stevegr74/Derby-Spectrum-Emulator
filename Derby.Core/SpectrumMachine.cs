@@ -1393,6 +1393,9 @@ namespace Derby
                 return true;
             }
 
+            if (nextOpcode == 0x1F && IsCountedKeyboardBitRead(pc))
+                return true;
+
             if (nextOpcode == 0x2F) // CPL is commonly used before testing active-low keys.
             {
                 pc++;
@@ -1402,6 +1405,33 @@ namespace Derby
             byte immediate = PeekMemory((ushort)(pc + 1));
             return (nextOpcode == 0xE6 && (immediate & 0x40) == 0) ||
                    (nextOpcode == 0xF6 && (immediate & 0x40) != 0);
+        }
+
+        private bool IsCountedKeyboardBitRead(ushort pc)
+        {
+            // RRA / DEC C / JR NZ selects one keyboard bit via carry. The
+            // routine must return directly to a carry-dependent branch.
+            if (cpu.Regs.C is < 1 or > 5 ||
+                PeekMemory((ushort)(pc - 2)) != 0xDB ||
+                (PeekMemory((ushort)(pc - 1)) & 1) != 0 ||
+                PeekMemory((ushort)(pc + 1)) != 0x0D ||
+                PeekMemory((ushort)(pc + 2)) != 0x20 ||
+                PeekMemory((ushort)(pc + 3)) != 0xFC)
+                return false;
+
+            ushort cursor = (ushort)(pc + 4);
+            ushort stack = cpu.Regs.SP;
+            for (int saved = 0; saved < 3 && PeekMemory(cursor) is 0xC1 or 0xD1 or 0xE1; saved++)
+            {
+                cursor++;
+                stack += 2;
+            }
+
+            if (PeekMemory(cursor) != 0xC9)
+                return false;
+
+            ushort caller = (ushort)(PeekMemory(stack) | (PeekMemory((ushort)(stack + 1)) << 8));
+            return PeekMemory(caller) is 0x30 or 0x38 or 0xD2 or 0xDA;
         }
 
         private void UpdateAutomaticTapeStopAtFrameBoundary()

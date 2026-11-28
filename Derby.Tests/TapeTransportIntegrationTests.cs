@@ -264,6 +264,55 @@ namespace Derby.Tests
             }
         }
 
+        [Theory]
+        [InlineData(1, true, true)]
+        [InlineData(5, true, true)]
+        [InlineData(7, true, false)]
+        [InlineData(5, false, false)]
+        public void Machine_AutoStopsTape_WhenCountedRotateReturnsAKeyboardBit(
+            byte rotations, bool carryCaller, bool stops)
+        {
+            string tempFolder = CreateTempRoms();
+            try
+            {
+                var machine = new SpectrumMachine(tempFolder);
+                TapeBlock block = TapeBlock.CreateData(
+                    BuildDataBlock(new byte[] { 1, 2, 3, 4 }), 2168, 60000, 667, 735, 855, 1710, 8, 1000);
+                machine.MountTape(new MountedTape("keyboard-bit.tap", new[] { block }));
+
+                ushort pc = 0x8000;
+                for (int read = 0; read < 96; read++)
+                {
+                    machine.PokeMemory(pc++, 0xDB);
+                    machine.PokeMemory(pc++, 0xFE);
+                }
+
+                WriteCode(pc, [0xC3, 0x00, 0x81]);
+                WriteCode(0x8100, carryCaller
+                    ? [0xCD, 0x20, 0x81, 0xD2, 0x00, 0x81, 0xC3, 0x00, 0x81]
+                    : [0xCD, 0x20, 0x81, 0xE6, 0x40, 0xC3, 0x00, 0x81]);
+                WriteCode(0x8120,
+                    [0xC5, 0x0E, rotations, 0x3E, 0x7F, 0xDB, 0xFE, 0x1F, 0x0D, 0x20, 0xFC, 0xC1, 0xC9]);
+                machine.Cpu.Regs.SP = 0x9000;
+                machine.Cpu.Regs.PC = 0x8000;
+
+                for (int frame = 0; frame < 5; frame++)
+                    machine.ExecuteFrame();
+
+                Assert.Equal(stops ? TapeTransportState.Stopped : TapeTransportState.Playing, machine.TapeTransportState);
+
+                void WriteCode(ushort address, byte[] bytes)
+                {
+                    foreach (byte value in bytes)
+                        machine.PokeMemory(address++, value);
+                }
+            }
+            finally
+            {
+                Directory.Delete(tempFolder, true);
+            }
+        }
+
         [Fact]
         public void Machine_AutoStopsTape_WhenKeyboardLoopForcesEarBitHighWithOr()
         {
