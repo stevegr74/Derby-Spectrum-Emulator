@@ -64,8 +64,10 @@ debugger, and a checksum-aware Poke Manager. ZEXDOC and ZEXALL pass in the
 headless compliance runner, although no CPU suite proves every interaction with
 the surrounding hardware.
 
-Manually tested titles, formats, and reached checkpoints are tracked in
-[Verified Games And Media](docs/VERIFIED_GAMES.md).
+Tested titles, formats, and reached checkpoints are tracked in
+[Verified Games And Media](docs/VERIFIED_GAMES.md). The 13-demo baseline is
+verified, covering 48K and original 128K raster effects, beeper and AY audio,
+and interactive controls where applicable.
 
 Current limitations and active work:
 
@@ -453,7 +455,7 @@ Detailed completion evidence is retained in [Milestone History](docs/MILESTONE_H
 ## Longer-Term Improvements
 
 - Broader +D controller and disk compatibility beyond read-only drive 1. Reference: [MGT filesystem](https://sinclair.wiki.zxnet.co.uk/wiki/MGT_filesystem).
-- Demo compatibility beyond the current validation matrix
+- Extend demo compatibility testing beyond the verified baseline.
 - Broader real-game validation. The partial Ninja Warriors tape variants and
   Monkey Island gameplay-triggered +D disk swap remain parked; see
   [Verified Games And Media](docs/VERIFIED_GAMES.md).
