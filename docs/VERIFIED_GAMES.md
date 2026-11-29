@@ -277,7 +277,7 @@ that every level, control path, or hardware edge case has been tested.
 | 🟢 | [Overscan (Busy)](https://busy.speccy.cz/tvorba/overscan.htm) | `.tap` | Press Enter to reach the animated stripes across the picture and border in stock 48K, 48K with Melodik-compatible AY enabled for diagnostic testing, and original 128K. AY is needed for music, not for the raster effect |
 | 🟢 | Rent | `.sna` | Renders the street scene and title (`rent.sna`) |
 | 🟢 | Strip | `.sna` | Restores and displays the artwork (`strip_d.sna`) |
-| 🟢 | The Beeper Demo (Mister Beep) | `.tap` | 48K reaches the music prompt and plays unclipped beeper audio. Later parts were not checked |
+| 🟢 | The Beeper Demo (Mister Beep) | `.tap` | All ten parts load in stock 48K, including the digital part and the automatic finale. At each music prompt, stop the tape with `F5`, press `M` to play, then silence the music and press `Q` followed by `F5` to load the next part. Leaving the tape running can skip the next record. From matching checkpoints, about five seconds per part produced identical beeper edges and unclipped PCM with frame stepping and 1 ms and 8 ms slices. The tape ends cleanly |
 | 🟢 | Waiter, Waiter | `.sna` | Runs the comic-panel display and scrolling text (`waiter.sna`) |
 | 🟢 | Wicked | `.sna` | Completes decrunching and runs the animated ribbon effect with audio output (`wicked.sna`) |
 | 🟢 | Yazz (Alfa Soft) | `.z80` | Runs the title display with audio output |
