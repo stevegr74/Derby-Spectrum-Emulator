@@ -133,9 +133,6 @@ namespace Derby
                     machine.ConfigureFor48kSnapshot(borderColor, hardwareModel.Value);
                 else
                     ConfigureForEmbedded48kSnapshot(machine, borderColor, hardwareFlags);
-
-                if (additionalHeaderLength >= 23 && machine.HasAyHardware)
-                    RestoreAyState(machine, data, additionalHeaderOffset);
             }
             else if (Is128kHardware(additionalHeaderLength, hardwareMode))
             {
@@ -147,6 +144,9 @@ namespace Derby
                 throw new InvalidOperationException(
                     $"This .z80 hardware mode is not supported yet (headerLength={additionalHeaderLength}, hardwareMode={hardwareMode}).");
             }
+
+            if (additionalHeaderLength >= 23 && machine.HasAyHardware)
+                RestoreAyState(machine, data, additionalHeaderOffset);
 
             FinalizeLoad(machine, iff1, iff2, interruptMode);
         }
@@ -163,9 +163,8 @@ namespace Derby
 
         private static void RestoreAyState(SpectrumMachine machine, byte[] data, int additionalHeaderOffset)
         {
-            byte selectedRegister = data[additionalHeaderOffset + 6];
-            if (selectedRegister > 15)
-                throw new InvalidOperationException(".z80 snapshot selects an invalid AY register.");
+            // The header stores the last port output, not just the register nibble.
+            byte selectedRegister = (byte)(data[additionalHeaderOffset + 6] & 0x0F);
 
             byte[] registers = new byte[16];
             Buffer.BlockCopy(data, additionalHeaderOffset + 7, registers, 0, registers.Length);

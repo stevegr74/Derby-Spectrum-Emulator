@@ -396,6 +396,43 @@ namespace Derby.Tests
             }
         }
 
+        [Theory]
+        [InlineData(23, 3, 0xD8)]
+        [InlineData(31, 3, 0xD8)]
+        [InlineData(54, 4, 8)]
+        [InlineData(55, 4, 8)]
+        public void LoadExtendedZ80_128k_RestoresAyBeforeFirstInstruction(int headerLength, int hardwareMode, int lastAyOut)
+        {
+            string tempFolder = CreateTempRoms();
+            try
+            {
+                var pages = Enumerable.Range(3, 8).Select(page => (page, new byte[RamBankSize])).ToArray();
+                byte[] data = BuildExtendedSnapshot(headerLength, (byte)hardwareMode, 0x10, false, pages);
+                data[38] = (byte)lastAyOut;
+                data[39] = 0x34;
+                data[40] = 0x02;
+                data[46] = 0x3E;
+                data[47] = 0x0F;
+
+                var machine = new SpectrumMachine(tempFolder);
+                Z80SnapshotLoader.Load(machine, data);
+
+                Assert.True(machine.HasAyHardware);
+                Assert.Equal((byte)8, machine.Ay.CurrentRegister);
+                Assert.Equal((byte)0x0F, machine.DebugReadPort(0xFFFD));
+                Assert.Equal((byte)0x34, machine.Ay.ReadRegister(0));
+
+                machine.ExecuteFrame();
+                var audio = machine.DrainAudioFrame();
+                Assert.Empty(audio.AyWrites);
+                Assert.Contains(new Audio.MixedSampleGenerator(44100).GenerateFrameSamples(audio), sample => sample != 0);
+            }
+            finally
+            {
+                Directory.Delete(tempFolder, true);
+            }
+        }
+
         [Fact]
         public void LoadZ80v3_128k_With_31_Byte_Header_Loads_Generic_128k_Path()
         {

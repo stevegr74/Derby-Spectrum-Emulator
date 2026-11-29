@@ -317,6 +317,7 @@ Current snapshot status:
   - v1 loading implemented
   - v2/v3 page-block support implemented
   - 128K paging and RAM-bank restoration supported for applicable v2/v3 snapshots
+  - saved AY registers and the selected register are restored for extended snapshots with compatible AY hardware, including 128K
   - interrupt state and interrupt mode restored from snapshot metadata
   - 48K-layout v1/v2/v3 snapshots retain 48K memory and timing; selected 128K mode or the extended-header Melodik flag provides compatible AY audio, while unsupported Fuller routing is rejected
 
