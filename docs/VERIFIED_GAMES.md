@@ -279,7 +279,7 @@ that every level, control path, or hardware edge case has been tested.
 | 🟢 | Strip | `.sna` | Restores and displays the artwork (`strip_d.sna`) |
 | 🟢 | The Beeper Demo (Mister Beep) | `.tap` | All ten parts load in stock 48K, including the digital part and the automatic finale. At each music prompt, stop the tape with `F5`, press `M` to play, then silence the music and press `Q` followed by `F5` to load the next part. Leaving the tape running can skip the next record. From matching checkpoints, about five seconds per part produced identical beeper edges and unclipped PCM with frame stepping and 1 ms and 8 ms slices. The tape ends cleanly |
 | 🟢 | Waiter, Waiter | `.sna` | Runs the comic-panel display and scrolling text (`waiter.sna`) |
-| 🟢 | Wicked | `.sna` | Completes decrunching and runs the animated ribbon effect with audio output (`wicked.sna`) |
+| 🟢 | [Wicked (Cat-Man)](https://worldofspectrum.net/item/0007847/) | `.sna`, `.z80` | In stock 48K, the single ribbon gives way to several animated ribbons after a short beeper passage; the later animation continues silently. `wicked.sna` produced identical raster frames, beeper edge timings and unclipped PCM across frame stepping and 1 ms and 8 ms slices over 18,000 frames. The archived `.z80` matched the visuals and beeper edge count in a 9,000-frame cross-check |
 | 🟢 | Yazz (Alfa Soft) | `.z80` | Runs the title display with audio output |
 
 ## Disk Images
