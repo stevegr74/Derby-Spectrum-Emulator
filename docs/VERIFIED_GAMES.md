@@ -272,7 +272,7 @@ that every level, control path, or hardware edge case has been tested.
 | 🟢 | AY 3-8910 Demo (John Dalthon) | `.z80` | Original 128K reaches the illustrated Part Two screen and produces unclipped AY audio |
 | 🟢 | [Border Demo (Busy)](https://busy.speccy.cz/tvorba/bordemo.htm) | `.tap` | Normal Load Tape runs in 48K through the ROM-driven BASIC path. The opening coloured border stripes match the forced ROM run pixel for pixel; a keypress advances to the next effect. The demo targets 48K |
 | 🟢 | Iron Maiden (SSC) | `.sna` | Restores to the selector; pressing `P` opens the picture and scroller. Audio was not verified (`ironmaid (SSC).sna`) |
-| 🟢 | Judgement Day 3 (Pentagram) | `.z80` | Runs the animated intro and credits |
+| 🟢 | Judgement Day 3 (Pentagram) | `.z80` | The snapshot restores as original 128K. Press Space to advance from the animated credits through the chart pages and back to the first chart. The animated title and scrolling commentary render throughout. Frame stepping and 1 ms and 8 ms slices with frame-aligned input produced identical raster frames and unclipped AY audio over 12,650 frames |
 | 🟢 | Just For Fun | `.sna` | Restores to the illustrated prompt and responds to Space (`justfun.sna`) |
 | 🟢 | [Overscan (Busy)](https://busy.speccy.cz/tvorba/overscan.htm) | `.tap` | Press Enter to reach the animated stripes across the picture and border in stock 48K, 48K with Melodik-compatible AY enabled for diagnostic testing, and original 128K. AY is needed for music, not for the raster effect |
 | 🟢 | Rent | `.sna` | Renders the street scene and title (`rent.sna`) |
