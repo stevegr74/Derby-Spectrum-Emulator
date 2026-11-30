@@ -265,6 +265,29 @@ namespace Derby.Tests
             Assert.Equal(expected, TapLoader.HasHeaderlessStandardDataAfterHeaderedPrefix(blocks));
         }
 
+        [Theory]
+        [InlineData(SpectrumMachineModel.Spectrum48K)]
+        [InlineData(SpectrumMachineModel.Spectrum128K)]
+        public void HeaderlessContinuation_PreservesNativeLoadEvenForSupportedBootstrap(SpectrumMachineModel model)
+        {
+            var machine = new SpectrumMachine(Path.Combine(AppContext.BaseDirectory, "ROMs"));
+            machine.Reset(model);
+            byte[] program = BuildBasicProgram(
+                BuildBasicLine(10, Token(239), QuoteQuote(), Token(175)),
+                BuildBasicLine(20, Token(249), Token(192), Ascii("36864"), NumberMarker(36864)));
+            IReadOnlyList<TapeBlock> blocks = TapLoader.ParseBlocks(BuildTap(
+                BuildHeaderBlock(0, "BOOT", (ushort)program.Length, 10, (ushort)program.Length),
+                BuildDataBlock(program),
+                BuildHeaderBlock(3, "CODE", 1, 0x9000, 0),
+                BuildDataBlock(new byte[] { 0xC9 }),
+                BuildDataBlock(new byte[] { 0x42 })));
+
+            TapeLoadPlan plan = TapeLoadPlanner.Create(machine, blocks);
+            Assert.Equal(TapeLoadPlanReason.HeaderlessContinuationRequiresNativeLoad, plan.ReasonCode);
+            Assert.Equal(TapeLoadStrategy.RomBootstrapMounted, plan.Strategy);
+            Assert.Equal(0, TapLoader.ExecutePlan(machine, "headerless-continuation.tap", blocks, plan).ConsumedBlockCount);
+        }
+
         [Fact]
         public void WorkspaceReplacingLoad_UsesNative48BasicWithoutSwitching128kModel()
         {

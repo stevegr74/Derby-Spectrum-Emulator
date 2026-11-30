@@ -428,20 +428,22 @@ namespace Derby.Tests
         }
 
         [Theory]
-        [InlineData(SpectrumMachineModel.Spectrum48K)]
-        [InlineData(SpectrumMachineModel.Spectrum128K)]
-        public void LoadWithPolicy_NumberedBasicChainingToLineZero_UsesNativeRomLoad(
-            SpectrumMachineModel model)
+        [InlineData(SpectrumMachineModel.Spectrum48K, 10)]
+        [InlineData(SpectrumMachineModel.Spectrum128K, 10)]
+        [InlineData(SpectrumMachineModel.Spectrum48K, 0)]
+        [InlineData(SpectrumMachineModel.Spectrum128K, 0)]
+        public void LoadWithPolicy_BasicAutorunChainingToLineZero_UsesNativeRomLoad(
+            SpectrumMachineModel model, ushort startLine)
         {
             string path = Path.Combine(Path.GetTempPath(), $"line-zero-continuation-{Guid.NewGuid():N}.tzx");
             try
             {
-                byte[] bootstrap = BuildBasicProgram(BuildBasicLine(10, Token(239), Ascii("\"\"")));
+                byte[] bootstrap = BuildBasicProgram(BuildBasicLine(startLine, Token(239), Ascii("\"\"")));
                 byte[] continuation = BuildBasicProgram(BuildBasicLine(0,
                     Token(244), Ascii("32768"), NumberMarker(32768), Ascii(","), Ascii("42"), NumberMarker(42)));
 
                 File.WriteAllBytes(path, BuildTzx(
-                    BuildStandardSpeedDataBlock(BuildSpectrumHeaderBlock(0, "BOOT", (ushort)bootstrap.Length, 10, (ushort)bootstrap.Length), pauseMs: 1000),
+                    BuildStandardSpeedDataBlock(BuildSpectrumHeaderBlock(0, "BOOT", (ushort)bootstrap.Length, startLine, (ushort)bootstrap.Length), pauseMs: 1000),
                     BuildStandardSpeedDataBlock(BuildSpectrumDataBlock(bootstrap), pauseMs: 1000),
                     BuildStandardSpeedDataBlock(BuildSpectrumHeaderBlock(0, "NEXT", (ushort)continuation.Length, 0, (ushort)continuation.Length), pauseMs: 1000),
                     BuildStandardSpeedDataBlock(BuildSpectrumDataBlock(continuation), pauseMs: 1000),
@@ -465,6 +467,24 @@ namespace Derby.Tests
             {
                 File.Delete(path);
             }
+        }
+
+        [Theory]
+        [InlineData(23755, true)]
+        [InlineData(32768, false)]
+        public void LineZeroContinuation_RecognizesAbsoluteCallsIntoItsOwnProgram(ushort target, bool expected)
+        {
+            byte[] bootstrap = BuildBasicProgram(BuildBasicLine(0, Token(239), Ascii("\"\"")));
+            byte[] continuation = BuildBasicProgram(BuildBasicLine(0,
+                Token(249), Token(192), Ascii(target.ToString(System.Globalization.CultureInfo.InvariantCulture)), NumberMarker(target)));
+            byte[] tzx = BuildTzx(
+                BuildStandardSpeedDataBlock(BuildSpectrumHeaderBlock(0, "BOOT", (ushort)bootstrap.Length, 0, (ushort)bootstrap.Length), pauseMs: 1000),
+                BuildStandardSpeedDataBlock(BuildSpectrumDataBlock(bootstrap), pauseMs: 1000),
+                BuildStandardSpeedDataBlock(BuildSpectrumHeaderBlock(0, "NEXT", (ushort)continuation.Length, 0, (ushort)continuation.Length), pauseMs: 1000),
+                BuildStandardSpeedDataBlock(BuildSpectrumDataBlock(continuation), pauseMs: 1000),
+                BuildPureDataBlock(new byte[] { 0xAA }, usedBitsInLastByte: 8, pauseMs: 250));
+
+            Assert.Equal(expected, Tape.TapLoader.LineZeroContinuationCallsFixedBasicWorkspace(Tape.TzxLoader.ParseBlocks(tzx)));
         }
 
         [Fact]

@@ -132,14 +132,14 @@ namespace Derby.Tape
             }
 
             if (TapLoader.HasTwoStageBasicPrefixBeforeElectricallyDecodedProtectedStream(
-                    blocks, out bool chainsFromNumberedAutorunToLineZero))
+                    blocks, out bool chainsFromAutorunToLineZero))
             {
-                if (canStartNativeRom && chainsFromNumberedAutorunToLineZero)
+                if (canStartNativeRom && chainsFromAutorunToLineZero)
                 {
                     return new TapeLoadPlan(
                         TapeLoadStrategy.RomBootstrapMounted,
                         TapeLoadPlanReason.LineZeroContinuationRequiresNativeLoad,
-                        "A numbered BASIC autorun chains into a line-zero protected loader that needs native ROM LOAD state.");
+                        "A BASIC autorun chains into a line-zero protected loader that needs native ROM LOAD state.");
                 }
 
                 return new TapeLoadPlan(
@@ -167,16 +167,16 @@ namespace Derby.Tape
             if (TapLoader.RequiresMountedRealtimeForMixedTape(machine, blocks))
             {
                 bool use128kMode = TapLoader.Use128kTapeLoadMode(machine);
+                if (canStartNativeRom && TapLoader.HasHeaderlessStandardDataAfterHeaderedPrefix(blocks))
+                {
+                    return new TapeLoadPlan(
+                        TapeLoadStrategy.RomBootstrapMounted,
+                        TapeLoadPlanReason.HeaderlessContinuationRequiresNativeLoad,
+                        "Headerless ROM-speed data follows multiple standard files; preserve the handoff through the native ROM loader.");
+                }
+
                 if (!TapLoader.CanExecuteLeadingBasicProgramWithBootstrap(machine, blocks, use128kMode))
                 {
-                    if (canStartNativeRom && TapLoader.HasHeaderlessStandardDataAfterHeaderedPrefix(blocks))
-                    {
-                        return new TapeLoadPlan(
-                            TapeLoadStrategy.RomBootstrapMounted,
-                            TapeLoadPlanReason.HeaderlessContinuationRequiresNativeLoad,
-                            "Unsupported BASIC bootstrap precedes headerless ROM-speed data; keep the complete tape under native ROM control.");
-                    }
-
                     return new TapeLoadPlan(
                         TapeLoadStrategy.RomBootstrapMounted,
                         TapeLoadPlanReason.UnsupportedMixedBootstrapControlFlow,

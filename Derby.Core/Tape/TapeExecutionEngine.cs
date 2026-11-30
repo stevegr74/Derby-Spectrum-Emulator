@@ -79,7 +79,9 @@ namespace Derby.Tape
                             nonRomTimingDivisor,
                             loadableTimingDivisor,
                             initialEarLevelHigh,
-                            use48Basic: plan.ReasonCode == TapeLoadPlanReason.CodeLoadReplacesRomWorkspace,
+                            use48Basic: plan.ReasonCode == TapeLoadPlanReason.CodeLoadReplacesRomWorkspace ||
+                                (plan.ReasonCode == TapeLoadPlanReason.LineZeroContinuationRequiresNativeLoad &&
+                                 TapLoader.LineZeroContinuationCallsFixedBasicWorkspace(blocks)),
                             loadCode: plan.ReasonCode == TapeLoadPlanReason.LeadingCodeRequiresNativeLoad)
                         : requiresNative128Basic
                         ? TapLoader.StartNative128kRomTapeLoader(

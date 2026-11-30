@@ -239,6 +239,49 @@ namespace Derby.Tests
         }
 
         [Theory]
+        [InlineData(2, false, true)]
+        [InlineData(0, false, false)]
+        [InlineData(1, false, false)]
+        [InlineData(2, true, false)]
+        public void AutomaticHandoff_RequiresRepeatedBasicInkeyScansWithNoEarReads(
+            int inkeyScans, bool hasEarRead, bool shouldPause)
+        {
+            var tracker = new TapeActivityTracker();
+            var tape = new MountedTape("interactive.tzx",
+            [
+                TapeBlock.CreateData([0xFF, 0xFF], 100, 40, 50, 50, 50, 100, 8, 0)
+            ], initialEarLevelHigh: false);
+            tape.ReadEarBit(0);
+            tape.ReadEarBit(260); // Leave the tape partway through the leader.
+            tracker.ObserveLoaderActivity();
+
+            for (int frame = 0; frame < 3; frame++)
+            {
+                for (int scan = 0; scan < inkeyScans; scan++)
+                    tracker.RecordPortRead(keyboardOnly: true, basicInkeyRead: true);
+                for (int row = 0; row < 8; row++)
+                    tracker.RecordPortRead(keyboardOnly: true);
+                if (hasEarRead)
+                    tracker.RecordPortRead(keyboardOnly: false);
+
+                bool stopped = tracker.TryAutomaticallyStop(
+                    tape, cpuIsHalted: false, programCounter: 0x3364,
+                    isRecognizedRomWait: false, hasPendingContinuation: false,
+                    currentTStates: 260, activityReadsPerFrame: 64, requiredHandoffFrames: 3);
+                Assert.Equal(shouldPause && frame == 2, stopped);
+            }
+
+            Assert.Equal(shouldPause, tape.IsPlaybackPaused);
+            if (shouldPause)
+            {
+                Assert.True(tracker.TryAutomaticallyResume(tape, true, 500, requiredReadCount: 1));
+                bool initialEar = tape.ReadEarBit(500);
+                Assert.Equal(initialEar, tape.ReadEarBit(599));
+                Assert.NotEqual(initialEar, tape.ReadEarBit(600));
+            }
+        }
+
+        [Theory]
         [InlineData(false, true, false, true)]
         [InlineData(true, true, false, false)]
         [InlineData(false, false, false, false)]

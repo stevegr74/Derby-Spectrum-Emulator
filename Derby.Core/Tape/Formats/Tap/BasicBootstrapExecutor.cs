@@ -1816,6 +1816,27 @@ namespace Derby.Tape
                 return false;
             }
 
+            internal static bool CallsFixedAddressWithinProgram(byte[] data, ushort programLength, ushort autoStartLine)
+            {
+                List<BasicLine> lines = ParseLinesFromData(data, programLength);
+                int start = autoStartLine == 0 ? 0 : lines.FindIndex(line => line.Number == autoStartLine);
+                if (start < 0)
+                    return false;
+
+                for (int index = start; index < lines.Count; index++)
+                {
+                    foreach (List<string> statement in lines[index].Statements)
+                    {
+                        if (TryGetRandomizeUsrExpressionTokens(statement, out List<string> expression) &&
+                            expression.Count == 1 && ushort.TryParse(expression[0], out ushort address) &&
+                            address >= BasicProgramStart && address < BasicProgramStart + data.Length)
+                            return true;
+                    }
+                }
+
+                return false;
+            }
+
             public static bool HasMachineCodeHandoffData(
                 byte[] programData,
                 ushort programLength,

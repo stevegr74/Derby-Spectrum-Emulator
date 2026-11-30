@@ -47,18 +47,18 @@ that every level, control path, or hardware edge case has been tested.
 | 🟢 | Exolon | `.tap`, `.tzx` | Both formats reach gameplay with keyboard controls in 48K and original 128K, with the tape at end |
 | 🟢 | Fairlight: A Prelude | `.tap` | Loading reaches the illustrated title screen and remains stable |
 | 🟢 | Feud (Bulldog original release) | `.tzx` | Loading reaches the control-selection menu and remains stable |
-| 🔴 | Flunky (Piranha and MAD/Alternative) | `.tzx` | Both images finish playback back in BASIC without starting the game. A separate 48K ROM-driven load also returns to BASIC (`Flunky.tzx`, `Mad Flunky (Alternative).tzx`) |
-| 🟠 | Football Manager | `.tzx` | Playback ends; manager setup accepts input and advances to the management menu in original 128K. A match was not verified |
+| 🟢 | Flunky (Piranha and MAD/Alternative) | `.tzx` | Both releases end playback and accept movement in the starting room on stock 48K and original 128K. The protected BASIC chain runs under the native ROM, using the compatible 48 BASIC workspace when the loader calls an absolute address in its own program (`Flunky.tzx`, `Mad Flunky (Alternative).tzx`) |
+| 🟢 | Football Manager | `.tzx` | Playback ends; club, difficulty and team setup advance to a league fixture and animated match highlights in stock 48K and original 128K |
 | 🟢 | Frankie (original Speedlock 1 release) | `.tzx` | Protected Speedlock pulse playback completes in both machine modes, ends the tape cleanly, reaches the joystick-selection menu, and accepts input into keyboard definition |
-| 🔴 | Freddy Hardest (Parts 1 and 2) | `.tzx` | Neither part reaches gameplay in stock 48K or original 128K. Transport reports Playing but remains at the first protected tone after the BASIC bootstrap; Part 2 never reaches its code prompt |
-| 🟠 | Friday the 13th (Domark original and Bug-Byte) | `.tzx` | Both releases reach the control menu and respond to the keyboard selection, but remain at the Domark artwork in a ROM load routine after the tape ends. Reproduced in stock 48K and original 128K |
-| 🟠 | Game Over (Dinamic original, side 1) | `.tzx` | Shows the loading artwork but does not reach the menu after the tape ends. Retested with native ROM loading in stock 48K |
-| 🟠 | Game Over (Dinamic original, side 2) | `.tzx` | Boots independently and accepts the World 2 access code in 48K. Selecting Play then returns to BASIC instead of entering gameplay |
+| 🔴 | Freddy Hardest (Parts 1 and 2) | `.tzx` | Neither part reaches gameplay in stock 48K or original 128K. The first stage returns to BASIC before the first protected tone; the subsequent synchronization hold is a consequence. Part 2 never reaches its code prompt |
+| 🟢 | Friday the 13th (Domark original and Bug-Byte) | `.tzx` | Both releases pause at the BASIC control prompt in stock 48K and original 128K. After an extended wait, select keyboard, then press Space at the title artwork. The ROM resumes the tape and reaches gameplay with responsive movement |
+| 🟢 | Game Over (Dinamic original, side 1) | `.tzx` | Native ROM loading preserves the headerless records. Selecting Play enters the opening area in stock 48K and original 128K |
+| 🟢 | Game Over (Dinamic original, side 2) | `.tzx` | Boots independently and accepts the World 2 access code. Selecting Play enters the forest in stock 48K and original 128K |
 | 🟢 | Game Over (Imagine, sides 1 and 2) | `.tzx` | Both sides boot independently and enter gameplay by selecting Play on original 128K. Side 1 stops at a tape marker; side 2 reaches tape end |
 | 🟢 | Game Over (Summit, sides 1 and 2) | `.tzx` | Side 1 enters the opening area; side 2 enters the forest after accepting the access code. Both checkpoints reproduced on stock 48K and original 128K |
 | 🟢 | Garfield (original Alcatraz-protected release) | `.tzx` | Protected loading completes, ends the tape cleanly, and reaches the illustrated control-selection menu |
 | 🟠 | Gauntlet (Kixx, sides 1 and 2) | `.tzx` | In original 128K, side 1 reaches character selection and explicitly asks for side 2. Changing tapes and resuming reads through the first data record, but stops at the recorded marker with the game still asking to start the tape. No dungeon play was verified for this release |
-| 🟠 | Gauntlet (U.S. Gold original, sides 1 and 2) | `.tzx` | Side 1 reaches the control and tape prompts after a manual resume. Attempts to continue into gameplay, including changing to side 2 at the tape prompt, returned to BASIC in original 128K |
+| 🟠 | Gauntlet (U.S. Gold original, sides 1 and 2) | `.tzx` | On stock 48K and original 128K, side 1 reaches the controls and `PRESS PLAY ON TAPE` after a manual resume. A side change at that prompt returned to BASIC in the original 128K attempt; dungeon play and the correct side 2 handoff remain unverified |
 | 🟢 | Head Over Heels | `.tap` | Loading reaches the complete illustrated title screen and remains stable |
 | 🟢 | Glider Rider (Bug-Byte and Quicksilva original) | `.tzx` | The Bug-Byte release reaches its complete title screen in 48K mode; the Quicksilva 128K release completes native ROM pulse loading, reaches its control menu, accepts Kempston selection, and enters gameplay |
 | 🟢 | Harrier Attack | `.tzx` | Standard loading completes and reaches the illustrated skill-selection screen |
@@ -206,7 +206,7 @@ that every level, control path, or hardware edge case has been tested.
 | 🟢 | Exolon | `.sna`, `.szx`, `.z80` | All three snapshot forms load and reach the title/control screen; the SNA and Z80 run with 128K audio |
 | 🟢 | Feud | `.z80` | Snapshot reaches the control menu and remains stable |
 | 🟢 | Flying Shark | `.sna` | Repaired from the matching original tape image; player selection, active gameplay, repeated fire, life loss, and the high-score screen pass a 1,500-frame acceptance run (`flyshark.sna`) |
-| 🟠 | Football Manager | `.sna` | Restores to club selection and accepts input through difficulty and team setup into the management menu. A match was not verified (`football.sna`) |
+| 🟢 | Football Manager | `.sna` | Restores to club selection and advances through difficulty and team setup to animated league match highlights in stock 48K and original 128K (`football.sna`) |
 | 🟢 | Frankie Goes to Hollywood | `.sna` | Snapshot reaches the control menu and remains stable |
 | 🟢 | Fred | `.z80` | From both 48K and 128K startup selections, the snapshot resumes at the control menu, accepts keyboard and start selections, and reaches active gameplay (`Fred.z80`) |
 | 🟢 | Game Over (English) | `.sna` | Selecting Play enters the first area and the run continues with enemies moving on screen (`Game Over (English).sna`) |
@@ -307,7 +307,7 @@ that every level, control path, or hardware edge case has been tested.
 | Status | Title / release | Format | Verified checkpoint and notes |
 | :---: | --- | --- | --- |
 | 🟢 | Captain Blood (Exxos) | `.dsk` | Loads through the +3 Loader from read-only drive A: and enters gameplay |
-| 🟠 | Football Manager | `.dsk` | Boots through the +3 Loader, accepts setup input, and reaches the management menu. A match was not verified |
+| 🟢 | Football Manager | `.dsk` | Boots through the +3 Loader, accepts manager setup, and reaches animated league match highlights |
 | 🟢 | Garfield | `.dsk` | Loads through the +3 Loader from read-only drive A: and enters gameplay |
 | 🟢 | Gauntlet | `.dsk` | Boots through the +3 Loader from read-only drive A:. Character selection and movement in the opening dungeon were verified |
 | 🟢 | Into the Eagle's Nest (original release) | `.dsk` | Loads through the +3 Loader from read-only drive A: and enters gameplay |

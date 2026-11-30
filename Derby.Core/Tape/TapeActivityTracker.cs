@@ -12,7 +12,8 @@ namespace Derby.Tape
             bool AutoPausedAtHandoff,
             bool AwaitingPostResumeHandoff,
             bool AwaitingProtectedLoaderRead,
-            int AutomaticResumeReads);
+            int AutomaticResumeReads,
+            int BasicInkeyReadsThisFrame = 0);
 
         public ulong PortReadCount { get; set; }
         public ulong PortReadCountAtFrameStart { get; set; }
@@ -25,11 +26,17 @@ namespace Derby.Tape
         public bool AwaitingProtectedLoaderRead { get; set; }
         public int AutomaticResumeReads { get; set; }
 
-        public void RecordPortRead(bool keyboardOnly)
+        private int basicInkeyReadsThisFrame;
+
+        public void RecordPortRead(bool keyboardOnly, bool basicInkeyRead = false)
         {
             PortReadCount++;
             if (keyboardOnly)
+            {
                 KeyboardOnlyPortReadCount++;
+                if (basicInkeyRead)
+                    basicInkeyReadsThisFrame++;
+            }
         }
 
         public void ObserveLoaderActivity()
@@ -90,6 +97,8 @@ namespace Derby.Tape
             ulong earSensitiveReadsThisFrame = readsThisFrame >= keyboardOnlyReadsThisFrame
                 ? readsThisFrame - keyboardOnlyReadsThisFrame
                 : 0;
+            int basicInkeyReads = basicInkeyReadsThisFrame;
+            basicInkeyReadsThisFrame = 0;
 
             // The authored marker already stops this run of silence before another
             // record can start. A heuristic stop here would require Play twice.
@@ -126,6 +135,10 @@ namespace Derby.Tape
             bool sustainedKeyboardOnlyWait =
                 keyboardOnlyReadsThisFrame > (ulong)activityReadsPerFrame &&
                 earSensitiveReadsThisFrame <= (ulong)activityReadsPerFrame;
+            // An ordinary ROM interrupt scan is not evidence of a BASIC wait.
+            // Require repeated INKEY$ scans with no reads from a tape routine.
+            bool basicInkeyWait = basicInkeyReads > 1 &&
+                earSensitiveReadsThisFrame == 0 && tape.IsAtUnclaimedRomRecord;
             bool lowRateHaltLoop =
                 cpuIsHalted &&
                 readsThisFrame <= (ulong)activityReadsPerFrame;
@@ -143,8 +156,9 @@ namespace Derby.Tape
                 programCounter >= 0x4000;
             bool loaderHasRelinquishedTape =
                 ((LoaderActivityObserved &&
-                  (sustainedKeyboardOnlyWait || lowRateHaltLoop) &&
-                  (programCounter >= 0x4000 || isRecognizedRomWait)) ||
+                  (basicInkeyWait ||
+                   ((sustainedKeyboardOnlyWait || lowRateHaltLoop) &&
+                    (programCounter >= 0x4000 || isRecognizedRomWait)))) ||
                  postResumeRamHandoff) &&
                 tape.IsActivelyDrivingEarLine &&
                 (!hasPendingContinuation || finalRecordKeyboardWait);
@@ -163,7 +177,7 @@ namespace Derby.Tape
             if (HandoffFrames < effectiveRequiredFrames)
                 return false;
 
-            bool rewindUnclaimedRecord = isRecognizedRomWait || AwaitingPostResumeHandoff;
+            bool rewindUnclaimedRecord = isRecognizedRomWait || basicInkeyWait || AwaitingPostResumeHandoff;
             bool stopped = rewindUnclaimedRecord
                 ? tape.PausePlaybackAtCurrentBlockStart(currentTStates)
                 : tape.PausePlayback(currentTStates);
@@ -190,6 +204,7 @@ namespace Derby.Tape
             AwaitingPostResumeHandoff = false;
             AwaitingProtectedLoaderRead = false;
             AutomaticResumeReads = 0;
+            basicInkeyReadsThisFrame = 0;
         }
 
         public QuickState CaptureQuickState() => new QuickState(
@@ -202,7 +217,8 @@ namespace Derby.Tape
             AutoPausedAtHandoff,
             AwaitingPostResumeHandoff,
             AwaitingProtectedLoaderRead,
-            AutomaticResumeReads);
+            AutomaticResumeReads,
+            basicInkeyReadsThisFrame);
 
         public void RestoreQuickState(QuickState state)
         {
@@ -216,6 +232,7 @@ namespace Derby.Tape
             AwaitingPostResumeHandoff = state.AwaitingPostResumeHandoff;
             AwaitingProtectedLoaderRead = state.AwaitingProtectedLoaderRead;
             AutomaticResumeReads = state.AutomaticResumeReads;
+            basicInkeyReadsThisFrame = state.BasicInkeyReadsThisFrame;
         }
     }
 }

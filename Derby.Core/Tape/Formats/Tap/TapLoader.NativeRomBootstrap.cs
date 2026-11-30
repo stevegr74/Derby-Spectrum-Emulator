@@ -186,6 +186,28 @@ namespace Derby.Tape
                    NextSignal() is { Kind: TapeBlockKind.Data, CanUseRomLoadTrap: false };
         }
 
+        internal static bool LineZeroContinuationCallsFixedBasicWorkspace(IReadOnlyList<TapeBlock> blocks)
+        {
+            int programCount = 0;
+            for (int index = 0; index + 1 < blocks.Count; index++)
+            {
+                if (blocks[index].Kind == TapeBlockKind.Metadata)
+                    continue;
+                if (!IsStandardHeaderBlock(blocks[index]) || blocks[index + 1].Flag != DataFlag ||
+                    blocks[index + 1].Payload is not byte[] program)
+                    return false;
+
+                TapHeaderInfo header = ParseHeaderInfo(blocks[index]);
+                if (header.Type != ProgramType)
+                    return false;
+                if (++programCount == 2)
+                    return header.AutoStartLine == 0 &&
+                        BasicBootstrapExecutor.CallsFixedAddressWithinProgram(program, header.ProgramLength, header.AutoStartLine);
+                index++;
+            }
+            return false;
+        }
+
         internal static TapBootstrapResult StartNativeRomTapeLoader(
             SpectrumMachine machine,
             string displayName,

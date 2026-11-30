@@ -1291,10 +1291,16 @@ namespace Derby
                 }
             }
 
-            bool keyboardOnlyRead = mountedTape != null && IsKeyboardOnlyAccumulatorRead();
             if (mountedTape != null)
             {
-                tapeActivity.RecordPortRead(keyboardOnlyRead);
+                bool sinclairBasicRom = MachineModel == SpectrumMachineModel.Spectrum48K || CurrentRomBank == 1;
+                bool keyboardOnlyRead = IsKeyboardOnlyAccumulatorRead() ||
+                    RomProfile.IsBreakKeyPortRead(cpu.Regs.PC, sinclairBasicRom);
+                bool basicInkeyRead = keyboardOnlyRead && sinclairBasicRom && cpu.Regs.B == 0xFE &&
+                    RomProfile.IsKeyboardScanPortRead(cpu.Regs.PC) &&
+                    RomProfile.IsBasicInkeyKeyboardScanCaller(
+                        (ushort)(PeekMemory(cpu.Regs.SP) | (PeekMemory((ushort)(cpu.Regs.SP + 1)) << 8)));
+                tapeActivity.RecordPortRead(keyboardOnlyRead, basicInkeyRead);
                 TryAutomaticallyResumeTapeForRomLoaderRead(
                     sampleTStates,
                     isEarSensitiveRead: !keyboardOnlyRead);

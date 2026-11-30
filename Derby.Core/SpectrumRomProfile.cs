@@ -18,16 +18,19 @@ namespace Derby
             "8EC5CB9FD7EC24A041800314BB5A2C99BE02F7E50745194EB649ED6D9085BD1F"
         ];
 
-        private SpectrumRomProfile(string name, bool supportsAddressBasedTapeServices, bool hasNativeTapeMenu = false)
+        private SpectrumRomProfile(string name, bool supportsAddressBasedTapeServices, bool hasNativeTapeMenu = false,
+            bool hasOriginal128kBasic = false)
         {
             Name = name;
             SupportsAddressBasedTapeServices = supportsAddressBasedTapeServices;
             HasNativeTapeMenu = hasNativeTapeMenu;
+            HasOriginal128kBasic = hasOriginal128kBasic;
         }
 
         public string Name { get; }
         public bool SupportsAddressBasedTapeServices { get; }
         internal bool HasNativeTapeMenu { get; }
+        private bool HasOriginal128kBasic { get; }
 
         internal static SpectrumRomProfile SyntheticTest { get; } =
             new SpectrumRomProfile("Synthetic test ROMs", supportsAddressBasedTapeServices: true);
@@ -69,6 +72,18 @@ namespace Derby
                    nextInstructionAddress == 0x05F3;
         }
 
+        internal bool IsKeyboardScanPortRead(ushort nextInstructionAddress) =>
+            SupportsAddressBasedTapeServices && nextInstructionAddress == 0x0298;
+
+        // Both interpreters call the same keyboard scanner, but from different routines.
+        internal bool IsBasicInkeyKeyboardScanCaller(ushort address) =>
+            address == 0x2649 || (HasOriginal128kBasic && address == 0x3B6F);
+
+        internal bool IsBreakKeyPortRead(ushort nextInstructionAddress, bool basic48Rom) =>
+            SupportsAddressBasedTapeServices && (basic48Rom
+                ? nextInstructionAddress is 0x1F58 or 0x1F5E
+                : HasOriginal128kBasic && nextInstructionAddress is 0x05DA or 0x05E0);
+
         internal static SpectrumRomProfile Detect(
             byte[] rom0,
             byte[] rom1,
@@ -92,7 +107,8 @@ namespace Derby
             }
 
             if (rom0Hash == BundledRom0Sha256 && rom1Hash == BundledRom1Sha256)
-                return new SpectrumRomProfile("Sinclair ZX Spectrum 128K", supportsAddressBasedTapeServices: true);
+                return new SpectrumRomProfile("Sinclair ZX Spectrum 128K", supportsAddressBasedTapeServices: true,
+                    hasOriginal128kBasic: true);
 
             if (rom0Hash == Plus2Rom0Sha256 && rom1Hash == Plus2Rom1Sha256)
                 return new SpectrumRomProfile("Sinclair ZX Spectrum +2 Grey", supportsAddressBasedTapeServices: false,
