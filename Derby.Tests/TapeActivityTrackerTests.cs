@@ -130,6 +130,40 @@ namespace Derby.Tests
             Assert.True(tracker.AwaitingPostResumeHandoff);
         }
 
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public void AutomaticResume_RequiresWaitEvidenceDuringNextRomLeader(bool keyboardWait)
+        {
+            TapeBlock first = TapeBlock.CreateData([0x80, 0x80], 100, 2, 10, 10, 10, 20, 8, 0);
+            TapeBlock second = TapeBlock.CreateData([0x81, 0x81], 100, 100, 10, 10, 10, 20, 8, 0);
+            var tape = new MountedTape("consecutive-rom-records.tzx", [first, second]);
+            var tracker = new TapeActivityTracker { AwaitingPostResumeHandoff = true };
+            tape.ReadEarBit(0);
+            ulong nextLeader = TapeBlockTiming.EstimateDuration(first) + 100;
+            tape.ReadEarBit(nextLeader);
+            Assert.True(tape.IsInLeaderAfterCompletedRomRecord);
+
+            for (int frame = 0; frame < 3; frame++)
+            {
+                if (keyboardWait)
+                {
+                    for (int read = 0; read < 65; read++)
+                        tracker.RecordPortRead(keyboardOnly: true);
+                }
+
+                Assert.Equal(keyboardWait && frame == 2, tracker.TryAutomaticallyStop(
+                    tape, cpuIsHalted: false, programCounter: 0x8000,
+                    isRecognizedRomWait: false, hasPendingContinuation: false,
+                    currentTStates: nextLeader + (ulong)frame, activityReadsPerFrame: 64,
+                    requiredHandoffFrames: 3));
+            }
+
+            Assert.Equal(keyboardWait, tape.IsPlaybackPaused);
+            if (!keyboardWait)
+                Assert.True(tape.IsInLeaderAfterCompletedRomRecord);
+        }
+
         [Fact]
         public void ProtectedSynchronization_WaitsForEarSensitiveLoaderReads()
         {

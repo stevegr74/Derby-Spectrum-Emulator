@@ -142,10 +142,13 @@ namespace Derby.Tape
             bool lowRateHaltLoop =
                 cpuIsHalted &&
                 readsThisFrame <= (ulong)activityReadsPerFrame;
+            // A loader can run a short RAM routine between ROM records. On the
+            // next leader, quiet RAM execution alone does not mean it is finished.
             bool postResumeRamHandoff =
                 AwaitingPostResumeHandoff &&
                 programCounter >= 0x4000 &&
-                earSensitiveReadsThisFrame <= (ulong)activityReadsPerFrame;
+                earSensitiveReadsThisFrame <= (ulong)activityReadsPerFrame &&
+                (!tape.IsInLeaderAfterCompletedRomRecord || sustainedKeyboardOnlyWait || lowRateHaltLoop);
             // A BASIC USR may never return when the game hands control to a
             // keyboard prompt. Hold the final record before its signal starts.
             bool finalRecordKeyboardWait =

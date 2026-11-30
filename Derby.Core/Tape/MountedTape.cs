@@ -205,6 +205,12 @@ namespace Derby.Tape
             TryGetActivePlaybackBlock(out TapeBlock? block) && block != null &&
             block.Kind == TapeBlockKind.Data &&
             block.CanUseRomLoadTrap;
+        internal bool IsInLeaderAfterCompletedRomRecord =>
+            earPlaybackState == EarPlaybackState.Pilot &&
+            completedRomLoadableBlockIndex == earPlaybackBlockIndex - 1 &&
+            completedRomLoadableBlockIndex >= 0 &&
+            nextBlockIndex == earPlaybackBlockIndex &&
+            IsStreamingRomLoadableStandardData;
         internal bool IsAtUnclaimedRomRecord
         {
             get
