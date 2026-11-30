@@ -1,10 +1,51 @@
 # Milestone History
 
-This record preserves implementation and validation evidence for completed
-milestones that no longer need detailed treatment in the project overview. The
-status table in the main README remains the authoritative roadmap summary.
+This record lists completed milestones and the evidence recorded at delivery.
+See the [README roadmap](../README.md#roadmap) for planned work and
+[Verified Games and Media](VERIFIED_GAMES.md) for current compatibility.
 
-## Milestone 6 - Verified Tape-Loading Baseline
+## Completed Milestones
+
+| Milestone | Outcome |
+| --- | --- |
+| 1 | Active-low keyboard matrix, scan-aware Windows input, shared chord ownership, 128K menu navigation, and BASIC entry |
+| 2 | Attribute/FLASH rendering and renderer optimization |
+| 3 | 50Hz pacing, frame execution, and interrupt cadence |
+| 4 | ZEXDOC/ZEXALL CPU baseline, hardware-derived block-I/O flags, Q-latch and interrupt semantics, and general IM 0 bus-instruction execution |
+| 5 | 48K/128K `.sna` plus `.z80` v1/v2/v3 support |
+| 6 | Verified TAP/TZX loading baseline: structure-driven bootstrap, native ROM fallback, protected playback, and manual and automatic multi-load handoffs |
+| 7 | Clock-driven beeper/AY synthesis, mixing, and clean turbo-to-real-time audio handoff |
+| 8 | Headless core/UI split and clock-driven audio buffering |
+| 9 | Initial ULA contention, floating-bus, and timestamped border baseline |
+| 10 | Side-effect-free Z80 decoder foundation |
+| 11 | Explicit resettable 48K/128K machine modes |
+| 12 | Resumable tape transport and TZX 48K stop markers |
+| 13 | Paused read-only mapped-64K disassembler window |
+| 14 | Deterministic temporary in-memory Quick State |
+| 15 | Disassembler history, search, navigation, persistence, copy, and export |
+| 16 | Central ULA profiles, contention conformance, 128K floating bus, exact port events, border-latch mapping, timed CPU bus cycles, and published diagnostic validation |
+| 17 | Event-driven beam capture for bitmap, per-line attributes, border timing, and 128K shadow-screen changes, validated against Arkanoid and published diagnostics |
+| 18 | Instruction-boundary Run/Pause, Step Into/Over/Out, run to cursor, CPU context, and persistent breakpoints |
+| 19 | Bank-aware inspection, labels, conservative control/data cross-references, persistent code/data marking, and hexadecimal memory navigation |
+| 20 | Tape state ownership, transition coverage, structured diagnostics, and behavior-preserving subsystem decomposition |
+| 21 | Bank-aware Poke Manager with one-off writes, guarded restore, and a maintainable game catalogue |
+| 22 | Two-channel USB joystick input with selectable Kempston, Cursor, and Interface II mappings, per-device profiles, stable hardware matching, and live identification through a Windows-only host adapter and platform-neutral core state |
+| 23 | Bounded SZX loading for supported 48K and original 128K machine state, with explicit rejection of unsupported models and peripherals |
+| 24 | Modeless 48K/128K on-screen keyboard with scan-aware holds, Shift chords, and keyboard-accessible layout selection |
+| 25 | Kempston and AMX Mouse with Windows pointer capture, touchpad support, and software validation |
+| 26 | 48K/128K/grey +2/+2A/+3 profiles and verified read-only +3 drive A: |
+| 27 | Design-language Quick State Manager with eight persistent slots, metadata, thumbnails, and combined save/load access |
+| 28 | Tape Transport v1: named sections, session bookmarks, rewind, and stopped side changes |
+| 29 | Read-only +D drive 1: G+DOS boot and live `.mgt` swaps through F8, separate from the +3 drive |
+| 30 | Persistent Tape Transport bookmarks keyed to the tape image |
+| 31 | Saved tape side pairing and manual, stopped swaps without resetting the game |
+| 32 | Stopped tape scrubbing and a host-only audio preview |
+| 33 | Digital, Soft CRT, and PAL TV display filters with independent size and filter shortcuts |
+| 34 | Searchable local Game Library with persistent recents and the existing tape, snapshot, recording, and disk workflows |
+
+## Implementation And Validation Notes
+
+### Milestone 6 - Verified Tape-Loading Baseline
 
 - Established structure-driven TAP/TZX loading with capability-gated
   acceleration, native ROM fallback, and exact protected pulse/EAR playback.
@@ -19,7 +60,7 @@ status table in the main README remains the authoritative roadmap summary.
   Warriors partial tape variants remain parked. Monkey Island's unresolved
   gameplay-triggered +D disk swap is separate and also remains parked.
 
-## Milestone 26 - Machine Profiles And Read-Only +3 Disk Support
+### Milestone 26 - Machine Profiles And Read-Only +3 Disk Support
 - Added an explicit ROM-set boundary rather than treating ROM replacement as a machine-model change
 - Unified hardware and firmware selection under `F3 - Machine`; plain `F3` cycles the bundled profiles in menu order while the submenu selects one directly
 - Added original 48K, original 128K, grey +2, +2A, and +3 profiles without exposing custom-ROM loading
@@ -33,13 +74,13 @@ status table in the main README remains the authoritative roadmap summary.
 - Use the ROM's **Loader** to boot after inserting a disk. A small transient `A:` badge shows disk activity without adding a title-bar status.
 - Captain Blood (Exxos), Garfield, and Into the Eagle's Nest load through the native Loader and enter gameplay. Disk writes, formatting, additional drives, full controller fidelity, and +3 Quick State are outside this read-only scope.
 
-## Milestone 28 - Tape Transport v1
+### Milestone 28 - Tape Transport v1
 - Open the modeless Tape Transport window with `Shift+F5`. It has a single Choose tape action, playback controls, and a progress bar with sections and bookmarks.
 - Persistent bookmarks were added after v1 and are covered separately in the roadmap. Rewind, section jumps, and exact bookmark restores leave the tape stopped without rewinding the Spectrum.
 - Insert Tape and Change Tape keep the running game and leave the selected tape stopped until Play. The title adds a short tape name only if it differs from the game source or there is no named game; Tape Transport shows the full filename.
 - Verified with Impossamole (128K) for stopped side swaps, bookmark restoration, and the next tape marker; Target Renegade for the 48K level stop and 128K tape end; and Where Time Stood Still for rewinding an ended TAP without resetting the game. See [Verified Games And Media](VERIFIED_GAMES.md).
 
-## Milestone 7 - Audio And Turbo Handoff
+### Milestone 7 - Audio And Turbo Handoff
 
 - Unified timestamped 48K beeper and 128K AY tone, noise, and envelope events in
   one clock-driven sample pipeline.
@@ -51,7 +92,7 @@ status table in the main README remains the authoritative roadmap summary.
 - Validated active, unclipped output across representative 48K/128K snapshots
   and tapes, including Exolon, Target Renegade, Cybernoid, and Arkanoid.
 
-## Milestone 16 - ULA Timing And Port Accuracy
+### Milestone 16 - ULA Timing And Port Accuracy
 
 - Centralised model-specific frame, scanline, contention, display-fetch, and
   raster timing profiles for 48K and original 128K-family hardware.
@@ -63,7 +104,7 @@ status table in the main README remains the authoritative roadmap summary.
 - Matched Patrik Rak timing-test captures and Mark Woodmass floating-bus
   reference sequences using the procedure in `test-assets/ula`.
 
-## Milestone 17 - Beam-Aware Video
+### Milestone 17 - Beam-Aware Video
 
 - Added an event-driven ULA raster that latches bitmap and attribute bytes at
   their fetch times, including per-line attributes and timed 128K screen-bank
@@ -75,7 +116,7 @@ status table in the main README remains the authoritative roadmap summary.
 - Removed the observed Arkanoid ship flicker without regressing representative
   snapshot and protected-tape playback.
 
-## Milestone 18 - Debug Execution Controls
+### Milestone 18 - Debug Execution Controls
 
 - Added instruction-boundary Run/Pause, Step Into, call-aware Step Over,
   stack-aware Step Out, Run to Cursor, and persistent breakpoints.
@@ -84,7 +125,7 @@ status table in the main README remains the authoritative roadmap summary.
 - Kept execution policy platform-neutral and refreshed immutable captures only
   after a safe stop.
 
-## Milestone 19 - Bank-Aware Debugging
+### Milestone 19 - Bank-Aware Debugging
 
 - Added immutable mapped-64K, ROM-bank, and RAM-bank inspection with explicit
   logical and bank-qualified navigation, search, copy, and export semantics.
@@ -93,7 +134,7 @@ status table in the main README remains the authoritative roadmap summary.
 - Added an independent hexadecimal/ASCII memory inspector with navigation from
   registers, stack values, listings, and direct references.
 
-## Milestone 20 - Tape Architecture Hardening
+### Milestone 20 - Tape Architecture Hardening
 
 - Defined transport, activity, continuation, planning, loader, thread, and Quick
   State ownership in [Tape State Ownership](TAPE_STATE_OWNERSHIP.md).
@@ -110,7 +151,7 @@ status table in the main README remains the authoritative roadmap summary.
 - Re-ran the verified-media matrix and interactive multiload checkpoints,
   including Target Renegade, New Zealand Story, Indiana Jones, and Oracle's Cave.
 
-## Milestone 21 - Poke Manager
+### Milestone 21 - Poke Manager
 
 - Added a paused, bank-aware manager with a validated `Pokes/pokes.json` library,
   exact SHA-256 matches, conservative filename suggestions, and model checks.
@@ -121,7 +162,7 @@ status table in the main README remains the authoritative roadmap summary.
 - Added schema, matching, bank, restoration, layout, and frontend workflow tests
   and expanded the catalogue without admitting unresolved candidates.
 
-## Milestone 22 - USB Joystick Input
+### Milestone 22 - USB Joystick Input
 
 - Kept the core platform-neutral while a Windows adapter discovers and polls up
   to two USB controllers through `Windows.Gaming.Input`.
@@ -134,7 +175,7 @@ status table in the main README remains the authoritative roadmap summary.
   menu state, and thread ownership with hardware-independent tests and live
   Windows acceptance.
 
-## Milestone 23 - SZX Snapshot Support
+### Milestone 23 - SZX Snapshot Support
 
 - Added a bounded SZX 1.x chunk parser with complete pre-apply validation and
   support for representable original 48K and 128K state.
@@ -145,14 +186,14 @@ status table in the main README remains the authoritative roadmap summary.
 - Integrated SZX with the snapshot picker, media identity, lifecycle cleanup, the manual harness,
   and focused parsing, restoration, rejection, and execution tests.
 
-## Milestone 24 - On-Screen Keyboard
+### Milestone 24 - On-Screen Keyboard
 
 - Added a modeless right-click keyboard with selectable 48K rubber-key and 128K layouts. Page Up and Page Down select the layout without taking over Spectrum typing or adding a function-key binding.
 - Routed pointer holds, one-shot Shift chords, and the 128K editing keys through scan-aware matrix input, independently of physical key ownership. Extend Mode remains a momentary key handled by the emulated editor.
 - Persisted window placement and layout, and cleared on-screen holds on pointer capture loss, focus loss, layout change, or close.
 - Verified both layouts, dedicated 128K chords, hold/release, cancellation, placement, and shortcut routing. Checked minimum-size controls at desktop DPI and legend fit at 100%, 125%, 150%, and 200% scales.
 
-## Milestone 25 - Kempston And AMX Mouse Support
+### Milestone 25 - Kempston And AMX Mouse Support
 
 - Added click-to-capture mouse input with `Esc` release, focus-loss cleanup, and an on-screen capture indicator. Mouse emulation is off by default.
 - The Windows adapter uses raw movement or scaled Windows pointer movement for touchpads, without counting both. The core owns Kempston counters and active-low buttons, and AMX PIO state and movement interrupts.
@@ -160,7 +201,7 @@ status table in the main README remains the authoritative roadmap summary.
 - Quick State preserves emulated mouse state without recapturing the Windows pointer. SZX mouse state remains unsupported.
 - Tests cover motion scaling, port reads, counter wrap, AMX reset and direction, interrupt ordering, state restore, and joystick conflicts. Kempston was checked with an editor snapshot; AMX movement and persistent drawing were verified on the +3 disk release.
 
-## Milestone 27 - Eight-Slot Quick State Manager
+### Milestone 27 - Eight-Slot Quick State Manager
 
 - Replaced separate save/load shortcuts with one paused manager containing
   eight persistent, visible slots.
@@ -172,7 +213,7 @@ status table in the main README remains the authoritative roadmap summary.
 - Added layout, metadata, replacement, routing, archive, corruption, menu, and
   machine-profile restoration regressions.
 
-## Milestone 29 - Read-Only +D Disk Support
+### Milestone 29 - Read-Only +D Disk Support
 
 - The separate +D interface uses an 8 KB G+DOS ROM and a polled
   WD1772 controller subset. It reads 80-track double-sided MGT images from
@@ -181,9 +222,10 @@ status table in the main README remains the authoritative roadmap summary.
   confirmation; same-drive replacement and ejection keep the running machine.
 - Verified the Monkey Island Disc 1 boot and live Disc 2-to-3 swap on original
   128K in Windows, and rechecked Captain Blood through the native +3 Loader.
-  Later Monkey Island gameplay remains unverified.
+  The disc swap was triggered from the boot prompt, not during gameplay.
+  See [current Monkey Island coverage](VERIFIED_GAMES.md#disk-images).
 
-## Milestone 32 - Tape Scrubbing And Audio Preview
+### Milestone 32 - Tape Scrubbing And Audio Preview
 
 - Added free seeking on the stopped tape's existing block-based progress bar,
   without changing the named sections, bookmarks, or shortcuts.
@@ -193,7 +235,7 @@ status table in the main README remains the authoritative roadmap summary.
   leader left the tape stopped; manual Play loaded Amazon and stopped at the
   following marker before gameplay.
 
-## Milestone 33 - Display Filters
+### Milestone 33 - Display Filters
 
 - Kept Digital as the startup default and added Soft CRT, Soft CRT with Mask,
   and PAL TV. F4 changes size; Shift+F4 changes the filter.
@@ -205,7 +247,7 @@ status table in the main README remains the authoritative roadmap summary.
   documented original 128K composite ROM-menu photograph. Digital remained
   pixel-identical; calibration across the full colour range remains open.
 
-## Milestone 34 - Game Library
+### Milestone 34 - Game Library
 
 - Added a searchable single-folder list and 12 persistent recent opens.
   Releases and sides remain separate files; unavailable recent files are marked

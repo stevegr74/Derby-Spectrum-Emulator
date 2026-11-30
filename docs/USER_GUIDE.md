@@ -5,7 +5,10 @@
 
 ![DERBY at the 128K ROM menu](images/emulator-128k-basic.png)
 
-This manual describes the emulator as it operates today. It begins with normal loading and play, then introduces the controller, Poke Manager, and debugger tools. Development status and architecture remain in [`README.md`](../README.md); tested software and reached checkpoints are recorded in [`VERIFIED_GAMES.md`](VERIFIED_GAMES.md).
+This manual covers loading, play, controller setup, the Poke Manager, and the
+debugger. See the [README](../README.md) for the project overview, the
+[Developer Guide](DEVELOPMENT.md) for architecture and diagnostics, and
+[Verified Games and Media](VERIFIED_GAMES.md) for tested releases.
 
 > **Documentation note:** Screens and controls shown here are captured from the current Windows build. Planned features are identified explicitly and are not presented as available commands.
 
@@ -223,8 +226,6 @@ Click the emulator display if a game is not receiving input after another dialog
 
 Snapshots resume a stored machine state immediately; RZX recordings add deterministic recorded input. Loading any of these replaces the active program and clears old tape transport and badge state.
 
-Loading new media resets tape transport and any tape badge left by the previous title.
-
 ### SNA Snapshots
 
 Press `F9` and choose a `.sna` file.
@@ -234,6 +235,10 @@ Supported SNA state includes:
 - Standard 48K snapshots.
 - 128K snapshots with all RAM banks, paging state, and explicit program counter.
 - The supported duplicate-current-page 128K layout.
+
+The SNA header stores one interrupt-enable bit, `IFF2`. DERBY uses it to
+restore both Z80 interrupt flip-flops (`IFF1` and `IFF2`) and reads the
+interrupt mode from the header.
 
 TR-DOS snapshots are rejected because the emulator does not provide a TR-DOS ROM. A 48K-format snapshot always retains the 48K memory map and timing. When 128K mode is selected, compatible external AY audio remains available without applying 128K CPU or ULA timing.
 
@@ -246,6 +251,10 @@ paging and RAM-bank state. A 48K-layout snapshot keeps 48K memory and timing.
 Selecting 128K mode provides compatible AY audio, while model-less extended
 snapshots follow their Melodik metadata. Fuller AY port routing is rejected.
 
+DERBY restores `IFF1`, `IFF2`, and the interrupt mode from the Z80 header.
+When an extended snapshot contains AY state and the machine has compatible AY
+hardware, DERBY restores all 16 AY registers and which register was selected.
+
 ### SZX Snapshots
 
 Press `F9` and choose an `.szx` file.
@@ -253,8 +262,10 @@ Press `F9` and choose an `.szx` file.
 SZX 1.x snapshots for the exact 48K and original 128K models restore supported
 CPU execution state, including the undocumented Z80 WZ/MEMPTR latch, RAM,
 frame phase, ULA state, 128K paging, and AY state.
-Both compressed and uncompressed RAM pages are accepted. The complete file is
-validated before the running machine is replaced.
+RAM pages can be compressed or uncompressed, and chunks can appear in any
+order. DERBY skips unrecognised optional chunks, but rejects chunks it
+recognises as requiring unsupported hardware. The file is checked before
+the running machine is replaced.
 
 The debugger displays the restored latch as `WZ` in its CPU-state panel. The
 latch is also preserved by Quick State so resumed execution retains its
@@ -699,7 +710,7 @@ Press `F5` once. If loading fails immediately, capture the exact error rather th
 
 ## Appendix A - Current Limitations
 
-- SZX support currently targets exact 48K and original 128K machine state; peripheral-bearing snapshots and other Spectrum models are not yet supported.
+- SZX support targets original 48K and 128K machine state. Other Spectrum models and unsupported peripheral states are rejected; see [SZX Snapshots](#szx-snapshots).
 - +3 emulates one read-only drive. Disk writes, formatting, and +3 Quick State are not supported.
 - +D emulates one read-only drive for double-sided 80-track `.mgt` images. Quick State is unavailable while +D is attached.
 - SZX snapshots that carry mouse peripheral state are not supported. Quick State preserves emulated mouse state but does not recapture the Windows pointer.
