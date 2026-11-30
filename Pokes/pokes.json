@@ -1000,7 +1000,7 @@
       ]
     },
     {
-      "id": "spy-hunter", "title": "Spy Hunter", "aliases": ["SPYHUNTE"], "models": ["48K", "128K"], "sha256": [],
+      "id": "spy-hunter", "title": "Spy Hunter", "aliases": ["SPYHUNT", "SPYHUNTE"], "models": ["48K", "128K"], "sha256": [],
       "pokes": [
         { "id": "255-lives", "name": "255 lives", "description": "Compatible release unverified. The patch resets the tested original, Erbe, Erbe Serie Leyenda, Kixx, and SPYHUNTE.TAP copies to BASIC.", "writes": [
           { "space": "mapped", "address": "54494", "value": "195" },
@@ -1008,7 +1008,11 @@
           { "space": "mapped", "address": "54496", "value": "208" },
           { "space": "mapped", "address": "55711", "value": "255" },
           { "space": "mapped", "address": "55779", "value": "255" }
-        ] }
+        ] },
+        { "id": "no-enemies", "name": "No enemies", "description": "Published alternative; not verified against the local releases.", "writes": [{ "space": "mapped", "address": "44004", "value": "201" }, { "space": "mapped", "address": "52202", "value": "201" }] },
+        { "id": "no-collision", "name": "No collision", "description": "Published alternative; not verified against the local releases.", "writes": [{ "space": "mapped", "address": "49551", "value": "201" }] },
+        { "id": "easier-game", "name": "Easier game", "description": "Published alternative; not verified against the local releases.", "writes": [{ "space": "mapped", "address": "53983", "value": "201" }] },
+        { "id": "infinite-time", "name": "Infinite time", "description": "Published alternative; not verified against the local releases.", "writes": [{ "space": "mapped", "address": "56160", "value": "0" }] }
       ]
     },
     {
@@ -1026,6 +1030,315 @@
       "id": "zzoom", "title": "Zzoom", "aliases": ["Z-Zoom"], "models": ["48K", "128K"], "sha256": [],
       "pokes": [
         { "id": "infinite-lives", "name": "Infinite lives", "description": "Verified in 48K gameplay with ZZOOM.TAP.", "writes": [{ "space": "mapped", "address": "24743", "value": "0" }] }
+      ]
+    },
+    {
+      "id": "1942", "title": "1942", "aliases": [], "models": ["48K", "128K"], "sha256": [],
+      "pokes": [
+        { "id": "infinite-lives", "name": "Infinite lives", "writes": [{ "space": "mapped", "address": "52472", "value": "0" }] },
+        { "id": "infinite-rolls", "name": "Infinite rolls", "writes": [{ "space": "mapped", "address": "46646", "value": "0" }] },
+        { "id": "no-enemies", "name": "No enemies", "writes": [{ "space": "mapped", "address": "48415", "value": "0" }] }
+      ]
+    },
+    {
+      "id": "1943", "title": "1943: The Battle of Midway", "aliases": ["1943 - The Battle of Midway", "1943"], "models": ["48K", "128K"], "sha256": [],
+      "pokes": [
+        { "id": "infinite-energy", "name": "Infinite energy", "writes": [{ "space": "mapped", "address": "57538", "value": "0" }] },
+        { "id": "infinite-rolls", "name": "Infinite rolls", "writes": [{ "space": "mapped", "address": "53158", "value": "0" }] }
+      ]
+    },
+    {
+      "id": "3d-starstrike", "title": "3D Starstrike", "aliases": ["Starstrike, 3D"], "models": ["48K", "128K"], "sha256": [],
+      "pokes": [
+        { "id": "infinite-shields-and-laser", "name": "Infinite shields and laser", "writes": [{ "space": "mapped", "address": "56733", "value": "0" }] },
+        { "id": "infinite-laser", "name": "Infinite laser", "writes": [{ "space": "mapped", "address": "56723", "value": "0" }, { "space": "mapped", "address": "56724", "value": "0" }, { "space": "mapped", "address": "56725", "value": "0" }] }
+      ]
+    },
+    {
+      "id": "flunky", "title": "Flunky", "aliases": ["Mad Flunky"], "models": ["48K", "128K"], "sha256": [],
+      "pokes": [
+        { "id": "infinite-lives", "name": "Infinite lives", "writes": [{ "space": "mapped", "address": "35320", "value": "0" }] },
+        { "id": "infinite-time", "name": "Infinite time", "writes": [{ "space": "mapped", "address": "35305", "value": "0" }] },
+        { "id": "immunity", "name": "Immunity", "writes": [{ "space": "mapped", "address": "37672", "value": "201" }] },
+        { "id": "freeze-guards", "name": "Freeze guards", "writes": [{ "space": "mapped", "address": "42664", "value": "201" }] }
+      ]
+    },
+    {
+      "id": "freddy-hardest-part-1", "title": "Freddy Hardest (Part 1)", "aliases": ["Freddy Hardest - Part 1", "Freddy Hardest (Imagine archive) - Part 1"], "models": ["48K", "128K"], "sha256": [],
+      "pokes": [
+        { "id": "infinite-lives", "name": "Infinite lives", "description": "Apply after Part 1 has loaded. Verify the release first.", "writes": [{ "space": "mapped", "address": "64011", "value": "167" }] },
+        { "id": "immunity", "name": "Immunity", "description": "Apply after Part 1 has loaded. Verify the release first.", "writes": [{ "space": "mapped", "address": "63481", "value": "201" }] },
+        { "id": "no-enemies", "name": "No enemies", "description": "Apply after Part 1 has loaded. Verify the release first.", "writes": [{ "space": "mapped", "address": "53248", "value": "201" }] },
+        { "id": "enemy-and-crater-immunity", "name": "Enemy and crater immunity", "description": "Apply after Part 1 has loaded. Verify the release first.", "writes": [{ "space": "mapped", "address": "63569", "value": "24" }, { "space": "mapped", "address": "63846", "value": "1" }] }
+      ]
+    },
+    {
+      "id": "freddy-hardest-part-2", "title": "Freddy Hardest (Part 2)", "aliases": ["Freddy Hardest - Part 2", "Freddy Hardest (Imagine archive) - Part 2"], "models": ["48K", "128K"], "sha256": [],
+      "pokes": [
+        { "id": "infinite-lives", "name": "Infinite lives", "description": "Apply after Part 2 has loaded. Verify the release first.", "writes": [{ "space": "mapped", "address": "61607", "value": "167" }] },
+        { "id": "immunity", "name": "Immunity", "description": "Apply after Part 2 has loaded. Verify the release first.", "writes": [{ "space": "mapped", "address": "61455", "value": "201" }] }
+      ]
+    },
+    {
+      "id": "friday-the-13th", "title": "Friday the 13th", "aliases": [], "models": ["48K", "128K"], "sha256": [],
+      "pokes": [
+        { "id": "infinite-strength", "name": "Infinite strength", "writes": [{ "space": "mapped", "address": "26032", "value": "0" }, { "space": "mapped", "address": "26059", "value": "42" }] },
+        { "id": "infinite-time", "name": "Infinite time", "writes": [{ "space": "mapped", "address": "25969", "value": "201" }] },
+        { "id": "infinite-sanity", "name": "Infinite sanity", "writes": [{ "space": "mapped", "address": "33718", "value": "182" }] },
+        { "id": "freeze-jason", "name": "Freeze jason", "writes": [{ "space": "mapped", "address": "25357", "value": "0" }] }
+      ]
+    },
+    {
+      "id": "game-over-english-part-1", "title": "Game Over (English, Part 1)", "aliases": ["Game Over (English)"], "models": ["48K", "128K"], "sha256": [],
+      "pokes": [
+        { "id": "infinite-lives", "name": "Infinite lives", "description": "Apply only after the named release and part have loaded.", "writes": [{ "space": "mapped", "address": "39096", "value": "0" }, { "space": "mapped", "address": "39345", "value": "0" }] },
+        { "id": "infinite-energy", "name": "Infinite energy", "description": "Apply only after the named release and part have loaded.", "writes": [{ "space": "mapped", "address": "39361", "value": "0" }, { "space": "mapped", "address": "39377", "value": "0" }] },
+        { "id": "infinite-grenades", "name": "Infinite grenades", "description": "Apply only after the named release and part have loaded.", "writes": [{ "space": "mapped", "address": "32417", "value": "0" }] }
+      ]
+    },
+    {
+      "id": "game-over-dinamic-part-1", "title": "Game Over (Dinamic, Part 1)", "aliases": ["Game Over (Dinamic, OR) s1"], "models": ["48K", "128K"], "sha256": [],
+      "pokes": [
+        { "id": "infinite-lives", "name": "Infinite lives", "description": "Apply only after the named release and part have loaded.", "writes": [{ "space": "mapped", "address": "39085", "value": "0" }, { "space": "mapped", "address": "39334", "value": "0" }] },
+        { "id": "infinite-energy", "name": "Infinite energy", "description": "Apply only after the named release and part have loaded.", "writes": [{ "space": "mapped", "address": "39351", "value": "0" }, { "space": "mapped", "address": "39367", "value": "0" }] },
+        { "id": "infinite-grenades", "name": "Infinite grenades", "description": "Apply only after the named release and part have loaded.", "writes": [{ "space": "mapped", "address": "32417", "value": "0" }] }
+      ]
+    },
+    {
+      "id": "game-over-dinamic-part-2", "title": "Game Over (Dinamic, Part 2)", "aliases": ["Game Over (Dinamic, OR) s2"], "models": ["48K", "128K"], "sha256": [],
+      "pokes": [
+        { "id": "infinite-power", "name": "Infinite power", "description": "Apply only after the named release and part have loaded.", "writes": [{ "space": "mapped", "address": "38652", "value": "0" }] },
+        { "id": "infinite-laser", "name": "Infinite laser", "description": "Apply only after the named release and part have loaded.", "writes": [{ "space": "mapped", "address": "32379", "value": "0" }] },
+        { "id": "infinite-lives", "name": "Infinite lives", "description": "Apply only after the named release and part have loaded.", "writes": [{ "space": "mapped", "address": "38692", "value": "201" }] }
+      ]
+    },
+    {
+      "id": "game-over-imagine-part-1", "title": "Game Over (Imagine 128K, Part 1)", "aliases": ["Game Over (Imagine) s1"], "models": ["128K"], "sha256": [],
+      "pokes": [
+        { "id": "infinite-energy", "name": "Infinite energy", "description": "Apply only after the named release and part have loaded.", "writes": [{ "space": "mapped", "address": "39292", "value": "0" }] },
+        { "id": "infinite-grenades", "name": "Infinite grenades", "description": "Apply only after the named release and part have loaded.", "writes": [{ "space": "mapped", "address": "32356", "value": "0" }] }
+      ]
+    },
+    {
+      "id": "game-over-imagine-part-2", "title": "Game Over (Imagine 128K, Part 2)", "aliases": ["Game Over (Imagine) s2"], "models": ["128K"], "sha256": [],
+      "pokes": [
+        { "id": "infinite-energy", "name": "Infinite energy", "description": "Apply only after the named release and part have loaded.", "writes": [{ "space": "mapped", "address": "38839", "value": "0" }] },
+        { "id": "infinite-lives", "name": "Infinite lives", "description": "Apply only after the named release and part have loaded.", "writes": [{ "space": "mapped", "address": "38879", "value": "0" }] },
+        { "id": "infinite-ammunition", "name": "Infinite ammunition", "description": "Apply only after the named release and part have loaded.", "writes": [{ "space": "mapped", "address": "32348", "value": "0" }] }
+      ]
+    },
+    {
+      "id": "gauntlet", "title": "Gauntlet", "aliases": [], "models": ["48K", "128K"], "sha256": [],
+      "pokes": [
+        { "id": "infinite-health", "name": "Infinite health", "description": "Apply after entering the dungeon. Release compatibility is unverified.", "writes": [{ "space": "mapped", "address": "47186", "value": "201" }] },
+        { "id": "infinite-keys", "name": "Infinite keys", "description": "Apply after entering the dungeon. Release compatibility is unverified.", "writes": [{ "space": "mapped", "address": "42720", "value": "182" }] },
+        { "id": "infinite-magic-bottles", "name": "Infinite magic bottles", "description": "Apply after entering the dungeon. Release compatibility is unverified.", "writes": [{ "space": "mapped", "address": "42302", "value": "182" }] },
+        { "id": "infinite-treasure-time", "name": "Infinite treasure time", "description": "Apply after entering the dungeon. Release compatibility is unverified.", "writes": [{ "space": "mapped", "address": "35578", "value": "0" }] },
+        { "id": "shoot-through-walls", "name": "Shoot through walls", "description": "Apply after entering the dungeon. Release compatibility is unverified.", "writes": [{ "space": "mapped", "address": "36151", "value": "24" }] },
+        { "id": "infinite-amulet-duration", "name": "Infinite amulet duration", "description": "Apply after entering the dungeon. Release compatibility is unverified.", "writes": [{ "space": "mapped", "address": "42083", "value": "0" }] }
+      ]
+    },
+    {
+      "id": "ghostbusters", "title": "Ghostbusters", "aliases": [], "models": ["48K", "128K"], "sha256": [],
+      "pokes": [
+        { "id": "maximum-money-before-buying-a-car", "name": "Maximum money before buying a car", "description": "Apply before buying a car, during the equipment setup.", "writes": [{ "space": "mapped", "address": "55651", "value": "153" }, { "space": "mapped", "address": "55652", "value": "153" }, { "space": "mapped", "address": "55653", "value": "153" }] }
+      ]
+    },
+    {
+      "id": "ghosts-n-goblins", "title": "Ghosts 'n Goblins", "aliases": ["Ghosts n Goblins", "Ghost 'n Goblins"], "models": ["48K", "128K"], "sha256": [],
+      "pokes": [
+        { "id": "infinite-lives", "name": "Infinite lives", "writes": [{ "space": "mapped", "address": "36057", "value": "182" }] },
+        { "id": "infinite-time", "name": "Infinite time", "writes": [{ "space": "mapped", "address": "38303", "value": "0" }] }
+      ]
+    },
+    {
+      "id": "ghouls-n-ghosts-48k", "title": "Ghouls 'n' Ghosts (48K)", "aliases": ["Ghouls n Ghosts", "Ghouls 'n' Ghosts"], "models": ["48K"], "sha256": [],
+      "pokes": [
+        { "id": "infinite-credits", "name": "Infinite credits", "writes": [{ "space": "mapped", "address": "35262", "value": "182" }] },
+        { "id": "infinite-lives", "name": "Infinite lives", "writes": [{ "space": "mapped", "address": "35387", "value": "0" }] },
+        { "id": "infinite-time", "name": "Infinite time", "writes": [{ "space": "mapped", "address": "35958", "value": "201" }] },
+        { "id": "immunity", "name": "Immunity", "writes": [{ "space": "mapped", "address": "37572", "value": "0" }] }
+      ]
+    },
+    {
+      "id": "ghouls-n-ghosts-128k", "title": "Ghouls 'n' Ghosts (128K)", "aliases": ["Ghouls n Ghosts", "Ghouls 'n' Ghosts"], "models": ["128K"], "sha256": [],
+      "pokes": [
+        { "id": "infinite-credits", "name": "Infinite credits", "writes": [{ "space": "mapped", "address": "35262", "value": "182" }] },
+        { "id": "infinite-lives", "name": "Infinite lives", "writes": [{ "space": "mapped", "address": "35390", "value": "0" }] },
+        { "id": "infinite-time", "name": "Infinite time", "writes": [{ "space": "mapped", "address": "35992", "value": "201" }] },
+        { "id": "immunity", "name": "Immunity", "writes": [{ "space": "mapped", "address": "37606", "value": "0" }] }
+      ]
+    },
+    {
+      "id": "knight-rider", "title": "Knight Rider", "aliases": ["knightri"], "models": ["48K", "128K"], "sha256": [],
+      "pokes": [
+        { "id": "no-damage", "name": "No damage", "writes": [{ "space": "mapped", "address": "49423", "value": "0" }] },
+        { "id": "no-laser-overheat", "name": "No laser overheat", "writes": [{ "space": "mapped", "address": "49436", "value": "0" }] },
+        { "id": "no-timer", "name": "No timer", "writes": [{ "space": "mapped", "address": "49591", "value": "0" }] }
+      ]
+    },
+    {
+      "id": "spy-vs-spy", "title": "Spy vs Spy", "aliases": ["spyvspy"], "models": ["48K", "128K"], "sha256": [],
+      "pokes": [
+        { "id": "white-spy-99m-59s", "name": "White Spy: 99 minutes 59 seconds", "description": "Apply during a game.", "writes": [{ "space": "mapped", "address": "34598", "value": "153" }, { "space": "mapped", "address": "34597", "value": "89" }] },
+        { "id": "black-spy-10-minutes", "name": "Black Spy: 10 minutes", "description": "Apply during a game.", "writes": [{ "space": "mapped", "address": "34737", "value": "16" }, { "space": "mapped", "address": "34736", "value": "0" }] },
+        { "id": "traps-do-not-subtract-time", "name": "Traps do not subtract time", "writes": [{ "space": "mapped", "address": "51366", "value": "0" }] }
+      ]
+    },
+    {
+      "id": "spy-vs-spy-ii", "title": "Spy vs Spy II: The Island Caper", "aliases": ["Spy vs Spy 2", "Spy vs. Spy 2", "Spy vs Spy II", "spyvspy2"], "models": ["48K", "128K"], "sha256": [],
+      "pokes": [
+        { "id": "infinite-time", "name": "Infinite time", "writes": [{ "space": "mapped", "address": "59307", "value": "0" }] },
+        { "id": "infinite-strength", "name": "Infinite strength", "writes": [{ "space": "mapped", "address": "50980", "value": "0" }] },
+        { "id": "infinite-fuel", "name": "Infinite fuel", "writes": [{ "space": "mapped", "address": "50868", "value": "0" }] }
+      ]
+    },
+    {
+      "id": "star-farce", "title": "Star Farce", "aliases": [], "models": ["48K", "128K"], "sha256": [],
+      "pokes": [
+        { "id": "infinite-lives", "name": "Infinite lives", "writes": [{ "space": "mapped", "address": "62311", "value": "0" }] },
+        { "id": "immunity", "name": "Immunity", "writes": [{ "space": "mapped", "address": "62029", "value": "201" }] }
+      ]
+    },
+    {
+      "id": "star-paws", "title": "Star Paws", "aliases": [], "models": ["48K", "128K"], "sha256": [],
+      "pokes": [
+        { "id": "infinite-lives", "name": "Infinite lives", "writes": [{ "space": "mapped", "address": "25713", "value": "201" }] }
+      ]
+    },
+    {
+      "id": "starstrike-ii", "title": "Starstrike II", "aliases": [], "models": ["48K", "128K"], "sha256": [],
+      "pokes": [
+        { "id": "infinite-fuel", "name": "Infinite fuel", "writes": [{ "space": "mapped", "address": "33661", "value": "161" }, { "space": "mapped", "address": "40528", "value": "0" }] },
+        { "id": "cool-lasers", "name": "Cool lasers", "writes": [{ "space": "mapped", "address": "33674", "value": "161" }] },
+        { "id": "infinite-shields", "name": "Infinite shields", "writes": [{ "space": "mapped", "address": "33696", "value": "161" }] }
+      ]
+    },
+    {
+      "id": "stop-the-express", "title": "Stop the Express", "aliases": ["express", "stop_the"], "models": ["48K", "128K"], "sha256": [],
+      "pokes": [
+        { "id": "infinite-lives", "name": "Infinite lives", "writes": [{ "space": "mapped", "address": "34464", "value": "183" }, { "space": "mapped", "address": "34926", "value": "183" }, { "space": "mapped", "address": "35257", "value": "0" }] },
+        { "id": "infinite-time", "name": "Infinite time", "writes": [{ "space": "mapped", "address": "39549", "value": "0" }] }
+      ]
+    },
+    {
+      "id": "stormlord-48k", "title": "Stormlord (48K)", "aliases": ["Stormlord", "stormlor"], "models": ["48K"], "sha256": [],
+      "pokes": [
+        { "id": "infinite-lives", "name": "Infinite lives", "writes": [{ "space": "mapped", "address": "56877", "value": "0" }] },
+        { "id": "no-fire-pods", "name": "No fire pods", "writes": [{ "space": "mapped", "address": "33866", "value": "0" }] },
+        { "id": "infinite-time", "name": "Infinite time", "writes": [{ "space": "mapped", "address": "58110", "value": "0" }] },
+        { "id": "immunity", "name": "Immunity", "writes": [{ "space": "mapped", "address": "56877", "value": "201" }] }
+      ]
+    },
+    {
+      "id": "stormlord-128k", "title": "Stormlord (128K)", "aliases": ["Stormlord", "stormlor"], "models": ["128K"], "sha256": [],
+      "pokes": [
+        { "id": "infinite-lives", "name": "Infinite lives", "writes": [{ "space": "mapped", "address": "56889", "value": "0" }] }
+      ]
+    },
+    {
+      "id": "stormlord-ii", "title": "Stormlord II: Deliverance", "aliases": ["Stormlord II", "Stormlord 2", "storml2", "storl2-2"], "models": ["48K", "128K"], "sha256": [],
+      "pokes": [
+        { "id": "part-1-immunity", "name": "Part 1 immunity", "description": "Apply only after Part 1 has loaded.", "writes": [{ "space": "mapped", "address": "37904", "value": "201" }] },
+        { "id": "part-1-infinite-lives", "name": "Part 1 infinite lives", "description": "Apply only after Part 1 has loaded.", "writes": [{ "space": "mapped", "address": "37923", "value": "58" }] },
+        { "id": "part-1-infinite-bombs", "name": "Part 1 infinite bombs", "description": "Apply only after Part 1 has loaded.", "writes": [{ "space": "mapped", "address": "48949", "value": "0" }] },
+        { "id": "part-1-infinite-fireballs", "name": "Part 1 infinite fireballs", "description": "Apply only after Part 1 has loaded.", "writes": [{ "space": "mapped", "address": "49442", "value": "0" }] },
+        { "id": "part-1-infinite-arrows", "name": "Part 1 infinite arrows", "description": "Apply only after Part 1 has loaded.", "writes": [{ "space": "mapped", "address": "49308", "value": "0" }] },
+        { "id": "part-2-immunity", "name": "Part 2 immunity", "description": "Apply only after Part 2 has loaded.", "writes": [{ "space": "mapped", "address": "37950", "value": "201" }] },
+        { "id": "part-2-infinite-lives", "name": "Part 2 infinite lives", "description": "Apply only after Part 2 has loaded.", "writes": [{ "space": "mapped", "address": "37969", "value": "58" }] },
+        { "id": "part-2-infinite-bombs", "name": "Part 2 infinite bombs", "description": "Apply only after Part 2 has loaded.", "writes": [{ "space": "mapped", "address": "48471", "value": "0" }] },
+        { "id": "part-2-infinite-fireballs", "name": "Part 2 infinite fireballs", "description": "Apply only after Part 2 has loaded.", "writes": [{ "space": "mapped", "address": "48968", "value": "0" }] },
+        { "id": "part-2-infinite-arrows", "name": "Part 2 infinite arrows", "description": "Apply only after Part 2 has loaded.", "writes": [{ "space": "mapped", "address": "48834", "value": "0" }] },
+        { "id": "part-2-infinite-smart-bombs", "name": "Part 2 infinite smart bombs", "description": "Apply only after Part 2 has loaded.", "writes": [{ "space": "mapped", "address": "53359", "value": "0" }] },
+        { "id": "part-3-immunity", "name": "Part 3 immunity", "description": "Apply only after Part 3 has loaded.", "writes": [{ "space": "mapped", "address": "37860", "value": "201" }] },
+        { "id": "part-3-infinite-lives", "name": "Part 3 infinite lives", "description": "Apply only after Part 3 has loaded.", "writes": [{ "space": "mapped", "address": "37879", "value": "58" }] },
+        { "id": "part-3-infinite-bombs", "name": "Part 3 infinite bombs", "description": "Apply only after Part 3 has loaded.", "writes": [{ "space": "mapped", "address": "48647", "value": "0" }] },
+        { "id": "part-3-infinite-fireballs", "name": "Part 3 infinite fireballs", "description": "Apply only after Part 3 has loaded.", "writes": [{ "space": "mapped", "address": "49144", "value": "0" }] },
+        { "id": "part-3-infinite-arrows", "name": "Part 3 infinite arrows", "description": "Apply only after Part 3 has loaded.", "writes": [{ "space": "mapped", "address": "49010", "value": "0" }] },
+        { "id": "part-3-infinite-smart-bombs", "name": "Part 3 infinite smart bombs", "description": "Apply only after Part 3 has loaded.", "writes": [{ "space": "mapped", "address": "52787", "value": "0" }] }
+      ]
+    },
+    {
+      "id": "strange-loop", "title": "Strange Loop", "aliases": ["Strangeloop", "STRANGEL"], "models": ["48K", "128K"], "sha256": [],
+      "pokes": [
+        { "id": "infinite-lives", "name": "Infinite lives", "writes": [{ "space": "mapped", "address": "63160", "value": "182" }] }
+      ]
+    },
+    {
+      "id": "street-hawk-subscribers", "title": "Street Hawk (Crash Subscribers Edition)", "aliases": ["Street Hawk - Crash Subscribers Edition"], "models": ["48K"], "sha256": [],
+      "pokes": [
+        { "id": "infinite-lives", "name": "Infinite lives", "writes": [{ "space": "mapped", "address": "34486", "value": "0" }] },
+        { "id": "shield-immunity", "name": "Shield immunity", "writes": [{ "space": "mapped", "address": "36601", "value": "201" }] },
+        { "id": "full-starting-shield-after-first-helicopter", "name": "Full starting shield after first helicopter", "writes": [{ "space": "mapped", "address": "36490", "value": "0" }, { "space": "mapped", "address": "36491", "value": "62" }, { "space": "mapped", "address": "36492", "value": "23" }, { "space": "mapped", "address": "36493", "value": "0" }] }
+      ]
+    },
+    {
+      "id": "stunt-bike-simulator", "title": "Stunt Bike Simulator", "aliases": [], "models": ["48K", "128K"], "sha256": [],
+      "pokes": [
+        { "id": "infinite-attempts", "name": "Infinite attempts", "writes": [{ "space": "mapped", "address": "27704", "value": "0" }] },
+        { "id": "infinite-time", "name": "Infinite time", "writes": [{ "space": "mapped", "address": "27581", "value": "0" }] },
+        { "id": "always-complete-stage-1", "name": "Always complete stage 1", "writes": [{ "space": "mapped", "address": "26924", "value": "24" }] },
+        { "id": "always-complete-stage-2", "name": "Always complete stage 2", "writes": [{ "space": "mapped", "address": "26990", "value": "24" }] },
+        { "id": "always-complete-stage-3", "name": "Always complete stage 3", "writes": [{ "space": "mapped", "address": "27072", "value": "24" }] },
+        { "id": "always-complete-stage-4", "name": "Always complete stage 4", "writes": [{ "space": "mapped", "address": "27186", "value": "24" }] },
+        { "id": "always-complete-stage-5", "name": "Always complete stage 5", "writes": [{ "space": "mapped", "address": "27361", "value": "24" }] }
+      ]
+    },
+    {
+      "id": "stunt-car-racer-48k", "title": "Stunt Car Racer (48K)", "aliases": ["Stunt Car Racer (Kixx) 48k", "Stunt Car Racer (Micro Style) 48k"], "models": ["48K"], "sha256": [],
+      "pokes": [
+        { "id": "unlimited-boost", "name": "Unlimited boost", "writes": [{ "space": "mapped", "address": "41699", "value": "0" }] },
+        { "id": "no-wreck-damage", "name": "No wreck damage", "writes": [{ "space": "mapped", "address": "53767", "value": "201" }] },
+        { "id": "no-crater-damage", "name": "No crater damage", "writes": [{ "space": "mapped", "address": "56183", "value": "0" }] }
+      ]
+    },
+    {
+      "id": "stunt-car-racer-128k", "title": "Stunt Car Racer (128K)", "aliases": ["Stunt Car Racer (Kixx) 128k", "Stunt Car Racer (Micro Style) 128k", "Stunt Car Racer"], "models": ["128K"], "sha256": [],
+      "pokes": [
+        { "id": "unlimited-boost", "name": "Unlimited boost", "writes": [{ "space": "ramBank", "bank": 0, "offset": "2347", "value": "0" }] },
+        { "id": "no-wreck-damage", "name": "No wreck damage", "writes": [{ "space": "ramBank", "bank": 0, "offset": "10544", "value": "201" }] },
+        { "id": "no-crater-damage", "name": "No crater damage", "writes": [{ "space": "mapped", "address": "38300", "value": "0" }] }
+      ]
+    },
+    {
+      "id": "super-cars-48k", "title": "Super Cars (48K)", "aliases": ["Super Cars (GBH) s2"], "models": ["48K"], "sha256": [],
+      "pokes": [
+        { "id": "infinite-engine", "name": "Infinite engine", "description": "Apply after entering the race on the named edition.", "writes": [{ "space": "mapped", "address": "38639", "value": "24" }] },
+        { "id": "infinite-body", "name": "Infinite body", "description": "Apply after entering the race on the named edition.", "writes": [{ "space": "mapped", "address": "38675", "value": "24" }] },
+        { "id": "infinite-fuel", "name": "Infinite fuel", "description": "Apply after entering the race on the named edition.", "writes": [{ "space": "mapped", "address": "38703", "value": "24" }] },
+        { "id": "infinite-tyres", "name": "Infinite tyres", "description": "Apply after entering the race on the named edition.", "writes": [{ "space": "mapped", "address": "38753", "value": "201" }] }
+      ]
+    },
+    {
+      "id": "super-cars-128k", "title": "Super Cars (128K)", "aliases": ["Super Cars (GBH) s1"], "models": ["128K"], "sha256": [],
+      "pokes": [
+        { "id": "infinite-engine", "name": "Infinite engine", "description": "Apply after entering the race on the named edition.", "writes": [{ "space": "mapped", "address": "38861", "value": "24" }] },
+        { "id": "infinite-body", "name": "Infinite body", "description": "Apply after entering the race on the named edition.", "writes": [{ "space": "mapped", "address": "38897", "value": "24" }] },
+        { "id": "infinite-fuel", "name": "Infinite fuel", "description": "Apply after entering the race on the named edition.", "writes": [{ "space": "mapped", "address": "38925", "value": "24" }] },
+        { "id": "infinite-tyres", "name": "Infinite tyres", "description": "Apply after entering the race on the named edition.", "writes": [{ "space": "mapped", "address": "38975", "value": "201" }] }
+      ]
+    },
+    {
+      "id": "superman-the-game", "title": "Superman: The Game", "aliases": ["Superman - The Game"], "models": ["48K", "128K"], "sha256": [],
+      "pokes": [
+        { "id": "infinite-energy", "name": "Infinite energy", "writes": [{ "space": "mapped", "address": "37674", "value": "112" }] },
+        { "id": "always-win-death-from-the-sky", "name": "Always win death from the sky", "writes": [{ "space": "mapped", "address": "44395", "value": "201" }] }
+      ]
+    },
+    {
+      "id": "superman-the-man-of-steel", "title": "Superman: The Man of Steel (Tynesoft original)", "aliases": ["Superman - The Man Of Steel (Tynesoft"], "models": ["48K", "128K"], "sha256": [],
+      "pokes": [
+        { "id": "level-1-infinite-energy", "name": "Level 1 infinite energy", "description": "Apply after Level 1 has loaded. For the Tynesoft original, not the IBSA or System 4 releases.", "writes": [{ "space": "mapped", "address": "62714", "value": "0" }] },
+        { "id": "level-1-infinite-time", "name": "Level 1 infinite time", "description": "Apply after Level 1 has loaded. For the Tynesoft original, not the IBSA or System 4 releases.", "writes": [{ "space": "mapped", "address": "50939", "value": "0" }] },
+        { "id": "level-2-infinite-power", "name": "Level 2 infinite power", "description": "Apply after Level 2 has loaded. For the Tynesoft original, not the IBSA or System 4 releases.", "writes": [{ "space": "mapped", "address": "50947", "value": "0" }, { "space": "mapped", "address": "59445", "value": "0" }, { "space": "mapped", "address": "60627", "value": "0" }] },
+        { "id": "level-2-infinite-energy", "name": "Level 2 infinite energy", "description": "Apply after Level 2 has loaded. For the Tynesoft original, not the IBSA or System 4 releases.", "writes": [{ "space": "mapped", "address": "58914", "value": "0" }] },
+        { "id": "level-3-infinite-power", "name": "Level 3 infinite power", "description": "Apply after Level 3 has loaded. For the Tynesoft original, not the IBSA or System 4 releases.", "writes": [{ "space": "mapped", "address": "59232", "value": "0" }] },
+        { "id": "level-3-infinite-time", "name": "Level 3 infinite time", "description": "Apply after Level 3 has loaded. For the Tynesoft original, not the IBSA or System 4 releases.", "writes": [{ "space": "mapped", "address": "59013", "value": "0" }] },
+        { "id": "level-4-infinite-power", "name": "Level 4 infinite power", "description": "Apply after Level 4 has loaded. For the Tynesoft original, not the IBSA or System 4 releases.", "writes": [{ "space": "mapped", "address": "50993", "value": "0" }, { "space": "mapped", "address": "58576", "value": "0" }, { "space": "mapped", "address": "59765", "value": "0" }] },
+        { "id": "level-4-infinite-energy", "name": "Level 4 infinite energy", "description": "Apply after Level 4 has loaded. For the Tynesoft original, not the IBSA or System 4 releases.", "writes": [{ "space": "mapped", "address": "58045", "value": "0" }] },
+        { "id": "level-5-infinite-power", "name": "Level 5 infinite power", "description": "Apply after Level 5 has loaded. For the Tynesoft original, not the IBSA or System 4 releases.", "writes": [{ "space": "mapped", "address": "60321", "value": "0" }, { "space": "mapped", "address": "61686", "value": "0" }, { "space": "mapped", "address": "63067", "value": "0" }] },
+        { "id": "level-6-infinite-power", "name": "Level 6 infinite power", "description": "Apply after Level 6 has loaded. For the Tynesoft original, not the IBSA or System 4 releases.", "writes": [{ "space": "mapped", "address": "59232", "value": "0" }] },
+        { "id": "level-6-infinite-time", "name": "Level 6 infinite time", "description": "Apply after Level 6 has loaded. For the Tynesoft original, not the IBSA or System 4 releases.", "writes": [{ "space": "mapped", "address": "59013", "value": "0" }] }
       ]
     }
   ]

@@ -42,6 +42,18 @@ and [Navy Moves](https://www.the-tipshop.co.uk/cgi-bin/info.pl?name=Navy%20Moves
 Exact-image entries use the media checksums recorded in `pokes.json`. Suggested
 entries use published fixed values and may require local release validation.
 Apply part-specific pokes only after that part has loaded.
+
+Recent suggestions also draw on The Tipshop's published POKE tables, including
+[1942](https://www.the-tipshop.co.uk/cgi-bin/info.pl?name=1942),
+[Freddy Hardest](https://www.the-tipshop.co.uk/cgi-bin/info.pl?name=Freddy%20Hardest),
+[Game Over](https://www.the-tipshop.co.uk/cgi-bin/info.pl?name=Game%20Over),
+[Gauntlet](https://www.the-tipshop.co.uk/cgi-bin/info.pl?name=Gauntlet),
+[Ghouls 'n' Ghosts](https://www.the-tipshop.co.uk/cgi-bin/info.pl?name=Ghouls%20%27n%27%20Ghosts),
+[Stunt Car Racer](https://www.the-tipshop.co.uk/cgi-bin/info.pl?name=Stunt%20Car%20Racer),
+and [Super Cars](https://www.the-tipshop.co.uk/cgi-bin/info.pl?name=Super%20Cars).
+Use the entry for the named model, part, or release. These suggestions have
+no trusted media checksums and have not been verified in local gameplay.
+
 The Spy Hunter, Zynaps, and Zzoom entries use the supplied `.POK` files as
 filename suggestions. In 48K gameplay, Infinite Lives and Immunity were verified
 with `ZYNAPS.TAP`, and Infinite Lives was verified with `ZZOOM.TAP`. Restoring each
@@ -50,6 +62,8 @@ No compatible release has been confirmed for Spy Hunter's 255-lives poke.
 The original, Erbe, Erbe Serie Leyenda, Kixx, and `SPYHUNTE.TAP` copies reset to
 BASIC when starting a game with it applied. Applying it during gameplay also
 resets the original TZX and TAP. Do not use it on these copies.
+The other [published Spy Hunter pokes](https://www.the-tipshop.co.uk/cgi-bin/info.pl?name=Spy%20Hunter)
+are separate suggestions, not replacements verified on those copies.
 Filename-only matches remain suggestions and are never treated as trusted
 automatic matches.
 
