@@ -10,6 +10,7 @@ that every level, control path, or hardware edge case has been tested.
 
 | Status | Title / release | Format | Verified checkpoint and notes |
 | :---: | --- | --- | --- |
+| 🟢 | 3D Starstrike (Realtime original) | `.tzx` | The tape stops at the control-selection handoff. Selecting keyboard and Easy starts cockpit combat in stock 48K and original 128K |
 | 🟢 | 720 Degrees (Kixx) | `.tzx` | Loading completes and ends the tape cleanly at the stable control-selection screen |
 | 🟢 | Agent X (Mastertronic original) | `.tzx` | Protected loading completes, ends the tape cleanly, and reaches the illustrated title prompt |
 | 🟢 | Airwolf (Elite and Encore) | `.tzx` | Both releases complete loading, end the tape cleanly, and reach the illustrated title screen |
@@ -46,8 +47,18 @@ that every level, control path, or hardware edge case has been tested.
 | 🟢 | Exolon | `.tap`, `.tzx` | Both formats reach gameplay with keyboard controls in 48K and original 128K, with the tape at end |
 | 🟢 | Fairlight: A Prelude | `.tap` | Loading reaches the illustrated title screen and remains stable |
 | 🟢 | Feud (Bulldog original release) | `.tzx` | Loading reaches the control-selection menu and remains stable |
+| 🔴 | Flunky (Piranha and MAD/Alternative) | `.tzx` | Both images finish playback back in BASIC without starting the game. A separate 48K ROM-driven load also returns to BASIC (`Flunky.tzx`, `Mad Flunky (Alternative).tzx`) |
+| 🟠 | Football Manager | `.tzx` | Playback ends; manager setup accepts input and advances to the management menu in original 128K. A match was not verified |
 | 🟢 | Frankie (original Speedlock 1 release) | `.tzx` | Protected Speedlock pulse playback completes in both machine modes, ends the tape cleanly, reaches the joystick-selection menu, and accepts input into keyboard definition |
+| 🔴 | Freddy Hardest (Parts 1 and 2) | `.tzx` | Neither part reaches gameplay in stock 48K or original 128K. Transport reports Playing but remains at the first protected tone after the BASIC bootstrap; Part 2 never reaches its code prompt |
+| 🟠 | Friday the 13th (Domark original and Bug-Byte) | `.tzx` | Both releases reach the control menu and respond to the keyboard selection, but remain at the Domark artwork in a ROM load routine after the tape ends. Reproduced in stock 48K and original 128K |
+| 🟠 | Game Over (Dinamic original, side 1) | `.tzx` | Shows the loading artwork but does not reach the menu after the tape ends. Retested with native ROM loading in stock 48K |
+| 🟠 | Game Over (Dinamic original, side 2) | `.tzx` | Boots independently and accepts the World 2 access code in 48K. Selecting Play then returns to BASIC instead of entering gameplay |
+| 🟢 | Game Over (Imagine, sides 1 and 2) | `.tzx` | Both sides boot independently and enter gameplay by selecting Play on original 128K. Side 1 stops at a tape marker; side 2 reaches tape end |
+| 🟢 | Game Over (Summit, sides 1 and 2) | `.tzx` | Side 1 enters the opening area; side 2 enters the forest after accepting the access code. Both checkpoints reproduced on stock 48K and original 128K |
 | 🟢 | Garfield (original Alcatraz-protected release) | `.tzx` | Protected loading completes, ends the tape cleanly, and reaches the illustrated control-selection menu |
+| 🟠 | Gauntlet (Kixx, sides 1 and 2) | `.tzx` | In original 128K, side 1 reaches character selection and explicitly asks for side 2. Changing tapes and resuming reads through the first data record, but stops at the recorded marker with the game still asking to start the tape. No dungeon play was verified for this release |
+| 🟠 | Gauntlet (U.S. Gold original, sides 1 and 2) | `.tzx` | Side 1 reaches the control and tape prompts after a manual resume. Attempts to continue into gameplay, including changing to side 2 at the tape prompt, returned to BASIC in original 128K |
 | 🟢 | Head Over Heels | `.tap` | Loading reaches the complete illustrated title screen and remains stable |
 | 🟢 | Glider Rider (Bug-Byte and Quicksilva original) | `.tzx` | The Bug-Byte release reaches its complete title screen in 48K mode; the Quicksilva 128K release completes native ROM pulse loading, reaches its control menu, accepts Kempston selection, and enters gameplay |
 | 🟢 | Harrier Attack | `.tzx` | Standard loading completes and reaches the illustrated skill-selection screen |
@@ -160,6 +171,9 @@ that every level, control path, or hardware edge case has been tested.
 
 | Status | Title / file | Format | Verified checkpoint and notes |
 | :---: | --- | --- | --- |
+| 🟢 | 1942 | `.z80` | The one-player start enters the first flight and runs through a player loss. The separate keyboard option opens key definition (`1942.z80`) |
+| 🟢 | 1943: The Battle of Midway | `.z80` | Starts a one-player game and reaches the scrolling aerial combat stage (`1943 - The Battle of Midway.z80`) |
+| 🟢 | 3D Starstrike | `.sna`, `.z80` | Both snapshots enter the animated cockpit sequence and progress into the enemy-base attack (`3D Starstrike.sna`, `3D Starstrike.z80`) |
 | 🟢 | 720 Degrees | `.sna` | Snapshot reaches the control-selection screen and remains stable for 2,000 frames (`720°.sna`) |
 | 🟢 | Airwolf | `.sna` | Snapshot reaches the illustrated title screen and remains stable for 2,000 frames (`airwolf.sna`) |
 | 🟢 | Alien | `.z80` | Snapshot reaches the illustrated title screen and remains stable for 2,000 frames with sustained audio output (`alien.z80`) |
@@ -192,9 +206,15 @@ that every level, control path, or hardware edge case has been tested.
 | 🟢 | Exolon | `.sna`, `.szx`, `.z80` | All three snapshot forms load and reach the title/control screen; the SNA and Z80 run with 128K audio |
 | 🟢 | Feud | `.z80` | Snapshot reaches the control menu and remains stable |
 | 🟢 | Flying Shark | `.sna` | Repaired from the matching original tape image; player selection, active gameplay, repeated fire, life loss, and the high-score screen pass a 1,500-frame acceptance run (`flyshark.sna`) |
+| 🟠 | Football Manager | `.sna` | Restores to club selection and accepts input through difficulty and team setup into the management menu. A match was not verified (`football.sna`) |
 | 🟢 | Frankie Goes to Hollywood | `.sna` | Snapshot reaches the control menu and remains stable |
 | 🟢 | Fred | `.z80` | From both 48K and 128K startup selections, the snapshot resumes at the control menu, accepts keyboard and start selections, and reaches active gameplay (`Fred.z80`) |
+| 🟢 | Game Over (English) | `.sna` | Selecting Play enters the first area and the run continues with enemies moving on screen (`Game Over (English).sna`) |
 | 🟢 | Garfield | `.sna` | Snapshot reaches the illustrated control-selection menu and remains stable for 2,000 frames (`garfield.sna`) |
+| 🟢 | Gauntlet | `.sna` | Fire joins the game; keyboard input moves the Warrior in the opening dungeon (`Gauntlet.sna`) |
+| 🟢 | Ghostbusters | `.z80` | Keyboard selection, franchise setup, vehicle and trap purchases, and the transition into the driving sequence were verified (`Ghostbusters.z80`) |
+| 🟢 | Ghosts 'n Goblins | `.z80` | Starts the game from the menu and enters the graveyard, with the stage timer running and movement responding (`Ghosts n Goblins.z80`) |
+| 🟢 | Ghouls 'n Ghosts | `.z80` | Starts the first stage and runs with the timer active and enemies on screen (`Ghouls n Ghosts.z80`) |
 | 🟢 | Glider Rider | `.sna` | Snapshot reaches the control-selection screen and remains stable |
 | 🟢 | Gods | `.sna`, `.z80` | Both snapshots reach the complete title screen and remain stable |
 | 🟢 | Green Beret | `.sna`, `.z80` | Both snapshots reach the control-selection screen and remain stable |
@@ -287,7 +307,9 @@ that every level, control path, or hardware edge case has been tested.
 | Status | Title / release | Format | Verified checkpoint and notes |
 | :---: | --- | --- | --- |
 | 🟢 | Captain Blood (Exxos) | `.dsk` | Loads through the +3 Loader from read-only drive A: and enters gameplay |
+| 🟠 | Football Manager | `.dsk` | Boots through the +3 Loader, accepts setup input, and reaches the management menu. A match was not verified |
 | 🟢 | Garfield | `.dsk` | Loads through the +3 Loader from read-only drive A: and enters gameplay |
+| 🟢 | Gauntlet | `.dsk` | Boots through the +3 Loader from read-only drive A:. Character selection and movement in the opening dungeon were verified |
 | 🟢 | Into the Eagle's Nest (original release) | `.dsk` | Loads through the +3 Loader from read-only drive A: and enters gameplay |
 | 🟢 | The Artist II (Softechnics, +3) | `.dsk` | Boots through the +3 Loader; AMX pointer movement and left-button drawing are verified. Answer `Y` at the AMX prompt, select **Mouse → AMX Mouse** in DERBY, then activate **Extras → AMX MOUSE** in the editor with `M`. Kempston was not tested on this disk (`The Artist 2.dsk`) |
 | 🟢 | The Ninja Warriors (Dro Soft, +3) | `.dsk` | Boots through the +3 Loader from read-only drive A: and enters first-mission gameplay with responsive keyboard controls (`The Ninja Warriors (Dro Soft).dsk`) |
