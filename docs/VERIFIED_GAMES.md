@@ -23,7 +23,7 @@ that every level, control path, or hardware edge case has been tested.
 | 🟢 | Army Moves (Imagine, 48K and 128K) | `.tzx` | Each release reaches the control and play menu in its designated mode. The 48K tape pauses at a stop marker; the 128K menu accepts keyboard selection. Part 2 was not played |
 | 🟢 | Arkanoid (Imagine) | `.tzx` | Protected loading completes and gameplay runs without the previously observed ship flicker; sound behavior and timing compare closely with JSspeccy, although JSspeccy has a slightly warmer timbre |
 | 🟢 | Arkanoid (Hit Squad) | `.tzx` | LOAD capability gating falls back to the real-ROM protected path; loading reaches gameplay and beam-aware rendering eliminates the previously observed ship flicker |
-| 🟢 | Arkanoid II (Speedlock 4, 48K and 128K) | `.tzx` | Both editions complete protected loading, end the tape cleanly, and reach the stable high-score screen |
+| 🟢 | Arkanoid II (Speedlock 4, 48K and 128K) | `.tzx` | Each edition completes protected loading in its matching model (stock 48K or original 128K). The tape ends automatically and stays ended through the high-score screen and into Round 1, where the paddle responds to keyboard input |
 | 🟢 | Athena (Imagine, 48K and 128K) | `.tzx` | Both protected editions complete pulse loading, stop at their final markers, and reach the stable title screen; loader synchronization holds remain internal rather than appearing as transport pauses |
 | 🟢 | Back to Skool (Alternative and Microsphere original) | `.tzx` | Both releases complete native ROM loading, end the tape cleanly, and reach their active demonstration screens |
 | 🟢 | Batman | `.tzx` | Chained BASIC and protected loading complete; game runs |
