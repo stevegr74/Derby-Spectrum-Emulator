@@ -264,7 +264,8 @@ that every level, control path, or hardware edge case has been tested.
 | 🟢 | Spy vs. Spy II: The Island Caper | `.z80` | Restores to the animated split-screen options screen (`spyvspy2.z80`) |
 | 🟢 | Starglider | `.sna` | Snapshot reaches the control menu and remains stable |
 | 🟢 | Star Wars | `.sna` | Snapshot reaches the complete title screen and remains stable |
-| 🟢 | Starstrike II | `.sna` | Runs the animated cockpit attract sequence (`Starstrike II.sna`) |
+| 🟠 | Starstrike II (existing snapshot) | `.sna` | Loads into the cockpit, but part of the display corrupts during the attract sequence and remains corrupt in the start menus in stock 48K and original 128K. A second emulator reproduces the attract-screen corruption from the same file. Use the original tape or the snapshot captured from it (`Starstrike II.sna`) |
+| 🟢 | Starstrike II (captured from the verified tape) | `.sna` | A 48K snapshot captured after the original TZX ends. Loaded in stock 48K and original 128K through a clean attract sequence, star-system and target selection, and combat with scoring (`Starstrike II (from verified tape).sna`) |
 | 🟢 | Stop the Express | `.sna` | Both snapshots run the animated train and control prompt (`express.sna`, `stop_the.sna`) |
 | 🟢 | Stormlord | `.sna` | Restores to the illustrated title sequence (`stormlor.sna`) |
 | 🟢 | Stormlord II: Deliverance | `.sna` | Both snapshots reach the full title and control prompt after declining or dismissing their trainer prompts with `N` (`storml2.sna`, `storl2-2.sna`) |
