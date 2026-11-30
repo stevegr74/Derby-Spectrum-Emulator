@@ -1199,6 +1199,49 @@ namespace Derby.Tests
             }
         }
 
+        [Theory]
+        [InlineData(SpectrumMachineModel.Spectrum48K)]
+        [InlineData(SpectrumMachineModel.Spectrum128K)]
+        public void AcceleratedAutorun_PushesUsrReturnFrameWithoutOverwritingCodeAboveRamTop(SpectrumMachineModel model)
+        {
+            string tempFolder = CreateTempRoms();
+            try
+            {
+                const ushort codeStart = 0x8000;
+                byte[] program = BuildBasicProgram(BuildBasicLine(10,
+                    Token(253), Ascii("32767"), NumberMarker(32767), Colon(),
+                    Token(239), QuoteQuote(), Token(175), Colon(),
+                    Token(249), Token(192), Ascii("32768"), NumberMarker(32768)));
+                byte[] code = { 0xF3, 0x3E, 0x6D, 0x32, 0x00, 0x90, 0x76 };
+                string tapePath = Path.Combine(tempFolder, "autorun-at-ramtop.tap");
+                File.WriteAllBytes(tapePath, BuildTap(
+                    BuildHeaderBlock(0, "BOOT", (ushort)program.Length, 10, (ushort)program.Length),
+                    BuildDataBlock(program),
+                    BuildHeaderBlock(3, "CODE", (ushort)code.Length, codeStart, 0),
+                    BuildDataBlock(code)));
+
+                var machine = new SpectrumMachine(tempFolder);
+                machine.Reset(model);
+                TapeExecutionResult result = TapLoader.LoadWithPolicy(machine, tapePath);
+
+                Assert.Equal(TapeLoadStrategy.FullFakeLoad, result.Strategy);
+                Assert.Equal(codeStart, machine.Cpu.Regs.PC);
+                for (int i = 0; i < code.Length; i++)
+                    Assert.Equal(code[i], machine.PeekMemory((ushort)(codeStart + i)));
+                Assert.True(machine.Cpu.Regs.SP + 3 < codeStart);
+                Assert.Equal(machine.RomProfile.UsrReturnAddress, ReadWord(machine, machine.Cpu.Regs.SP));
+                Assert.Equal(machine.RomProfile.MainExecutionReportAddress, ReadWord(machine, (ushort)(machine.Cpu.Regs.SP + 2)));
+
+                machine.ExecuteFrame();
+                Assert.Equal((byte)0x6D, machine.PeekMemory(0x9000));
+                Assert.False(machine.Cpu.IFF1);
+            }
+            finally
+            {
+                Directory.Delete(tempFolder, true);
+            }
+        }
+
         [Fact]
         public void BootstrapBasicProgramAndMountRemaining_Arms_Headered_Code_Chain_Continuation()
         {

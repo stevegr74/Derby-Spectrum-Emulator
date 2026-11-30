@@ -43,7 +43,7 @@ that every level, control path, or hardware edge case has been tested.
 | 🟢 | Donkey Kong (Ocean original, Alkatraz protection) | `.tzx` | Protected loading reaches the stable game/control menu |
 | 🟢 | Dynamite Dan (original release) | `.tzx` | Loading reaches the stable control-selection menu |
 | 🟢 | Dynamite Dan II (Mirrorsoft original) | `.tzx` | Loading reaches the stable title screen |
-| 🟢 | Exolon | `.tap`, `.tzx` | Both tape formats load and reach the game |
+| 🟢 | Exolon | `.tap`, `.tzx` | Both formats reach gameplay with keyboard controls in 48K and original 128K, with the tape at end |
 | 🟢 | Fairlight: A Prelude | `.tap` | Loading reaches the illustrated title screen and remains stable |
 | 🟢 | Feud (Bulldog original release) | `.tzx` | Loading reaches the control-selection menu and remains stable |
 | 🟢 | Frankie (original Speedlock 1 release) | `.tzx` | Protected Speedlock pulse playback completes in both machine modes, ends the tape cleanly, reaches the joystick-selection menu, and accepts input into keyboard definition |
@@ -101,7 +101,7 @@ that every level, control path, or hardware edge case has been tested.
 | 🟢 | Pietro Bros. v1.91 (stop slip sliding fix) | `.tap` | The hybrid BASIC bootstrap and mounted remainder reach tape end in 48K and 128K. Starting a one-player game reaches active Phase 1 in both modes |
 | 🟢 | Rambo (Hit Squad) | `.tzx` | Long protected loader completes; title and game screens run |
 | 🟢 | Rambo (Ocean) | `.tzx` | Speedlock BASIC handoff uses real-ROM bootstrap; protected pulse loading completes without initial screen corruption |
-| 🟢 | Red Hawk (parts 1 and 2) | `.tap` | Both headered multi-stage CODE chains preserve their post-decompressor continuation, end the tape cleanly, and reach their distinct playable start screens |
+| 🟢 | Red Hawk (parts 1 and 2) | `.tap` | In 48K, both headered multi-stage CODE chains reach their distinct start screens and the tapes end cleanly. In original 128K, neither reached the same start screen |
 | 🟢 | Rick Dangerous (Kixx) | `.tzx` | Protected loading reaches the control-selection menu and remains stable |
 | 🟢 | Robocop 2 (Ocean original) | `.tzx` | Protected loading reaches the title screen and remains stable |
 | 🟢 | Robocop 3 (Ocean original, SpeedLock 7) | `.tzx` | Protected loading reaches active gameplay and remains stable |

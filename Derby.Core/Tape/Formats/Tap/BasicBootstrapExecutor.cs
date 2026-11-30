@@ -615,6 +615,8 @@ namespace Derby.Tape
                 // back to BASIC expect H'L' to still reference end-calc.
                 // The report address beneath STACK-BC is the normal BASIC caller;
                 // without it, a returning USR routine eventually RETs to address zero.
+                // Push both words: CLEAR can leave SP at RAMTOP with code immediately above it.
+                machine.Cpu.Regs.SP -= 2;
                 WriteWord(machine, machine.Cpu.Regs.SP, machine.RomProfile.MainExecutionReportAddress);
                 machine.Cpu.Regs.SP -= 2;
                 WriteWord(machine, machine.Cpu.Regs.SP, machine.RomProfile.UsrReturnAddress);
