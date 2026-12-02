@@ -1,0 +1,6 @@
+{
+  "name": "derby-web-smoke",
+  "private": true,
+  "scripts": { "test": "node smoke.mjs" },
+  "devDependencies": { "playwright": "1.65.2" }
+}

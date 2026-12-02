@@ -4,10 +4,10 @@
 
 [![CI](https://github.com/stevegr74/Derby-Spectrum-Emulator/actions/workflows/ci.yml/badge.svg)](https://github.com/stevegr74/Derby-Spectrum-Emulator/actions/workflows/ci.yml)
 
-DERBY is a ZX Spectrum emulator written from scratch in C#. The Windows frontend
-runs the original 48K and 128K, grey +2, +2A, and +3. The Linux frontend uses
-SDL2 and supports the original 48K and 128K. The name comes from Sinclair's
-development codename for the Spectrum 128.
+DERBY is a ZX Spectrum emulator written from scratch in C#. Windows is the
+primary frontend and runs the original 48K and 128K, grey +2, +2A, and +3.
+The Linux and Web frontends support the original 48K and 128K. The name comes
+from Sinclair's development codename for the Spectrum 128.
 
 ## Getting Started
 
@@ -30,6 +30,7 @@ machine under **F3 - Machine**, or press **F1** for Help.
 
 See the [Windows User Guide](docs/USER_GUIDE.md) for controls, media workflows,
 and troubleshooting. On Linux, see [setup and controls](docs/LINUX_DESKTOP.md).
+For the browser version, see [DERBY Web Player](docs/WEB_PLAYER.md).
 
 ## Features
 
@@ -66,6 +67,8 @@ reached on tested releases, including games, raster demos, and audio demos.
   peripherals. See [supported snapshot state](docs/USER_GUIDE.md#szx-snapshots).
 - Some protected tapes and timing-sensitive titles have only partial coverage.
   The [compatibility list](docs/VERIFIED_GAMES.md) records known gaps.
+- The browser player has no +2, +2A, +3, or disk support. See the
+  [Web Player limitations](docs/WEB_PLAYER.md#limitations).
 
 ## Implementation Notes
 
@@ -83,6 +86,7 @@ reached on tested releases, including games, raster demos, and audio demos.
 | [Derby.Core](Derby.Core/) | Platform-neutral CPU, ULA, audio, input, and media |
 | [Derby.Windows](Derby.Windows/) | WinForms frontend and Windows input, audio, and display adapters |
 | [Derby.Linux](Derby.Linux/) | SDL2 desktop frontend for Linux; [setup and controls](docs/LINUX_DESKTOP.md) |
+| [Derby.Web](Derby.Web/) | Standalone 48K and 128K WebAssembly player; [setup and controls](docs/WEB_PLAYER.md) |
 | [Derby.Tests](Derby.Tests/) and [Derby.Windows.Tests](Derby.Windows.Tests/) | Core regressions and Windows host and UI tests |
 | [Derby.ManualHarness](Derby.ManualHarness/) and [Derby.Z80Compliance](Derby.Z80Compliance/) | Headless diagnostics and CPU compliance |
 
@@ -94,14 +98,7 @@ diagnostic examples, and timing validation.
 
 ## Roadmap
 
-| Milestone | Planned Work |
-| --- | --- |
-| 36 | Web player v1: a WebAssembly frontend with local media selection and on-screen playback controls |
-
-The Web player is planned as a separate project sharing `Derby.Core`, alongside
-the Windows and Linux frontends. It is not scheduled.
-
-Longer term: broader +D compatibility, more game and demo validation, PAL TV
+Planned work includes broader +D compatibility, more game and demo validation, PAL TV
 calibration across the full colour range, and an optional artwork grid
 alongside the searchable Game Library.
 

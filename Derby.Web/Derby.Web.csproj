@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk.WebAssembly">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <WasmEnableHotReload>false</WasmEnableHotReload>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Derby.Core/Derby.Core.csproj" />
+    <EmbeddedResource Include="../ROMs/48.rom;../ROMs/128-0.rom;../ROMs/128-1.rom"
+                      LogicalName="ROMs/%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

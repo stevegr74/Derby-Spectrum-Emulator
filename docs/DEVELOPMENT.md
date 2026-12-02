@@ -5,6 +5,8 @@ Use the .NET 10 SDK selected by [global.json](../global.json). Install the
 .NET 8 runtime to run the headless tools and core tests. The WinForms app
 and its tests require Windows.
 For Linux-only builds and smoke checks, see [DERBY for Linux](LINUX_DESKTOP.md).
+The [Web player](WEB_PLAYER.md) builds separately so the desktop solution does
+not require the WebAssembly workload.
 
 ## Architecture
 
@@ -40,6 +42,7 @@ are not part of the solution layout.
 |   `-- Video/                  Scaling, display filters, and overlays
 |-- Derby.Linux/                SDL2 frontend for Linux
 |-- Derby.Linux.Smoke/          Linux SDL integration smoke checks
+|-- Derby.Web/                  WebAssembly frontend and browser smoke tests
 |-- Derby.Tests/                Core unit and regression tests
 |-- Derby.Windows.Tests/        Windows host and UI tests
 |-- Derby.ManualHarness/        Headless diagnostics and captures
@@ -106,10 +109,13 @@ audio, snapshots, and tape state transitions. Windows tests cover host
 lifecycle, input, and dialog workflows.
 
 The Windows job always runs for pushes to `master` and pull requests targeting
-it. Use `build-test-and-cpu-compliance` if configuring a required status check.
+it. The `build-test-and-cpu-compliance` check is required on `master`.
 CI also runs the [Linux smoke checks](LINUX_DESKTOP.md#smoke-check) when the
 Linux frontend, the shared core, bundled ROMs, or build/CI configuration
 changes. Manual workflow runs include both platforms.
+
+The [browser smoke test](WEB_PLAYER.md#browser-smoke-test) runs separately
+against a static Web publish. It is not part of the desktop CI workflow.
 
 Add emulation regressions to `Derby.Tests` and Windows behaviour or layout
 regressions to `Derby.Windows.Tests`. For manual media checks, record the
