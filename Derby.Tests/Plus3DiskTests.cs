@@ -77,6 +77,41 @@ public sealed class Plus3DiskTests
             machine.DebugWritePort(0x3FFD, value);
     }
 
+    [Theory]
+    [InlineData(0x20, 0x5A)]
+    [InlineData(0, 0xA5)]
+    public void ExtendedDiskCyclesStoredCrcErrorSamplesButNotOrdinaryLongData(byte st2, byte secondSample)
+    {
+        byte[] bytes = BuildImage(true);
+        bytes[256 + 24 + 4] = st2;
+        bytes[256 + 24 + 5] = st2;
+        bytes[256 + 24 + 6] = 0;
+        bytes[256 + 24 + 7] = 1;
+        bytes.AsSpan(640, 128).Fill(0x5A);
+        DskImage disk = DskImage.Parse(bytes);
+        var controller = new Plus3DiskController();
+        controller.SetDisk(disk);
+        controller.MotorOn = true;
+
+        void Read(byte expected)
+        {
+            foreach (byte value in new byte[] { 0x46, 0, 0, 0, 1, 0, 1, 0x2A, 128 })
+                controller.WriteData(value, 0);
+            Assert.Equal(0xF0, controller.Status);
+            for (int i = 0; i < 128; i++)
+                Assert.Equal(expected, controller.ReadData(0));
+            Assert.Equal(0xD0, controller.Status);
+            byte[] result = Enumerable.Range(0, 7).Select(_ => controller.ReadData(0)).ToArray();
+            Assert.Equal(st2, result[2]);
+        }
+
+        Read(0xA5);
+        Read(secondSample);
+        Read(0xA5);
+        controller.SetDisk(disk);
+        Read(0xA5);
+    }
+
     private static byte[] ReadResult(SpectrumMachine machine) =>
         Enumerable.Range(0, 7).Select(_ => machine.DebugReadPort(0x3FFD)).ToArray();
 

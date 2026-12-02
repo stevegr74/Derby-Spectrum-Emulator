@@ -7,6 +7,7 @@ internal sealed class Plus3DiskController
     private readonly Queue<(byte Status, byte Cylinder)> interrupts = new();
     private readonly Queue<byte> result = new();
     private readonly Queue<ReadOnlyMemory<byte>> transfer = new();
+    private readonly Dictionary<DskImage.Sector, int> nextWeakSample = new();
     private int commandLength;
     private int expectedLength;
     private int byteIndex;
@@ -22,6 +23,7 @@ internal sealed class Plus3DiskController
     internal void Reset()
     {
         ClearTransfer();
+        nextWeakSample.Clear();
         cylinder = 0;
         MotorOn = false;
         interrupts.Clear();
@@ -40,6 +42,7 @@ internal sealed class Plus3DiskController
     internal void SetDisk(DskImage? image)
     {
         ClearTransfer();
+        nextWeakSample.Clear();
         interrupts.Clear();
         Image = image;
     }
@@ -176,7 +179,7 @@ internal sealed class Plus3DiskController
             if (wrongMark && skipDeleted)
                 continue;
             st2 = (byte)((st2 & ~0x40) | (wrongMark ? 0x40 : 0));
-            transfer.Enqueue(sector.Data.AsMemory(0, length));
+            transfer.Enqueue(ReadSectorSample(sector, length));
             if (st1 != 0 || st2 != 0)
                 break;
         }
@@ -184,6 +187,19 @@ internal sealed class Plus3DiskController
             st1 = transfer.Count == 0 ? (byte)0x04 : (byte)0x80;
         st0 |= 0x40;
         ReturnSectorResult(st0, st1, st2, c, h, r, n);
+    }
+
+    private ReadOnlyMemory<byte> ReadSectorSample(DskImage.Sector sector, int length)
+    {
+        // Extended DSK can store consecutive samples of a sector with a data CRC error.
+        int nominalSize = 128 << sector.N;
+        if ((sector.St2 & 0x20) == 0 || sector.Data.Length <= nominalSize ||
+            sector.Data.Length % nominalSize != 0)
+            return sector.Data.AsMemory(0, length);
+
+        int sample = nextWeakSample.GetValueOrDefault(sector);
+        nextWeakSample[sector] = (sample + 1) % (sector.Data.Length / nominalSize);
+        return sector.Data.AsMemory(sample * nominalSize, length);
     }
 
     private void ReturnSectorResult(byte st0, byte st1, byte st2, byte c, byte h, byte r, byte n)

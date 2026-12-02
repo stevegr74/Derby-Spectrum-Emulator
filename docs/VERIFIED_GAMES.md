@@ -340,7 +340,8 @@ that every level, control path, or hardware edge case has been tested.
 | :---: | --- | --- | --- |
 | 🟢 | Captain Blood (Exxos) | `.dsk` | Loads through the +3 Loader from read-only drive A: and enters gameplay |
 | 🟢 | Dark Side (original release) | `.dsk` | Boots through the +3 Loader from read-only drive A:. Keyboard controls start the Regulus mission and change the player's position and heading (`Dark Side (orig. release).dsk`) |
-| 🔴 | DragonNinja (Imagine) | `.dsk` | The +3 Loader reads the disk but leaves a static red-and-green stripe screen. No menu appeared after 18,000 frames (`DragonNinja (Imagine).dsk`) |
+| 🔴 | DragonNinja (Imagine, single-sample dump) | `.dsk` | The +3 loader repeatedly reads a CRC-error sector, but this dump stores only one sample of it. The protection check leaves a striped screen; use the separate preservation copy (`DragonNinja (Imagine).dsk`) |
+| 🟢 | DragonNinja (Imagine, preservation copy) | `.dsk` | [The archived fixed dump](https://explorer.specnext.dev/zxdb/releases/1488/0) includes a second sample of the weak sector. The +3 Loader boots it from read-only drive A:, and keyboard controls start timed first-stage gameplay (`DragonNinja(Fixed).dsk`) |
 | 🟢 | Driller (original release) | `.dsk` | Boots through the +3 Loader from read-only drive A:. The original manual-word challenge accepts the correct answer; the Amethyst mission starts and responds to movement (`Driller (OR).dsk`) |
 | 🟢 | Football Manager | `.dsk` | Boots through the +3 Loader, accepts manager setup, and reaches animated league match highlights |
 | 🟢 | Garfield | `.dsk` | Loads through the +3 Loader from read-only drive A: and enters gameplay |
