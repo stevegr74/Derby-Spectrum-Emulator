@@ -21,7 +21,9 @@ Feature contributions are generally **not accepted** unless they align directly 
 
 ## Project Principles (Non-Negotiable)
 
-- Standard-library-only production code with no third-party runtime dependencies
+- Keep Core and the Windows frontend free of third-party runtime dependencies.
+  Linux uses SDL2 as a host dependency, with optional Zenity for file selection.
+  Discuss any new runtime dependencies before adding them.
 - Test-only packages may be used in the test projects
 - Incremental changes only
 - Do not rewrite large sections of the codebase

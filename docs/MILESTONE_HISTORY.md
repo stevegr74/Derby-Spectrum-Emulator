@@ -42,6 +42,7 @@ See the [README roadmap](../README.md#roadmap) for planned work and
 | 32 | Stopped tape scrubbing and a host-only audio preview |
 | 33 | Digital, Soft CRT, and PAL TV display filters with independent size and filter shortcuts |
 | 34 | Searchable local Game Library with persistent recents and the existing tape, snapshot, recording, and disk workflows |
+| 35 | Separate Linux desktop frontend with original 48K/128K, keyboard input, audio, snapshots, and tape controls |
 
 ## Implementation And Validation Notes
 
@@ -258,3 +259,15 @@ See the [README roadmap](../README.md#roadmap) for planned work and
 - Checked search, missing files, restart persistence, cancellation, and disk
   replacement. Verified real tape, snapshot, recording, and +3 disk opens
   through the Windows menu.
+
+### Milestone 35 - Linux Desktop v1
+
+- The SDL2 frontend shares `Derby.Core` with Windows and has its own window,
+  keyboard, audio, and file selection. See the [Linux guide](LINUX_DESKTOP.md).
+- On Debian 12 x86-64, X11 testing covered BASIC keyboard entry, modifier and
+  focus-loss handling, model switching, and window resizing. A virtual ALSA
+  device accepted generated beeper PCM; physical speakers and Wayland were
+  not tested.
+- Loaded `Chuckie Egg.sna` and ran `Rotozlow.tap` to tape end. Verified stopped
+  insertion, play/stop, and rewind. All 235 Windows tests and 744 core tests
+  passed without changes to either the Windows frontend or the emulator core.

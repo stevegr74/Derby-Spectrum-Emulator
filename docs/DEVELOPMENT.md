@@ -4,6 +4,7 @@ Work from the repository root or open [Derby.sln](../Derby.sln) in your IDE.
 Use the .NET 10 SDK selected by [global.json](../global.json). Install the
 .NET 8 runtime to run the headless tools and core tests. The WinForms app
 and its tests require Windows.
+For Linux-only builds and smoke checks, see [DERBY for Linux](LINUX_DESKTOP.md).
 
 ## Architecture
 
@@ -37,6 +38,8 @@ are not part of the solution layout.
 |   |-- Media/                  Game Library and recent files
 |   |-- Properties/             Assembly metadata
 |   `-- Video/                  Scaling, display filters, and overlays
+|-- Derby.Linux/                SDL2 frontend for Linux
+|-- Derby.Linux.Smoke/          Linux SDL integration smoke checks
 |-- Derby.Tests/                Core unit and regression tests
 |-- Derby.Windows.Tests/        Windows host and UI tests
 |-- Derby.ManualHarness/        Headless diagnostics and captures
@@ -70,7 +73,8 @@ host. `EmulationSession` owns the machine, background loop, and audio pipeline;
 Z80 compliance runner depend only on Core.
 
 Keep machine behaviour in Core and host devices, dialogs, and overlays in
-Windows. For tape work, the TAP and TZX paths feed a common transport; loading
+their respective frontends. The Linux SDL2 loop owns its machine on the event
+thread. For tape work, the TAP and TZX paths feed a common transport; loading
 decisions use the media structure, ROM capability, and machine behaviour,
 not game names or hashes.
 

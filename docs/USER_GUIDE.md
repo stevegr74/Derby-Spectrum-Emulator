@@ -9,6 +9,7 @@ This manual covers loading, play, controller setup, the Poke Manager, and the
 debugger. See the [README](../README.md) for the project overview, the
 [Developer Guide](DEVELOPMENT.md) for architecture and diagnostics, and
 [Verified Games and Media](VERIFIED_GAMES.md) for tested releases.
+For Linux-specific controls and setup, see [DERBY for Linux](LINUX_DESKTOP.md).
 
 > **Documentation note:** Screens and controls shown here are captured from the current Windows build. Planned features are identified explicitly and are not presented as available commands.
 
@@ -717,7 +718,6 @@ Press `F5` once. If loading fails immediately, capture the exact error rather th
 - Broader protected/custom TZX compatibility remains ongoing.
 - The Poke library uses one-time writes rather than frozen/conditional trainers.
 - Soft CRT and PAL TV are visual approximations, not calibrated emulations of a specific television, composite encoder, or RF signal.
-- The current desktop frontend is Windows-only, although the emulator core remains platform-neutral.
 
 For media known to work, partially work, or fail, consult [`VERIFIED_GAMES.md`](VERIFIED_GAMES.md).
 
