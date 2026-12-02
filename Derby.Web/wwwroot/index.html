@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f6f2">
+  <title>DERBY | ZX Spectrum Web Player</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./player.css">
+</head>
+<body>
+  <main class="workspace">
+    <header>
+      <div class="brand"><span class="mark" aria-hidden="true">D</span><h1>DERBY</h1></div>
+      <p class="edition">ZX Spectrum <span> / </span> Web Player</p>
+    </header>
+
+    <section class="player" aria-label="Spectrum player">
+      <div class="screen">
+        <canvas id="display" tabindex="0" aria-label="Spectrum display and keyboard input" aria-describedby="input-help"></canvas>
+      </div>
+      <div class="status">
+        <span id="state" role="status">Starting emulator...</span>
+        <span id="media">No media loaded</span>
+      </div>
+      <fieldset id="controls" disabled>
+        <legend class="sr-only">Player controls</legend>
+        <div class="control-group">
+          <span class="label">Machine</span>
+          <div class="buttons">
+            <select id="model" aria-label="Spectrum model">
+              <option value="128">128K</option>
+              <option value="48">48K</option>
+            </select>
+            <button id="reset" type="button">Reset</button>
+            <button id="pause" type="button">Pause</button>
+            <button id="sound" type="button" aria-pressed="false">Sound</button>
+          </div>
+        </div>
+        <div class="control-group">
+          <span class="label">Local media</span>
+          <div class="buttons">
+            <button id="load" type="button" class="primary">Load file</button>
+            <button id="insert" type="button">Insert tape</button>
+            <input id="file" type="file" hidden aria-label="Choose local media">
+          </div>
+        </div>
+        <div class="control-group">
+          <span class="label">Tape <span id="tape-status"> / No tape</span></span>
+          <div class="buttons">
+            <button id="tape" type="button" disabled>Play tape</button>
+            <button id="rewind" type="button" disabled>Rewind</button>
+          </div>
+        </div>
+      </fieldset>
+      <p id="error" role="alert" hidden></p>
+    </section>
+
+    <details>
+      <summary>On-screen keyboard</summary>
+      <p class="hint">Tap a key or hold it to repeat. Tap either shift key to use it with the next key.</p>
+      <div id="keyboard" class="keyboard" aria-label="Spectrum keys"></div>
+    </details>
+    <footer>
+      <p id="input-help">Focus the display to type. Shift = Caps Shift, Ctrl = Symbol Shift, Esc = Break.</p>
+      <p>TAP, TZX, SNA, Z80, SZX <span> / </span> Files stay in this browser tab.</p>
+    </footer>
+  </main>
+  <script type="module" src="./player.js"></script>
+</body>
+</html>

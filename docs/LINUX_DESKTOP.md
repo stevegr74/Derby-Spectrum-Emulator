@@ -4,6 +4,8 @@ The Linux frontend uses the same emulator core as the Windows app. This first
 version covers stock 48K and original 128K, keyboard input, beeper and AY audio,
 SNA/Z80/SZX snapshots, and TAP/TZX playback. The Windows debugger, Game Library,
 Quick States, disks, and host joystick and mouse configuration are not included.
+Later Spectrum models and desktop tools are tracked in the
+[Linux feature parity roadmap](../README.md#roadmap).
 
 ## Run
 

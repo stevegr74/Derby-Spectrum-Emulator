@@ -43,6 +43,7 @@ See the [README roadmap](../README.md#roadmap) for planned work and
 | 33 | Digital, Soft CRT, and PAL TV display filters with independent size and filter shortcuts |
 | 34 | Searchable local Game Library with persistent recents and the existing tape, snapshot, recording, and disk workflows |
 | 35 | Separate Linux desktop frontend with original 48K/128K, keyboard input, audio, snapshots, and tape controls |
+| 36 | Standalone WebAssembly player with original 48K/128K, local tapes and snapshots, tape controls, and keyboard and audio support |
 
 ## Implementation And Validation Notes
 
@@ -271,3 +272,16 @@ See the [README roadmap](../README.md#roadmap) for planned work and
 - Loaded `Chuckie Egg.sna` and ran `Rotozlow.tap` to tape end. Verified stopped
   insertion, play/stop, and rewind. All 235 Windows tests and 744 core tests
   passed without changes to either the Windows frontend or the emulator core.
+
+### Milestone 36 - Web Player v1
+
+- The static browser frontend shares `Derby.Core` without changing the Windows
+  or Linux frontend. It keeps selected files in the browser tab and exposes
+  the original 48K and 128K, not the later +2 or +3 models.
+- The Edge smoke test covered both ROMs, physical and on-screen BASIC input,
+  tape insertion, play/pause and rewind, snapshot execution, beeper and AY
+  audio, failed-load recovery, and layout at 360px. It checks for page errors
+  and outbound media requests.
+- Checked local TAP, TZX, SNA, Z80, and SZX files. Exolon TAP reached its title
+  sequence and tape end; Exolon SZX reached gameplay. Setup, controls, and
+  scope are documented in the [Web Player guide](WEB_PLAYER.md).
