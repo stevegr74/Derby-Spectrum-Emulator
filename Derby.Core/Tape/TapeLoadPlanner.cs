@@ -52,6 +52,14 @@ namespace Derby.Tape
 
             if (TapLoader.CanLoadAllStandardTapeBlocks(blocks))
             {
+                if (canStartNativeRom && TapLoader.LeadingBasicPrintsUsr(blocks))
+                {
+                    return new TapeLoadPlan(
+                        TapeLoadStrategy.RomBootstrapMounted,
+                        TapeLoadPlanReason.PrintUsrRequiresRom,
+                        "BASIC calls machine code inside PRINT; preserve the ROM expression and return context.");
+                }
+
                 if (canStartNativeRom && TapLoader.LeadingBasicOverridesScreenHeaderAddress(blocks))
                 {
                     return new TapeLoadPlan(

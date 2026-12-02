@@ -1790,6 +1790,25 @@ namespace Derby.Tape
                 return TouchesProtectedInterpreterHandoff(parsedLines, startLineIndex);
             }
 
+            internal static bool HasPrintUsr(byte[] program, ushort programLength, ushort autoStartLine)
+            {
+                foreach (BasicLine line in ParseLinesFromData(program, programLength))
+                {
+                    if (line.Number < autoStartLine)
+                        continue;
+
+                    foreach (List<TokenSpan> statement in line.StatementTokenSpans)
+                    {
+                        if (statement.Count != 0 && NormalizeStatementKeyword(statement[0].Text) == "?" &&
+                            statement.Exists(token => token.Text == "USR" &&
+                                program[line.DataAddress - BasicProgramStart + token.ByteOffset] == 192))
+                            return true;
+                    }
+                }
+
+                return false;
+            }
+
             internal static bool HasBasicContinuationAfterUsr(byte[] program, ushort programLength, ushort autoStartLine)
             {
                 bool sawUsr = false;

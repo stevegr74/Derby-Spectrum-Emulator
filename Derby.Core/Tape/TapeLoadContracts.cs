@@ -89,7 +89,8 @@ namespace Derby.Tape
         ProtectedMachineCodeHandoffRequiresNativeLoad,
         ScreenLoadOverridesHeaderAddress,
         BasicContinuationAfterUsrRequiresRom,
-        EmbeddedLoaderWithHeaderlessDataRequiresRom
+        EmbeddedLoaderWithHeaderlessDataRequiresRom,
+        PrintUsrRequiresRom
     }
 
     public sealed class TapeLoadPlan

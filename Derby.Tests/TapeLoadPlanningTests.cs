@@ -2480,6 +2480,34 @@ namespace Derby.Tests
             }
         }
 
+        [Theory]
+        [InlineData(SpectrumMachineModel.Spectrum48K)]
+        [InlineData(SpectrumMachineModel.Spectrum128K)]
+        public void PrintUsrUsesRomExpressionAndReturnsToBasic(SpectrumMachineModel model)
+        {
+            var machine = new SpectrumMachine(Path.Combine(AppContext.BaseDirectory, "ROMs"));
+            machine.Reset(model);
+            byte[] loader = BuildBasicProgram(
+                BuildBasicLine(10, Token(239), QuoteQuote(), Token(175)),
+                BuildBasicLine(20, Token(245), Token(192), Ascii("32768"), NumberMarker(32768)),
+                BuildBasicLine(30, Token(244), Ascii("36864"), NumberMarker(36864), Comma(), Ascii("42"), NumberMarker(42)));
+            byte[] code = [0x01, 42, 0, 0xC9]; // LD BC,42; RET.
+            IReadOnlyList<TapeBlock> blocks = TapLoader.ParseBlocks(BuildTap(
+                BuildHeaderBlock(0, "LOADER", (ushort)loader.Length, 10, (ushort)loader.Length),
+                BuildDataBlock(loader),
+                BuildHeaderBlock(3, "CODE", (ushort)code.Length, 0x8000, 0),
+                BuildDataBlock(code)));
+            TapeLoadPlan plan = TapeLoadPlanner.Create(machine, blocks);
+            Assert.Equal(TapeLoadPlanReason.PrintUsrRequiresRom, plan.ReasonCode);
+            TapLoader.ExecutePlan(machine, "expression-loader.tap", blocks, plan);
+            for (int frame = 0; frame < 1000 && machine.PeekMemory(0x9000) != 42; frame++)
+                machine.ExecuteFrame();
+
+            Assert.Equal((byte)42, machine.PeekMemory(0x9000));
+            byte[] printedLiteral = BuildBasicLine(10, Token(245), Ascii("\"USR\""));
+            Assert.False(BasicBootstrapExecutor.HasPrintUsr(printedLiteral, (ushort)printedLiteral.Length, 10));
+        }
+
         [Fact]
         public void LoadAllStandardBlocksAndAutoStart_Enters_PrintUsr_After_Satisfied_Code_Load()
         {

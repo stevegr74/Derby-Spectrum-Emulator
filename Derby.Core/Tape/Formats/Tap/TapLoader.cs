@@ -338,6 +338,20 @@ namespace Derby.Tape
                 BasicBootstrapExecutor.HasExplicitCodeLoadIntoRomWorkspace(program, header.ProgramLength, header.AutoStartLine);
         }
 
+        internal static bool LeadingBasicPrintsUsr(IReadOnlyList<TapeBlock> blocks)
+        {
+            int index = 0;
+            while (index < blocks.Count && blocks[index].Kind == TapeBlockKind.Metadata)
+                index++;
+            if (index + 1 >= blocks.Count || !IsStandardHeaderBlock(blocks[index]) ||
+                blocks[index + 1].Payload is not byte[] program)
+                return false;
+
+            TapHeaderInfo header = ParseHeaderInfo(blocks[index]);
+            return header.Type == ProgramType && header.AutoStartLine < 32768 &&
+                   BasicBootstrapExecutor.HasPrintUsr(program, header.ProgramLength, header.AutoStartLine);
+        }
+
         internal static bool LeadingBasicContinuesAfterUsr(IReadOnlyList<TapeBlock> blocks)
         {
             int index = 0;
