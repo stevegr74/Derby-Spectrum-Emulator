@@ -585,6 +585,48 @@ namespace Derby.Tests
             }
         }
 
+        [Theory]
+        [InlineData(SpectrumMachineModel.Spectrum48K)]
+        [InlineData(SpectrumMachineModel.Spectrum128K)]
+        public void EmbeddedLoaderWithHeaderlessData_RetainsRomUsrContext(SpectrumMachineModel model)
+        {
+            var machine = new SpectrumMachine(Path.Combine(AppContext.BaseDirectory, "ROMs"));
+            machine.Reset(model);
+
+            byte[] UsrLine(ushort address) => BuildBasicLine(10,
+                Token(249), Token(192), Ascii(address.ToString()), NumberMarker(address));
+
+            byte[] program = UsrLine((ushort)(SpectrumRomWorkspace.BasicProgramStart + UsrLine(24000).Length + 3));
+            byte[] loader =
+            [
+                0x3A, 0x45, 0x5C, // LD A,(PPC): observe the current BASIC line set by the ROM.
+                0x32, 0x00, 0x90,
+                0xDD, 0x21, 0x01, 0x90, // LD IX,$9001: destination of the headerless records.
+                0x11, 0x01, 0x00, 0x3E, 0xFF, 0x37, 0xCD, 0x56, 0x05,
+                0x11, 0x01, 0x00, 0x3E, 0xFF, 0x37, 0xCD, 0x56, 0x05,
+                0x18, 0xFE
+            ];
+            byte[] basicAndVariables = [..program, 0x41, (byte)loader.Length, 0, ..loader];
+            IReadOnlyList<TapeBlock> blocks = TapLoader.ParseBlocks(BuildTap(
+                BuildHeaderBlock(0, "LOADER", (ushort)basicAndVariables.Length, 10, (ushort)program.Length),
+                BuildDataBlock(basicAndVariables),
+                BuildDataBlock([0xA5]),
+                BuildDataBlock([0x5A])));
+
+            TapeLoadPlan plan = TapeLoadPlanner.Create(machine, blocks);
+            Assert.Equal(TapeLoadPlanReason.EmbeddedLoaderWithHeaderlessDataRequiresRom, plan.ReasonCode);
+            TapeExecutionResult result = TapLoader.ExecutePlan(machine, "embedded-loader.tap", blocks, plan);
+            Assert.Equal(2, result.ConsumedBlockCount);
+            for (int frame = 0; frame < 1000 && machine.TapeTransportState != TapeTransportState.Ended; frame++)
+                machine.ExecuteFrame();
+
+            Assert.Equal(TapeTransportState.Ended, machine.TapeTransportState);
+            Assert.Equal(model, machine.MachineModel);
+            Assert.Equal((byte)10, machine.PeekMemory(0x9000));
+            Assert.Equal((byte)0xA5, machine.PeekMemory(0x9001));
+            Assert.Equal((byte)0x5A, machine.PeekMemory(0x9002));
+        }
+
         [Fact]
         public void CreateExecutionPlan_UsesRomBootstrap_WhenMixedTapeBasicIsNotBootstrapSafe()
         {

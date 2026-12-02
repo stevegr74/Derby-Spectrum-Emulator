@@ -186,6 +186,37 @@ namespace Derby.Tape
                    NextSignal() is { Kind: TapeBlockKind.Data, CanUseRomLoadTrap: false };
         }
 
+        internal static bool HasEmbeddedLoaderWithHeaderlessData(IReadOnlyList<TapeBlock> blocks)
+        {
+            int index = 0;
+            while (index < blocks.Count && blocks[index].Kind == TapeBlockKind.Metadata)
+                index++;
+
+            if (index + 2 >= blocks.Count ||
+                !IsStandardHeaderBlock(blocks[index]) ||
+                blocks[index + 1].Payload is not byte[] program)
+                return false;
+
+            TapHeaderInfo header = ParseHeaderInfo(blocks[index]);
+            if (header.Type != ProgramType || header.AutoStartLine >= 32768 ||
+                !BasicBootstrapExecutor.CallsFixedAddressWithinProgram(
+                    program, header.ProgramLength, header.AutoStartLine))
+                return false;
+
+            // Only the BASIC record is headered. Its embedded code owns the
+            // remaining LOADs, so the interpreter must make the USR call.
+            for (index += 2; index < blocks.Count; index++)
+            {
+                TapeBlock block = blocks[index];
+                if (block.Kind == TapeBlockKind.Metadata)
+                    continue;
+                if (block.Kind != TapeBlockKind.Data || IsStandardHeaderBlock(block))
+                    return false;
+            }
+
+            return true;
+        }
+
         internal static bool LineZeroContinuationCallsFixedBasicWorkspace(IReadOnlyList<TapeBlock> blocks)
         {
             int programCount = 0;
