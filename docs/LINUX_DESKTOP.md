@@ -50,6 +50,9 @@ tape path after `--` to check those files as well. In a headless environment
 `SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy` checks software paths only; it
 does not verify a visible window, physical keyboard, or audible output.
 
+CI runs `bash .github/scripts/run-linux-smoke.sh` on Ubuntu with Xvfb and an
+ALSA null device. This uses the generated fixtures, not local game files.
+
 The v1 smoke pass on Debian 12 x86-64 used Xvfb for display and an ALSA null
 device for queued beeper playback. It covered BASIC keyboard entry, modifier
 release, tape transport and rewind, and real media (`Chuckie Egg.sna` and

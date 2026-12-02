@@ -105,6 +105,12 @@ cover CPU instructions and bus cycles, paging, ULA timing and raster output,
 audio, snapshots, and tape state transitions. Windows tests cover host
 lifecycle, input, and dialog workflows.
 
+The Windows job always runs for pushes to `master` and pull requests targeting
+it. Use `build-test-and-cpu-compliance` if configuring a required status check.
+CI also runs the [Linux smoke checks](LINUX_DESKTOP.md#smoke-check) when the
+Linux frontend, the shared core, bundled ROMs, or build/CI configuration
+changes. Manual workflow runs include both platforms.
+
 Add emulation regressions to `Derby.Tests` and Windows behaviour or layout
 regressions to `Derby.Windows.Tests`. For manual media checks, record the
 release, machine mode, and checkpoint actually reached in
