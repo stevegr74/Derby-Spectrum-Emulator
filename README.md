@@ -98,9 +98,20 @@ diagnostic examples, and timing validation.
 
 ## Roadmap
 
-Planned work includes broader +D compatibility, more game and demo validation, PAL TV
-calibration across the full colour range, and an optional artwork grid
-alongside the searchable Game Library.
+**Milestone 37: Linux desktop feature parity.** Keep Windows as the primary
+frontend and bring features to Linux in stages, using the shared core and Linux
+input and UI adapters rather than porting WinForms.
+
+- **Machines and media:** Grey +2, +2A, and +3; read-only +3 DSK and +D MGT
+  drives; RZX playback; and the full Tape Transport.
+- **Player tools:** Quick States, Game Library, Poke Manager, on-screen
+  keyboard, and display filters.
+- **Input and diagnostics:** Controller mapping, Kempston and AMX mouse,
+  and the debugger and diagnostic tools.
+
+Other planned work includes broader +D compatibility, more game and demo
+validation, PAL TV calibration across the full colour range, and an optional
+artwork grid alongside the searchable Game Library.
 
 See [Milestone History](docs/MILESTONE_HISTORY.md) for completed milestones
 and their validation evidence.
