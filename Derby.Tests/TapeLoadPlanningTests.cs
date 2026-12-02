@@ -389,6 +389,8 @@ namespace Derby.Tests
 
         [Theory]
         [InlineData(0x8000, TapeLoadStrategy.RomBootstrapMounted, TapeLoadPlanReason.TrailingCodeOverlapsBootstrapEntry)]
+        [InlineData(0x8001, TapeLoadStrategy.RomBootstrapMounted, TapeLoadPlanReason.TrailingCodeOverlapsBootstrapEntry)]
+        [InlineData(0x8002, TapeLoadStrategy.FullFakeLoad, TapeLoadPlanReason.StandardTapeFullyAccelerated)]
         [InlineData(0x9000, TapeLoadStrategy.FullFakeLoad, TapeLoadPlanReason.StandardTapeFullyAccelerated)]
         public void CreateExecutionPlan_DoesNotPreloadTrailingCodeOverBootstrapEntry(
             int trailingAddress, TapeLoadStrategy expectedStrategy, TapeLoadPlanReason expectedReason)
@@ -402,8 +404,8 @@ namespace Derby.Tests
                 IReadOnlyList<TapeBlock> blocks = TapLoader.ParseBlocks(BuildTap(
                     BuildHeaderBlock(0, "BOOT", (ushort)program.Length, 10, (ushort)program.Length),
                     BuildDataBlock(program),
-                    BuildHeaderBlock(3, "GAME", 1, 0x8000, 0),
-                    BuildDataBlock(new byte[] { 0xC9 }),
+                    BuildHeaderBlock(3, "GAME", 2, 0x8000, 0),
+                    BuildDataBlock(new byte[] { 0x00, 0xC9 }),
                     BuildHeaderBlock(3, "EXTRA", 1, (ushort)trailingAddress, 0),
                     BuildDataBlock(new byte[] { 0x00 })));
                 var machine = new SpectrumMachine(romFolder);

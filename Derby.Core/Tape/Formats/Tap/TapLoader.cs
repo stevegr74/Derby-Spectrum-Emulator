@@ -397,18 +397,32 @@ namespace Derby.Tape
             if (loadCount == 0 || entryPoint < 0x4000)
                 return false;
 
-            index = SkipSatisfiedStandardLoads(blocks, index + 2, loadCount);
-            for (; index + 1 < blocks.Count; index++)
+            index += 2;
+            int remainder = SkipSatisfiedStandardLoads(blocks, index, loadCount);
+            (int Start, int End)? entryCodeRange = null;
+            for (int prefix = index; prefix < remainder; prefix++)
+            {
+                if (!IsStandardHeaderBlock(blocks[prefix]))
+                    continue;
+
+                TapHeaderInfo loaded = ParseHeaderInfo(blocks[prefix]);
+                int length = blocks[++prefix].Payload?.Length ?? 0;
+                if (loaded.Type == CodeType && (ushort)(entryPoint - loaded.StartAddress) < length)
+                    entryCodeRange = (loaded.StartAddress, loaded.StartAddress + length);
+            }
+
+            for (index = remainder; index + 1 < blocks.Count; index++)
             {
                 if (!IsStandardHeaderBlock(blocks[index]))
                     continue;
 
                 TapHeaderInfo code = ParseHeaderInfo(blocks[index]);
-                int offset = (ushort)(entryPoint - code.StartAddress);
-                if (code.Type == CodeType && offset < (blocks[index + 1].Payload?.Length ?? 0))
+                int length = blocks[++index].Payload?.Length ?? 0;
+                if (code.Type == CodeType && length > 0 &&
+                    ((ushort)(entryPoint - code.StartAddress) < length ||
+                     (entryCodeRange is { } range && code.StartAddress < range.End &&
+                      code.StartAddress + length > range.Start)))
                     return true;
-
-                index++;
             }
 
             return false;

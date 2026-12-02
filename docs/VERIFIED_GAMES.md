@@ -122,7 +122,7 @@ that every level, control path, or hardware edge case has been tested.
 | 🟢 | Pac-Land | `.tzx` | In 48K mode, ROM-driven loading reaches the game/high-score screen and remains stable |
 | 🟢 | Paperboy (Elite original and Encore) | `.tzx` | Both releases reach the high-score/start screen and remain stable; Encore completes protected playback and ends the tape cleanly from both 48K and 128K startup selections |
 | 🟢 | Paperboy 2 (Mindscape) | `.tzx` | Loading reaches the character-selection menu and remains stable |
-| 🟠 | Pasteman Pat (Silverbird original) | `.tzx` | Normal Load Tape leaves a black screen in stock 48K and original 128K. Forced ROM loading in stock 48K ends the tape and reaches the timed BillBoard game (`Pasteman Pat (Silverbird, OR).tzx`) |
+| 🟢 | Pasteman Pat (Silverbird original) | `.tzx` | Normal Load Tape preserves the order of the code and overlapping picture records. The tape ends and the timed BillBoard game starts in stock 48K and original 128K (`Pasteman Pat (Silverbird, OR).tzx`) |
 | 🟢 | Pietro Bros. v1.91 (stop slip sliding fix) | `.tap` | The hybrid BASIC bootstrap and mounted remainder reach tape end in 48K and 128K. Starting a one-player game reaches active Phase 1 in both modes |
 | 🟢 | Platoon (Hit Squad and Ocean original, 48K) | `.tzx` | Both stop at the opening marker in stock 48K. One manual Play after setup loads the first jungle stage and stops at the next marker. Verified gameplay and scoring (`Platoon (Hit Squad).tzx`, `Platoon 48K (Ocean, OR) s1.tzx`) |
 | 🟠 | Platoon (Ocean original, 48K side 2) | `.tzx` | This is a continuation side, not a standalone game. Playback reached the recorded stop in stock 48K; the swap from gameplay on side 1 was not tested (`Platoon 48K (Ocean, OR) s2.tzx`) |

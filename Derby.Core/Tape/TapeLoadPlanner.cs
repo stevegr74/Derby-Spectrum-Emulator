@@ -130,7 +130,7 @@ namespace Derby.Tape
                     return new TapeLoadPlan(
                         TapeLoadStrategy.RomBootstrapMounted,
                         TapeLoadPlanReason.TrailingCodeOverlapsBootstrapEntry,
-                        "Preloading trailing CODE records would overwrite the BASIC loader's machine-code entry point.");
+                        "Preloading trailing CODE records would overwrite the entry point or its containing CODE block.");
                 }
 
                 return new TapeLoadPlan(
