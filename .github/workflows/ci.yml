@@ -51,3 +51,49 @@ jobs:
           name: test-results
           path: TestResults
           if-no-files-found: ignore
+
+  select-linux-smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      run: ${{ steps.changes.outputs.run }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Select Linux smoke coverage
+        id: changes
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          EVENT_HEAD: ${{ github.sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
+        run: |
+          selection=$(bash .github/scripts/select-linux-smoke.sh "$EVENT_NAME" "$EVENT_HEAD" "$PUSH_BEFORE")
+          printf 'run=%s\n' "$selection" >> "$GITHUB_OUTPUT"
+
+  linux-smoke:
+    needs: select-linux-smoke
+    if: needs.select-linux-smoke.outputs.run == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Install .NET SDKs
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: |
+            8.0.x
+            10.0.3xx
+
+      - name: Install SDL2 and virtual display dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libsdl2-2.0-0 xvfb xauth
+
+      - name: Run Linux desktop smoke checks
+        run: bash .github/scripts/run-linux-smoke.sh
