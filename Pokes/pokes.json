@@ -1340,6 +1340,137 @@
         { "id": "level-6-infinite-power", "name": "Level 6 infinite power", "description": "Apply after Level 6 has loaded. For the Tynesoft original, not the IBSA or System 4 releases.", "writes": [{ "space": "mapped", "address": "59232", "value": "0" }] },
         { "id": "level-6-infinite-time", "name": "Level 6 infinite time", "description": "Apply after Level 6 has loaded. For the Tynesoft original, not the IBSA or System 4 releases.", "writes": [{ "space": "mapped", "address": "59013", "value": "0" }] }
       ]
+    },
+    {
+      "id": "chuckie-egg", "title": "Chuckie Egg", "aliases": [], "models": ["48K","128K"], "sha256": [],
+      "pokes": [
+        { "id": "infinite-lives", "name": "Infinite lives", "description": "Published suggestion for the original game. Do not apply during replay playback.", "writes": [{ "space": "mapped", "address": "42837", "value": "182" }] },
+        { "id": "infinite-bonus", "name": "Infinite bonus", "description": "Published suggestion for the original game. Do not apply during replay playback.", "writes": [{ "space": "mapped", "address": "39151", "value": "0" }] },
+        { "id": "infinite-time", "name": "Infinite time", "description": "Published suggestion for the original game. Do not apply during replay playback.", "writes": [{ "space": "mapped", "address": "39205", "value": "0" }] },
+        { "id": "slower-hens", "name": "Slower hens", "description": "Published suggestion for the original game. Do not apply during replay playback.", "writes": [{ "space": "mapped", "address": "39224", "value": "0" }] },
+        { "id": "no-hens", "name": "No hens", "description": "Published suggestion for the original game. Do not apply during replay playback.", "writes": [{ "space": "mapped", "address": "37532", "value": "201" }] }
+      ]
+    },
+    {
+      "id": "danger-mouse-double-trouble", "title": "Danger Mouse in Double Trouble", "aliases": ["Danger Mouse - In Double Trouble","dm"], "models": ["48K","128K"], "sha256": [],
+      "pokes": [
+        { "id": "infinite-time", "name": "Infinite time", "description": "Published suggestion; apply only to a matching release after loading.", "writes": [{ "space": "mapped", "address": "33089", "value": "0" }] }
+      ]
+    },
+    {
+      "id": "danger-mouse-making-whoopee", "title": "Danger Mouse in Making Whoopee", "aliases": ["DANGRMMW"], "models": ["48K","128K"], "sha256": [],
+      "pokes": [
+        { "id": "infinite-whoopees", "name": "Infinite Whoopees", "description": "Published suggestion; apply only to a matching release after loading.", "writes": [{ "space": "mapped", "address": "40971", "value": "0" }, { "space": "mapped", "address": "45504", "value": "0" }] }
+      ]
+    },
+    {
+      "id": "danger-mouse-black-forest", "title": "Danger Mouse in The Black Forest Chateau (Part 2)", "aliases": ["Danger Mouse in The Black Forest Chateau (orig. release) Side B"], "models": ["48K","128K"], "sha256": [],
+      "pokes": [
+        { "id": "accept-any-part-2-code", "name": "Accept any Part 2 code", "description": "Apply only at the Part 2 skeleton-code prompt; bypasses the code check.", "writes": [{ "space": "mapped", "address": "34307", "value": "195" }] }
+      ]
+    },
+    {
+      "id": "dark-side", "title": "Dark Side", "aliases": ["darkside"], "models": ["48K","128K"], "sha256": [],
+      "pokes": [
+        { "id": "infinite-shields", "name": "Infinite shields", "description": "Published suggestion for the tape game; disk and snapshot layouts have not been checked.", "writes": [{ "space": "mapped", "address": "45436", "value": "0" }, { "space": "mapped", "address": "45482", "value": "0" }, { "space": "mapped", "address": "47924", "value": "0" }] },
+        { "id": "infinite-time", "name": "Infinite time", "description": "Published suggestion for the tape game; disk and snapshot layouts have not been checked.", "writes": [{ "space": "mapped", "address": "47621", "value": "167" }] },
+        { "id": "infinite-fuel", "name": "Infinite fuel", "description": "Published suggestion for the tape game; disk and snapshot layouts have not been checked.", "writes": [{ "space": "mapped", "address": "47595", "value": "0" }] }
+      ]
+    },
+    {
+      "id": "dragonninja-48", "title": "DragonNinja (48K tape)", "aliases": ["DragonNinja (Imagine, OR) 48k"], "models": ["48K"], "sha256": [],
+      "pokes": [
+        { "id": "infinite-lives", "name": "Infinite lives", "description": "For the 48K tape edition, not the 128K tape or +3 disk.", "writes": [{ "space": "mapped", "address": "38928", "value": "183" }] },
+        { "id": "infinite-time", "name": "Infinite time", "description": "For the 48K tape edition, not the 128K tape or +3 disk.", "writes": [{ "space": "mapped", "address": "38747", "value": "182" }] },
+        { "id": "infinite-energy", "name": "Infinite energy", "description": "For the 48K tape edition, not the 128K tape or +3 disk.", "writes": [{ "space": "mapped", "address": "41770", "value": "0" }] }
+      ]
+    },
+    {
+      "id": "dragonninja-128", "title": "DragonNinja (128K tape)", "aliases": ["DragonNinja (Imagine, OR) 128k"], "models": ["128K"], "sha256": [],
+      "pokes": [
+        { "id": "infinite-lives", "name": "Infinite lives", "description": "For the 128K tape edition, not the 48K tape or +3 disk.", "writes": [{ "space": "mapped", "address": "38921", "value": "0" }] },
+        { "id": "infinite-time", "name": "Infinite time", "description": "For the 128K tape edition, not the 48K tape or +3 disk.", "writes": [{ "space": "mapped", "address": "38684", "value": "182" }] },
+        { "id": "infinite-power", "name": "Infinite power", "description": "For the 128K tape edition, not the 48K tape or +3 disk.", "writes": [{ "space": "mapped", "address": "43302", "value": "0" }] }
+      ]
+    },
+    {
+      "id": "driller", "title": "Driller", "aliases": [], "models": ["48K","128K"], "sha256": [],
+      "pokes": [
+        { "id": "infinite-energy", "name": "Infinite energy", "description": "Published for the tape game; energy and shield protection may not cover every area. Disk and snapshot layouts are unverified.", "writes": [{ "space": "mapped", "address": "48246", "value": "0" }] },
+        { "id": "infinite-shields", "name": "Infinite shields", "description": "Published for the tape game; energy and shield protection may not cover every area. Disk and snapshot layouts are unverified.", "writes": [{ "space": "mapped", "address": "49425", "value": "0" }, { "space": "mapped", "address": "49022", "value": "0" }] },
+        { "id": "infinite-time", "name": "Infinite time", "description": "Published for the tape game; energy and shield protection may not cover every area. Disk and snapshot layouts are unverified.", "writes": [{ "space": "mapped", "address": "47882", "value": "195" }] }
+      ]
+    },
+    {
+      "id": "dustin", "title": "Dustin", "aliases": [], "models": ["48K","128K"], "sha256": [],
+      "pokes": [
+        { "id": "no-penalty", "name": "No penalty", "description": "Published suggestion; apply only to a matching release after loading.", "writes": [{ "space": "mapped", "address": "52932", "value": "0" }, { "space": "mapped", "address": "52937", "value": "0" }, { "space": "mapped", "address": "52939", "value": "0" }] },
+        { "id": "immunity", "name": "Immunity", "description": "Published suggestion; apply only to a matching release after loading.", "writes": [{ "space": "mapped", "address": "52904", "value": "0" }] },
+        { "id": "infinite-time", "name": "Infinite time", "description": "Published suggestion; apply only to a matching release after loading.", "writes": [{ "space": "mapped", "address": "52945", "value": "195" }] }
+      ]
+    },
+    {
+      "id": "movie", "title": "Movie", "aliases": [], "models": ["48K","128K"], "sha256": [],
+      "pokes": [
+        { "id": "infinite-lives", "name": "Infinite lives", "description": "Published suggestion; apply only to a matching release after loading.", "writes": [{ "space": "mapped", "address": "64905", "value": "41" }, { "space": "mapped", "address": "64906", "value": "248" }] },
+        { "id": "enemies-do-not-move", "name": "Enemies do not move", "description": "Published suggestion; apply only to a matching release after loading.", "writes": [{ "space": "mapped", "address": "59378", "value": "201" }] },
+        { "id": "enemies-do-not-shoot", "name": "Enemies do not shoot", "description": "Published suggestion; apply only to a matching release after loading.", "writes": [{ "space": "mapped", "address": "59856", "value": "201" }] }
+      ]
+    },
+    {
+      "id": "mugsy", "title": "Mugsy", "aliases": ["Mugsy's Revenge - Side B"], "models": ["48K","128K"], "sha256": [],
+      "pokes": [
+        { "id": "infinite-lives", "name": "Infinite lives", "description": "For the original Mugsy, including the bonus recording on Mugsy's Revenge Side B.", "writes": [{ "space": "mapped", "address": "42908", "value": "42" }, { "space": "mapped", "address": "43012", "value": "0" }] },
+        { "id": "infinite-money", "name": "Infinite money", "description": "For the original Mugsy, including the bonus recording on Mugsy's Revenge Side B.", "writes": [{ "space": "mapped", "address": "30464", "value": "201" }, { "space": "mapped", "address": "30634", "value": "201" }] }
+      ]
+    },
+    {
+      "id": "mugsys-revenge", "title": "Mugsy's Revenge", "aliases": ["mugsyii","Mugsy's Revenge - Side A"], "models": ["48K","128K"], "sha256": [],
+      "pokes": [
+        { "id": "infinite-lives", "name": "Infinite lives", "description": "For Mugsy's Revenge (Side A), not the original Mugsy bonus on Side B.", "writes": [{ "space": "mapped", "address": "64479", "value": "0" }] },
+        { "id": "set-cash-to-350-000", "name": "Set cash to $350,000", "description": "For Mugsy's Revenge (Side A), not the original Mugsy bonus on Side B.", "writes": [{ "space": "mapped", "address": "27103", "value": "94" }, { "space": "mapped", "address": "27104", "value": "1" }] }
+      ]
+    },
+    {
+      "id": "pasteman-pat", "title": "Pasteman Pat", "aliases": ["BillBoard"], "models": ["48K","128K"], "sha256": [],
+      "pokes": [
+        { "id": "infinite-lives", "name": "Infinite lives", "description": "Published suggestion; apply only to a matching release after loading.", "writes": [{ "space": "mapped", "address": "28094", "value": "0" }, { "space": "mapped", "address": "28125", "value": "0" }] },
+        { "id": "infinite-time", "name": "Infinite time", "description": "Published suggestion; apply only to a matching release after loading.", "writes": [{ "space": "mapped", "address": "34329", "value": "0" }] }
+      ]
+    },
+    {
+      "id": "pentagram", "title": "Pentagram", "aliases": ["pentgram"], "models": ["48K","128K"], "sha256": [],
+      "pokes": [
+        { "id": "infinite-lives", "name": "Infinite lives", "description": "These are alternatives at the same address; do not apply both.", "writes": [{ "space": "mapped", "address": "49917", "value": "0" }] },
+        { "id": "immunity", "name": "Immunity", "description": "These are alternatives at the same address; do not apply both.", "writes": [{ "space": "mapped", "address": "49917", "value": "201" }] }
+      ]
+    },
+    {
+      "id": "platoon-48-l1", "title": "Platoon (48K, Level 1)", "aliases": ["Platoon (Hit Squad)","Platoon 48K (Ocean, OR) s1","platoon"], "models": ["48K"], "sha256": [],
+      "pokes": [
+        { "id": "infinite-lives", "name": "Infinite lives", "description": "Apply after Level 1 loads in the 48K edition, not to later levels or other releases.", "writes": [{ "space": "mapped", "address": "31268", "value": "0" }, { "space": "mapped", "address": "31269", "value": "0" }, { "space": "mapped", "address": "31270", "value": "0" }] },
+        { "id": "infinite-grenades", "name": "Infinite grenades", "description": "Apply after Level 1 loads in the 48K edition, not to later levels or other releases.", "writes": [{ "space": "mapped", "address": "31138", "value": "0" }] },
+        { "id": "infinite-hits", "name": "Infinite hits", "description": "Apply after Level 1 loads in the 48K edition, not to later levels or other releases.", "writes": [{ "space": "mapped", "address": "31282", "value": "182" }] },
+        { "id": "infinite-morale", "name": "Infinite morale", "description": "Apply after Level 1 loads in the 48K edition, not to later levels or other releases.", "writes": [{ "space": "mapped", "address": "33151", "value": "0" }] },
+        { "id": "infinite-ammo", "name": "Infinite ammo", "description": "Apply after Level 1 loads in the 48K edition, not to later levels or other releases.", "writes": [{ "space": "mapped", "address": "31011", "value": "60" }, { "space": "mapped", "address": "31012", "value": "119" }] }
+      ]
+    },
+    {
+      "id": "platoon-128-l1", "title": "Platoon (128K, Level 1)", "aliases": ["Platoon 128K (Ocean, OR_) s1"], "models": ["128K"], "sha256": [],
+      "pokes": [
+        { "id": "infinite-lives", "name": "Infinite lives", "description": "Apply after Level 1 loads in the 128K edition, not to later levels or other releases.", "writes": [{ "space": "mapped", "address": "31273", "value": "58" }] },
+        { "id": "infinite-grenades", "name": "Infinite grenades", "description": "Apply after Level 1 loads in the 128K edition, not to later levels or other releases.", "writes": [{ "space": "mapped", "address": "31143", "value": "182" }] },
+        { "id": "infinite-hits", "name": "Infinite hits", "description": "Apply after Level 1 loads in the 128K edition, not to later levels or other releases.", "writes": [{ "space": "mapped", "address": "31287", "value": "182" }] },
+        { "id": "infinite-morale", "name": "Infinite morale", "description": "Apply after Level 1 loads in the 128K edition, not to later levels or other releases.", "writes": [{ "space": "mapped", "address": "33166", "value": "0" }] },
+        { "id": "infinite-ammo", "name": "Infinite ammo", "description": "Apply after Level 1 loads in the 128K edition, not to later levels or other releases.", "writes": [{ "space": "mapped", "address": "31011", "value": "60" }, { "space": "mapped", "address": "31012", "value": "119" }] }
+      ]
+    },
+    {
+      "id": "quazatron", "title": "Quazatron", "aliases": ["quazatrn"], "models": ["48K","128K"], "sha256": [],
+      "pokes": [
+        { "id": "infinite-lives", "name": "Infinite lives", "description": "Published suggestion; apply only to a matching release after loading.", "writes": [{ "space": "mapped", "address": "58347", "value": "195" }, { "space": "mapped", "address": "58348", "value": "220" }, { "space": "mapped", "address": "58349", "value": "224" }] },
+        { "id": "infinite-power", "name": "Infinite power", "description": "Published suggestion; apply only to a matching release after loading.", "writes": [{ "space": "mapped", "address": "58238", "value": "0" }, { "space": "mapped", "address": "58255", "value": "24" }, { "space": "mapped", "address": "58256", "value": "65" }] }
+      ]
     }
   ]
 }

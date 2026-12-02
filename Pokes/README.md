@@ -67,6 +67,14 @@ are separate suggestions, not replacements verified on those copies.
 Filename-only matches remain suggestions and are never treated as trusted
 automatic matches.
 
+The newer [Chuckie Egg](https://www.the-tipshop.co.uk/cgi-bin/info.pl?name=Chuckie%20Egg),
+[Dragon Ninja](https://www.the-tipshop.co.uk/cgi-bin/info.pl?name=Dragon%20Ninja),
+and [Platoon](https://www.the-tipshop.co.uk/cgi-bin/info.pl?name=Platoon)
+entries also use The Tipshop's published values. The DragonNinja entries are
+for the named tape editions, not the +3 disk. The Platoon entries are for
+Level 1 only. The original Mugsy is the bonus game on Mugsy's Revenge Side B;
+use the separate Revenge entries only for Side A.
+
 When extending the catalogue, record the exact media checksum, confirm the
 target bytes belong to the expected release, and then verify the resulting game
 behavior. Do not assign a poke to another tape or snapshot merely because its
