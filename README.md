@@ -5,8 +5,8 @@
 [![CI](https://github.com/stevegr74/Derby-Spectrum-Emulator/actions/workflows/ci.yml/badge.svg)](https://github.com/stevegr74/Derby-Spectrum-Emulator/actions/workflows/ci.yml)
 
 DERBY is a ZX Spectrum emulator written from scratch in C#. Windows is the
-primary frontend and runs the original 48K and 128K, grey +2, +2A, and +3.
-The Linux and Web frontends support the original 48K and 128K. The name comes
+primary frontend. Windows and Linux run the original 48K and 128K, grey +2,
++2A, and +3. The Web frontend supports the original 48K and 128K. The name comes
 from Sinclair's development codename for the Spectrum 128.
 
 ## Getting Started
@@ -98,12 +98,12 @@ diagnostic examples, and timing validation.
 
 ## Roadmap
 
-**Milestone 37: Linux desktop feature parity.** Keep Windows as the primary
+**Milestone 37: Linux desktop feature parity (in progress).** Keep Windows as the primary
 frontend and bring features to Linux in stages, using the shared core and Linux
 input and UI adapters rather than porting WinForms.
 
 - **Machines and media:** Grey +2, +2A, and +3; read-only +3 DSK and +D MGT
-  drives; RZX playback; and the full Tape Transport.
+  drives; and RZX playback are available. Full Tape Transport is still planned.
 - **Player tools:** Quick States, Game Library, Poke Manager, on-screen
   keyboard, and display filters.
 - **Input and diagnostics:** Controller mapping, Kempston and AMX mouse,

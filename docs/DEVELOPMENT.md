@@ -175,8 +175,9 @@ dotnet run --project Derby.ManualHarness -c Release -- disk.mgt model=128 plusdr
 This is a polled WD1772 subset for drive 1, not a full controller model.
 See the [MGT filesystem reference](https://sinclair.wiki.zxnet.co.uk/wiki/MGT_filesystem)
 for the disk layout.
-In Windows, use `F8` for the same images and firmware. See the
-[User Guide](USER_GUIDE.md#d-disk-images) for first use and disk swaps.
+Use `F8` on Windows or Linux for the same images and firmware. See the
+[Windows User Guide](USER_GUIDE.md#d-disk-images) or the
+[Linux disk guide](LINUX_DESKTOP.md#disks) for first use and disk swaps.
 
 > Intended for debugging, not performance measurement.
 

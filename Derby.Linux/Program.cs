@@ -1,7 +1,6 @@
-using Derby;
 using Derby.Linux;
 
-const string usage = "Usage: Derby.Linux [--48 | --128] [snapshot-or-tape]";
+const string usage = "Usage: Derby.Linux [--48 | --128 | --plus2 | --plus2a | --plus3] [media-file]";
 if (args is ["--help"] or ["-h"])
 {
     Console.WriteLine(usage);
@@ -16,14 +15,17 @@ if (!OperatingSystem.IsLinux())
 
 try
 {
-    SpectrumMachineModel model = SpectrumMachineModel.Spectrum128K;
+    var profile = DesktopMachineProfile.Spectrum128K;
     string? path = null;
     foreach (string arg in args)
     {
         switch (arg)
         {
-            case "--48": model = SpectrumMachineModel.Spectrum48K; break;
-            case "--128": model = SpectrumMachineModel.Spectrum128K; break;
+            case "--48": profile = DesktopMachineProfile.Spectrum48K; break;
+            case "--128": profile = DesktopMachineProfile.Spectrum128K; break;
+            case "--plus2": profile = DesktopMachineProfile.Plus2; break;
+            case "--plus2a": profile = DesktopMachineProfile.Plus2A; break;
+            case "--plus3": profile = DesktopMachineProfile.Plus3; break;
             default:
                 if (arg.StartsWith("--", StringComparison.Ordinal) || path != null)
                     throw new ArgumentException(usage);
@@ -32,9 +34,9 @@ try
         }
     }
 
-    var session = new DesktopSession(Path.Combine(AppContext.BaseDirectory, "ROMs"), model);
+    var session = new DesktopSession(Path.Combine(AppContext.BaseDirectory, "ROMs"), profile);
     if (path != null)
-        session.Load(path);
+        session.Load(path, _ => true); // Launching with media never replaces a live session.
     using var desktop = new SdlDesktop(session);
     desktop.Run();
     return 0;
