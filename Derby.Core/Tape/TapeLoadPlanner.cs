@@ -235,6 +235,15 @@ namespace Derby.Tape
             if (TapLoader.CanBootstrapBasicProgramAndMountRemaining(blocks))
             {
                 bool use128kMode = TapLoader.Use128kTapeLoadMode(machine);
+                if (canStartNativeRom && TapLoader.HasHeaderlessStandardDataAfterHeaderedPrefix(blocks) &&
+                    blocks.Any(block => block.Kind == TapeBlockKind.StopTape))
+                {
+                    return new TapeLoadPlan(
+                        TapeLoadStrategy.RomBootstrapMounted,
+                        TapeLoadPlanReason.ProtectedBasicRequiresRom,
+                        "ROM autorun must hand off from standard files into headerless data before the recorded stop.");
+                }
+
                 if (TapeExecutionEngine.ContainsElectricallyDecodedProtectedStream(blocks) &&
                     TapLoader.LeadingBasicProgramHasMachineCodeHandoff(blocks))
                 {

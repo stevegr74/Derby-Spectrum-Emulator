@@ -297,26 +297,32 @@ namespace Derby.Tests
         }
 
         [Theory]
-        [InlineData(SpectrumMachineModel.Spectrum48K)]
-        [InlineData(SpectrumMachineModel.Spectrum128K)]
-        public void HeaderlessContinuation_PreservesNativeLoadEvenForSupportedBootstrap(SpectrumMachineModel model)
+        [InlineData(SpectrumMachineModel.Spectrum48K, false)]
+        [InlineData(SpectrumMachineModel.Spectrum128K, false)]
+        [InlineData(SpectrumMachineModel.Spectrum48K, true)]
+        [InlineData(SpectrumMachineModel.Spectrum128K, true)]
+        public void HeaderlessContinuation_PreservesNativeLoadEvenForSupportedBootstrap(SpectrumMachineModel model, bool hasStopMarker)
         {
             var machine = new SpectrumMachine(Path.Combine(AppContext.BaseDirectory, "ROMs"));
             machine.Reset(model);
             byte[] program = BuildBasicProgram(
                 BuildBasicLine(10, Token(239), QuoteQuote(), Token(175)),
                 BuildBasicLine(20, Token(249), Token(192), Ascii("36864"), NumberMarker(36864)));
-            IReadOnlyList<TapeBlock> blocks = TapLoader.ParseBlocks(BuildTap(
+            var blocks = new List<TapeBlock>(TapLoader.ParseBlocks(BuildTap(
                 BuildHeaderBlock(0, "BOOT", (ushort)program.Length, 10, (ushort)program.Length),
                 BuildDataBlock(program),
                 BuildHeaderBlock(3, "CODE", 1, 0x9000, 0),
                 BuildDataBlock(new byte[] { 0xC9 }),
-                BuildDataBlock(new byte[] { 0x42 })));
+                BuildDataBlock(new byte[] { 0x42 }))));
+            if (hasStopMarker)
+                blocks.Add(TapeBlock.CreateStopTape());
 
             TapeLoadPlan plan = TapeLoadPlanner.Create(machine, blocks);
-            Assert.Equal(TapeLoadPlanReason.HeaderlessContinuationRequiresNativeLoad, plan.ReasonCode);
+            Assert.Equal(hasStopMarker ? TapeLoadPlanReason.ProtectedBasicRequiresRom :
+                TapeLoadPlanReason.HeaderlessContinuationRequiresNativeLoad, plan.ReasonCode);
             Assert.Equal(TapeLoadStrategy.RomBootstrapMounted, plan.Strategy);
-            Assert.Equal(0, TapLoader.ExecutePlan(machine, "headerless-continuation.tap", blocks, plan).ConsumedBlockCount);
+            Assert.Equal(hasStopMarker ? 2 : 0,
+                TapLoader.ExecutePlan(machine, "headerless-continuation.tap", blocks, plan).ConsumedBlockCount);
         }
 
         [Fact]
