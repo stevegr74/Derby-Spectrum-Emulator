@@ -36,12 +36,21 @@ that every level, control path, or hardware edge case has been tested.
 | 🟢 | Cauldron (original and Silverbird/Cyberlode 1.1 releases) | `.tzx` | Both releases reach their complete title/control screens; standard-speed custom flags below `0x80` retain the required long pilot tone |
 | 🟢 | Cauldron II (Erbe, original, and Silverbird/Cyberlode releases) | `.tzx` | All three releases reach the control-selection menu and remain stable; malformed accelerated expressions in the Cyberlode loader fall back before execution |
 | 🟢 | Chase HQ (Portuguese, sides 1 and 2) | `.tzx` | Its noncanonical protected BASIC layout starts through the native ROM in both machine modes. The 48K multiloader reaches active Stage 1 gameplay and loads Stage 2 after a manual tape resume. For the complete 128K load, manually resume side 1 at its explicit stage markers, replace it with side 2 after side 1 ends, and let the two leading 16K bank records load; transport then stops automatically and the stable title/options screen is reached |
+| 🟠 | Chuckie Egg (A&F original, Pick'n'Choose and TAP) | `.tap`, `.tzx` | Normal Load Tape did not reach gameplay in stock 48K or original 128K. Forced ROM loading in stock 48K reaches tape end and playable Level 1 on all three copies (`Chuckie Egg (A&F, OR).tzx`, `Chuckie Egg (Pick'n'Choose).tzx`, `Chuckie Egg.tap`) |
 | 🟢 | Cliff Hanger | `.tzx` | Loading reaches the control-selection menu and remains stable |
 | 🟢 | Cobra (Hit Squad and Ocean original releases) | `.tzx` | Both releases complete loading and reach the stable opening credit sequence |
 | 🟢 | Dan Dare (original and Ricochet releases) | `.tzx` | Both releases stop tape playback and enter gameplay in 48K and 128K. Ricochet uses the native ROM tape loader in 128K, so it takes longer to load |
 | 🟢 | Dan Dare II: Mekon's Revenge | `.tzx` | The generalized-pulse recording boots through the real ROM loader and reaches tape end in 48K and 128K. Selecting Dan from the player menu reaches the playable opening area in both modes |
+| 🟠 | Danger Mouse in Double Trouble (original release) | `.tzx` | Normal loading leaves a garbled menu. Forced ROM loading in stock 48K ends the tape and reaches the animated gameplay demo; player-controlled gameplay was not confirmed (`Danger Mouse - In Double Trouble (orig. release).tzx`) |
+| 🟠 | Danger Mouse in Making Whoopee | `.tap` | Normal loading leaves a garbled screen. Forced ROM loading in stock 48K ends the tape; Space starts the maze and the first Whoopee counter increments (`DANGRMMW.TAP`) |
+| 🟢 | Danger Mouse in The Black Forest Chateau (original, Side A) | `.tzx` | Tape ends in stock 48K. The story advances through the flight sequence to interactive choices outside the log cabin (`Danger Mouse in The Black Forest Chateau (orig. release) Side A.tzx`) |
+| 🟠 | Danger Mouse in The Black Forest Chateau (original, Side B) | `.tzx` | Loads separately in stock 48K, ends the tape and reaches the skeleton's bone puzzle. The puzzle and later adventure remain unverified (`Danger Mouse in The Black Forest Chateau (orig. release) Side B.tzx`) |
+| 🟢 | Dark Side (original release) | `.tzx` | Tape ends in stock 48K. Keyboard controls start the Regulus mission and change the player's position and heading (`Dark Side (orig. release).tzx`) |
 | 🟢 | Donkey Kong (Erbe) | `.tzx` | Custom loader completes without corrupting the loading screen; game runs |
 | 🟢 | Donkey Kong (Ocean original, Alkatraz protection) | `.tzx` | Protected loading reaches the stable game/control menu |
+| 🟢 | DragonNinja (Imagine original, 48K and 128K) | `.tzx` | The 48K edition resumes automatically to load Level 1 and stops at its next recorded marker. The original 128K edition runs to tape end. Both reach timed first-stage gameplay with keyboard controls (`DragonNinja (Imagine, OR) 48k.tzx`, `DragonNinja (Imagine, OR) 128k.tzx`) |
+| 🟢 | Driller (original release) | `.tzx` | Tape ends in stock 48K. The original manual-word challenge accepts the correct answer; keyboard input starts the Amethyst mission and changes the viewpoint (`Driller (orig. release).tzx`) |
+| 🟢 | Dustin (English) | `.tap` | In stock 48K the tape stops before the following record. Starting a game reaches the prison cell and keyboard input changes the view. Later records were not tested (`DUSTIN (English).TAP`) |
 | 🟢 | Dynamite Dan (original release) | `.tzx` | Loading reaches the stable control-selection menu |
 | 🟢 | Dynamite Dan II (Mirrorsoft original) | `.tzx` | Loading reaches the stable title screen |
 | 🟢 | Exolon | `.tap`, `.tzx` | Both formats reach gameplay with keyboard controls in 48K and original 128K, with the tape at end |
@@ -94,6 +103,9 @@ that every level, control path, or hardware edge case has been tested.
 | 🟢 | Manic Miner | `.tzx` | Standard header/data loading completes in 48K mode and reaches the stable animated game/attract screen |
 | 🟢 | MASK II (Gremlin original) | `.tzx` | In 48K and 128K, the tape stops at its explicit marker and the controls menu accepts input into the mission briefings. Mission gameplay was not checked (`Mask II (Gremlin, OR).tzx`) |
 | 🟢 | Match Day II (original and Hit Squad releases) | `.tzx` | Both releases reach their stable joystick-selection menus |
+| 🟢 | Movie | `.tzx` | Tape ends in stock 48K. The intro advances into the opening isometric room with the player and action HUD (`Movie.tzx`) |
+| 🟢 | Mugsy | `.tzx` | Both recordings end in stock 48K and advance through the interactive comic to the financial report. Revenge Side B is the original Mugsy, included as a bonus (`Mugsy.tzx`, `Mugsy's Revenge - Side B.tzx`) |
+| 🟢 | Mugsy's Revenge (Side A) | `.tzx` | Tape ends in stock 48K. Declining joystick input advances through the opening contract to the in-game command box (`Mugsy's Revenge - Side A.tzx`) |
 | 🟢 | Nebulus (Hewson slow-load release) | `.tzx` | Loading completes, ends the tape cleanly, and reaches the stable title/high-score screen |
 | 🟢 | NARC (Ocean, 128K program and levels) | `.tzx` | Insert side B when requested and press Play. The tape stops automatically at the intro and both first-mission Space prompts. Select `D` for one player and resume when the game says `START TAPE`. The Junkyard reaches gameplay with no rewind or seek |
 | 🟢 | Navy Moves (Dinamic Serie Leyenda English and Hit Squad, both parts) | `.tzx` | In 128K, both Part 1 editions reach the control menu, and both Part 2 editions accept a key and reach the access-code prompt. Code entry and gameplay were not checked |
@@ -110,7 +122,13 @@ that every level, control path, or hardware edge case has been tested.
 | 🟢 | Pac-Land | `.tzx` | In 48K mode, ROM-driven loading reaches the game/high-score screen and remains stable |
 | 🟢 | Paperboy (Elite original and Encore) | `.tzx` | Both releases reach the high-score/start screen and remain stable; Encore completes protected playback and ends the tape cleanly from both 48K and 128K startup selections |
 | 🟢 | Paperboy 2 (Mindscape) | `.tzx` | Loading reaches the character-selection menu and remains stable |
+| 🟠 | Pasteman Pat (Silverbird original) | `.tzx` | Normal Load Tape leaves a black screen in stock 48K and original 128K. Forced ROM loading in stock 48K ends the tape and reaches the timed BillBoard game (`Pasteman Pat (Silverbird, OR).tzx`) |
 | 🟢 | Pietro Bros. v1.91 (stop slip sliding fix) | `.tap` | The hybrid BASIC bootstrap and mounted remainder reach tape end in 48K and 128K. Starting a one-player game reaches active Phase 1 in both modes |
+| 🟢 | Platoon (Hit Squad and Ocean original, 48K) | `.tzx` | Both stop at the opening marker in stock 48K. One manual Play after setup loads the first jungle stage and stops at the next marker. Verified gameplay and scoring (`Platoon (Hit Squad).tzx`, `Platoon 48K (Ocean, OR) s1.tzx`) |
+| 🟠 | Platoon (Ocean original, 48K side 2) | `.tzx` | This is a continuation side, not a standalone game. Playback reached the recorded stop in stock 48K; the swap from gameplay on side 1 was not tested (`Platoon 48K (Ocean, OR) s2.tzx`) |
+| 🟢 | Platoon (Ocean original, 128K) | `.tzx` | Tape ends in original 128K. Cursor controls start the first jungle stage and reach the soldier selection after a scored encounter (`Platoon 128K (Ocean, OR_) s1.tzx`) |
+| 🟠 | Play It Again Sam (MAD original) | `.tzx` | Normal loading stops at the first marker in stock 48K and remains black after manual Play. Forced ROM loading reaches Sam Spoon's office and accepts `LOOK`. Part 2 was not tested (`Play It Again Sam (MAD, OR).tzx`) |
+| 🟢 | Quazatron (Hewson original) | `.tzx` | Tape ends in stock 48K. Keyboard controls start the game and move the droid in the opening isometric city (`Quazatron (Hewson, OR).tzx`) |
 | 🟢 | Rambo (Hit Squad) | `.tzx` | Long protected loader completes; title and game screens run |
 | 🟢 | Rambo (Ocean) | `.tzx` | Speedlock BASIC handoff uses real-ROM bootstrap; protected pulse loading completes without initial screen corruption |
 | 🟢 | Red Hawk (parts 1 and 2) | `.tap` | In 48K, both headered multi-stage CODE chains reach their distinct start screens and the tapes end cleanly. In original 128K, neither reached the same start screen |
@@ -194,13 +212,19 @@ that every level, control path, or hardware edge case has been tested.
 | 🟢 | Cauldron / Cauldron II | `.sna`, `.z80` | Both snapshots reach their control menus and remain stable |
 | 🟢 | CD Player | `.sna` | Snapshot loads and runs responsively with good audio (`cdplayer.sna`) |
 | 🟢 | Chase HQ | `.z80` | Snapshot reaches the options prompt and remains stable (`chasehq.z80`) |
+| 🟢 | Chuckie Egg | `.sna` | The snapshot restores in 48K and enters timed Level 1 gameplay with keyboard input (`Chuckie Egg.sna`) |
 | 🟢 | Cliff Hanger | `.sna` | Snapshot reaches the control-selection menu and waits for deliberate input; an unassigned Kempston interface remains neutral |
 | 🟢 | Contact Sam Cruise | `.sna` | Snapshot reaches active gameplay and remains stable |
 | 🟢 | Cybernoid: The Fighting Machine | `.sna`, `.z80` | Both snapshots reach the title/control screen; the 128K Z80 remains responsive with good AY audio (`Cybernoid_The_Fighting_Machine_1988_Hewson_Consultants_a_128K.z80`) |
 | 🟢 | Dan Dare | `.sna` | Snapshot reaches the title screen and remains stable for 2,000 frames (`dandare.sna`) |
 | 🟢 | Dan Dare III | `.sna` | Snapshot reaches the controller-selection menu and remains stable for 2,000 frames (`dandare3.sna`) |
+| 🟠 | Danger Mouse in Double Trouble | `.z80` | Keyboard controls enter the first jungle encounter and score, but the opening menu has graphical corruption (`dm.z80`) |
+| 🟢 | Danger Mouse in The Black Forest Chateau | `.sna` | The 48K snapshot advances through the flight sequence to the interactive log-cabin choices (`danger mouse black forest.sna`) |
+| 🟢 | Dark Side | `.sna` | Keyboard input starts the Regulus mission and moves and turns the player (`darkside.sna`) |
+| 🟢 | Death Trap (Video Showcase) | `.z80` | Speed and control selection work; a played round reaches the `PLAYER 1 LOST` result (`Death Trap (Video Showcase).z80`) |
 | 🟢 | Donkey Kong | `.z80` | Snapshot reaches the control menu and remains stable (`DONKKONG.Z80`) |
 | 🟢 | Donkey Kong (Ocean) | `.sna` | Snapshot reaches the game/control menu and remains stable for 2,000 frames (`Donkey Kong (Ocean).sna`) |
+| 🟢 | Driller | `.sna` | The snapshot restores at control selection; keyboard input starts the timed Amethyst mission and changes the viewpoint (`driller.sna`) |
 | 🟢 | Dynamite Dan | `.sna` | Snapshot reaches the control-selection menu and remains stable for 2,000 frames (`dynamite-dan.sna`) |
 | 🟢 | Dynamite Dan II | `.sna` | Snapshot reaches the title screen and remains stable for 2,000 frames (`dynamite dan 2.sna`) |
 | 🟢 | Elite | `.sna`, `.z80` | Both snapshots reach the commander prompt and remain stable (`Elite.sna`, `Elite128.z80`) |
@@ -240,12 +264,18 @@ that every level, control path, or hardware edge case has been tested.
 | 🟢 | WEC Le Mans | `.sna` | Snapshot reaches the control-selection menu and remains stable (`lemans.sna`) |
 | 🟢 | Match Day II | `.sna` | Snapshot reaches the options screen and remains stable for 2,000 frames (`matchda2.sna`) |
 | 🟢 | Mayhem | `.sna` | Snapshot reaches the title screen and remains stable (`MAYHEM.SNA`) |
+| 🟢 | Movie | `.sna` | Keyboard input advances the intro to the opening isometric room with the player and action HUD (`movie.sna`) |
+| 🟢 | Mugsy | `.sna` | Advances through the interactive comic to the in-game financial report (`Mugsy.sna`) |
+| 🟢 | Mugsy's Revenge | `.sna` | Reaches the hiring dialogue and responds to text input (`mugsyii.sna`) |
 | 🟢 | Nebulus | `.z80` | Snapshot reaches the stable title/high-score screen and remains stable for 2,000 frames with sustained audio output (`nebulus.z80`) |
 | 🟢 | Nifty Lifty | `.sna` | Restores to the speed and control-selection prompt (`nifty.sna`) |
 | 🟢 | Nosferatu the Vampyre | `.sna` | Restores to the main menu (`nosferat.sna`) |
 | 🟢 | Oracle's Cave | `.sna` | Snapshot reaches quest selection and remains stable (`oracle.sna`) |
 | 🟢 | Pac-Land | `.sna` | Snapshot reaches the high-score screen and remains stable (`Pacland.sna`) |
 | 🟢 | Paperboy | `.sna` | Snapshot reaches the high-score/start screen and remains stable (`Paperboy.sna`) |
+| 🟢 | Pentagram | `.sna` | Keyboard selection and start reach isometric woodland gameplay (`pentgram.sna`) |
+| 🟢 | Platoon | `.sna` | Cursor controls start the first jungle stage; the run reaches soldier selection with a score of 1,500 (`platoon.sna`) |
+| 🟢 | Quazatron | `.sna` | Keyboard selection and start reach the opening isometric city and move the droid (`quazatrn.sna`) |
 | 🟢 | Rainbow Islands | `.z80` | Snapshot reaches the complete title screen and remains stable |
 | 🟢 | Rambo | `.sna` | Snapshot reaches the high-score/title screen and remains stable (`rambo.sna`) |
 | 🟢 | Red Hawk | `.sna` | Snapshot reaches active gameplay and remains stable (`redhawk.sna`) |
@@ -309,6 +339,9 @@ that every level, control path, or hardware edge case has been tested.
 | Status | Title / release | Format | Verified checkpoint and notes |
 | :---: | --- | --- | --- |
 | 🟢 | Captain Blood (Exxos) | `.dsk` | Loads through the +3 Loader from read-only drive A: and enters gameplay |
+| 🟢 | Dark Side (original release) | `.dsk` | Boots through the +3 Loader from read-only drive A:. Keyboard controls start the Regulus mission and change the player's position and heading (`Dark Side (orig. release).dsk`) |
+| 🔴 | DragonNinja (Imagine) | `.dsk` | The +3 Loader reads the disk but leaves a static red-and-green stripe screen. No menu appeared after 18,000 frames (`DragonNinja (Imagine).dsk`) |
+| 🟢 | Driller (original release) | `.dsk` | Boots through the +3 Loader from read-only drive A:. The original manual-word challenge accepts the correct answer; the Amethyst mission starts and responds to movement (`Driller (OR).dsk`) |
 | 🟢 | Football Manager | `.dsk` | Boots through the +3 Loader, accepts manager setup, and reaches animated league match highlights |
 | 🟢 | Garfield | `.dsk` | Loads through the +3 Loader from read-only drive A: and enters gameplay |
 | 🟢 | Gauntlet | `.dsk` | Boots through the +3 Loader from read-only drive A:. Character selection and movement in the opening dungeon were verified |
@@ -322,6 +355,7 @@ that every level, control path, or hardware edge case has been tested.
 | Status | Title / file | Format | Verified checkpoint and notes |
 | :---: | --- | --- | --- |
 | 🟢 | Auf Wiedersehen Monty | `.rzx` | Replay loads and runs through the RZX input path (`aufmonty.rzx`) |
+| 🟢 | Chuckie Egg (long replay) | `.rzx` | Replay ran through Level 20 and reached 203,860 points at 62,000 frames. The remaining recording was not played through (`Chuckie Egg (≥4hrs).rzx`) |
 
 ## Recording New Results
 
