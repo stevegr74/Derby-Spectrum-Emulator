@@ -7,7 +7,11 @@ namespace Derby.Linux;
 internal sealed class SdlDesktop : IDisposable
 {
     private const int Width = SpectrumFrameBuffer.Width, Height = SpectrumFrameBuffer.Height;
+    private const string TapeFilter = "Tape images | *.tap *.TAP *.tzx *.TZX";
+    private const string DiskFilter = "Disk images | *.dsk *.DSK *.mgt *.MGT";
+    private const string SnapshotFilter = "Snapshots and recordings | *.sna *.SNA *.z80 *.Z80 *.szx *.SZX *.rzx *.RZX";
     private readonly DesktopSession session;
+    private readonly IDesktopDialogs dialogs;
     private nint window, renderer, texture;
     private uint audioDevice;
     private string? lastTitle;
@@ -17,7 +21,7 @@ internal sealed class SdlDesktop : IDisposable
     internal bool HasAudio => audioDevice != 0;
     internal uint QueuedAudioBytes => HasAudio ? Sdl.SDL_GetQueuedAudioSize(audioDevice) : 0;
 
-    internal SdlDesktop(DesktopSession session)
+    internal SdlDesktop(DesktopSession session, IDesktopDialogs? dialogs = null)
     {
         this.session = session;
         Sdl.Check(Sdl.SDL_Init(Sdl.InitVideo));
@@ -26,6 +30,7 @@ internal sealed class SdlDesktop : IDisposable
         {
             window = Require(Sdl.SDL_CreateWindow("DERBY", Sdl.WindowCentered, Sdl.WindowCentered,
                 Width * 2, Height * 2, Sdl.WindowResizable | Sdl.WindowHighDpi));
+            this.dialogs = dialogs ?? new DesktopDialogs(window);
             renderer = Require(Sdl.SDL_CreateRenderer(window, -1, 0));
             Sdl.Check(Sdl.SDL_RenderSetLogicalSize(renderer, Width, Height));
             texture = Require(Sdl.SDL_CreateTexture(renderer, Sdl.Argb8888, Sdl.TextureStreaming, Width, Height));
@@ -91,7 +96,7 @@ internal sealed class SdlDesktop : IDisposable
                     try
                     {
                         if (Marshal.PtrToStringUTF8(input.DropPath) is string path)
-                            Open(path, insert: false);
+                            WithDialogs(() => session.Load(path, ConfirmDriveReset, BrowsePlusDFirmware));
                     }
                     finally
                     {
@@ -102,11 +107,14 @@ internal sealed class SdlDesktop : IDisposable
                     switch (input.ScanCode)
                     {
                         case 58: ShowHelp(); break; // F1
-                        case 60: session.SwitchModel(); ClearAudio(); break; // F3
+                        case 60: WithDialogs(session.SwitchModel); break; // F3
+                        case 62 when (input.Modifiers & Sdl.ShiftModifiers) != 0:
+                            WithDialogs(ShowTapeControls); break; // Shift+F5
                         case 62: session.ToggleTape(); break; // F5
-                        case 63: ChooseFile("Load media", "*.sna *.SNA *.z80 *.Z80 *.szx *.SZX *.tap *.TAP *.tzx *.TZX", false); break; // F6
-                        case 64: ChooseFile("Insert tape", "*.tap *.TAP *.tzx *.TZX", true); break; // F7
-                        case 65: session.RewindTape(); break; // F8
+                        case 63: ChooseFile("Load Tape", TapeFilter, path => session.LoadTape(path, insertOnly: false)); break; // F6
+                        case 64: ChooseFile("Insert or Change Tape", TapeFilter, path => session.LoadTape(path, insertOnly: true)); break; // F7
+                        case 65: WithDialogs(ShowDiskDrive); break; // F8
+                        case 66: ChooseFile("Load Snapshot or Play Recording", SnapshotFilter, session.LoadSnapshotOrRecording); break; // F9
                         default: session.KeyDown(input.ScanCode, input.KeyCode); break;
                     }
                     break;
@@ -118,34 +126,68 @@ internal sealed class SdlDesktop : IDisposable
         return true;
     }
 
-    private void ChooseFile(string title, string filter, bool insert)
+    private void ChooseFile(string title, string filter, Action<string> open) => WithDialogs(() =>
+    {
+        if (dialogs.ChooseFile(title, filter) is string path)
+            open(path);
+    });
+
+    private void ShowDiskDrive()
+    {
+        const string insert = "Insert disk...", replace = "Replace disk...", eject = "Eject disk";
+        string title = session.DriveLabel;
+        string? disk = session.DiskName;
+        string message = $"Read-only disk images.\n{(disk == null ? "No disk inserted." : disk)}";
+        string? action = disk == null ? dialogs.ChooseAction(title, message, insert)
+            : dialogs.ChooseAction(title, message, replace, eject);
+        if (action == eject)
+            session.EjectDisk();
+        else if ((action is insert or replace) && dialogs.ChooseFile("Choose Disk Image", DiskFilter) is string path)
+            session.InsertDisk(path, ConfirmDriveReset, BrowsePlusDFirmware);
+    }
+
+    private void ShowTapeControls()
+    {
+        const string rewind = "Rewind", play = "Play or resume tape", stop = "Stop tape";
+        TapeTransportState status = session.TapeStatus;
+        if (status == TapeTransportState.NoTape)
+        {
+            dialogs.ShowMessage("No tape inserted. Use F6 to load a tape or F7 to insert one stopped.");
+            return;
+        }
+
+        var actions = new List<string>();
+        if (status != TapeTransportState.Ended)
+            actions.Add(status == TapeTransportState.Playing ? stop : play);
+        if (session.CanRewindTape)
+            actions.Add(rewind);
+        if (actions.Count == 0)
+            return;
+        string? action = dialogs.ChooseAction("Tape Transport", $"Tape: {status}", actions.ToArray());
+        if (action == rewind)
+            session.RewindTape();
+        else if (action is play or stop)
+            session.ToggleTape();
+    }
+
+    private bool ConfirmDriveReset(string prompt) => dialogs.Confirm("Switch Disk Interface", prompt);
+
+    private string? BrowsePlusDFirmware() => dialogs.Confirm("+D Firmware Required",
+        "An MGT disk needs an 8 KB +D G+DOS ROM. No usable ROMs/plusd.rom was found. Browse for a ROM file?")
+        ? dialogs.ChooseFile("Select +D G+DOS ROM", "ROM files | *.rom *.ROM *.bin *.BIN")
+        : null;
+
+    private void WithDialogs(Action action)
     {
         session.ClearKeys();
         ClearAudio();
         try
         {
-            var start = new ProcessStartInfo("zenity") { RedirectStandardOutput = true, UseShellExecute = false };
-            start.ArgumentList.Add("--file-selection");
-            start.ArgumentList.Add("--title=DERBY - " + title);
-            start.ArgumentList.Add("--file-filter=" + filter);
-            using Process chooser = Process.Start(start) ?? throw new InvalidOperationException("File picker could not start.");
-            string output = chooser.StandardOutput.ReadToEnd().TrimEnd('\r', '\n');
-            chooser.WaitForExit();
-            if (chooser.ExitCode == 0 && output.Length != 0)
-                Open(output, insert);
+            action();
         }
         catch (System.ComponentModel.Win32Exception)
         {
             Message("Install Zenity to use the file picker. You can also drag a file into the window or supply it on the command line.");
-        }
-    }
-
-    private void Open(string path, bool insert)
-    {
-        try
-        {
-            session.Load(path, insert);
-            ClearAudio();
         }
         catch (Exception exception) when (MediaError(exception))
         {
@@ -154,20 +196,23 @@ internal sealed class SdlDesktop : IDisposable
     }
 
     internal static bool MediaError(Exception exception) =>
-        exception is IOException or InvalidDataException or UnauthorizedAccessException or ArgumentException or InvalidOperationException or NotSupportedException;
+        exception is IOException or InvalidDataException or UnauthorizedAccessException or ArgumentException
+            or InvalidOperationException or NotSupportedException or OverflowException;
 
     private void ShowHelp() => Message(
-        "F3 switches between 48K and 128K (resets the machine).\n" +
-        "F5 plays, stops or resumes the tape. F6 loads media. F7 inserts a tape stopped.\n" +
-        "F8 rewinds a stopped or finished tape.\n" +
+        "F3 cycles 128K, 48K, +2 (Grey), +2A and +3 (resets the machine).\n" +
+        "F5 plays, stops or resumes tape. Shift+F5 opens Tape Transport, including rewind.\n" +
+        "F6 loads tape. F7 inserts or changes tape without starting it.\n" +
+        "F8 opens Disk Drive (read-only +3 DSK and +D MGT).\n" +
+        "F9 loads SNA, Z80 or SZX snapshots or plays an RZX recording.\n" +
         "Shift is Caps Shift. Ctrl or Alt is Symbol Shift. Esc is Break.\n" +
-        "Drop a TAP, TZX, SNA, Z80 or SZX file to load it.");
+        "Drop a supported file to open it.");
 
     private void Message(string message)
     {
         session.ClearKeys();
         ClearAudio();
-        Sdl.SDL_ShowSimpleMessageBox(0x40, "DERBY", message, window);
+        dialogs.ShowMessage(message);
     }
 
     private void ClearAudio()
@@ -188,10 +233,11 @@ internal sealed class SdlDesktop : IDisposable
 
     internal unsafe void Present()
     {
-        string model = session.Machine.MachineModel == SpectrumMachineModel.Spectrum48K ? "48K" : "128K";
-        string title = $"DERBY | {model}";
+        string title = $"DERBY | {session.Profile.Label()}";
         if (session.MediaName is string media)
             title += $" | {media}";
+        if (session.DiskName is string disk)
+            title += $" | {session.DriveLabel} {disk}";
         if (session.TapeStatus != TapeTransportState.NoTape)
         {
             string? tape = session.Machine.MountedTapeName;

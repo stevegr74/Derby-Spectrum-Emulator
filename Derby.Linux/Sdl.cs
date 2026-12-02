@@ -8,6 +8,7 @@ internal static partial class Sdl
     internal const uint InitAudio = 0x10, InitVideo = 0x20;
     internal const uint QuitEvent = 0x100, WindowEvent = 0x200, KeyDown = 0x300, KeyUp = 0x301, DropFile = 0x1000;
     internal const byte FocusLost = 13;
+    internal const ushort ShiftModifiers = 0x0003;
     internal const uint WindowResizable = 0x20, WindowHighDpi = 0x2000;
     internal const uint Argb8888 = 0x16362004;
     internal const ushort Signed16LittleEndian = 0x8010, Signed16BigEndian = 0x9010;

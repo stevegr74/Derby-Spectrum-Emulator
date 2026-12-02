@@ -1,4 +1,5 @@
 using Derby.Audio;
+using Derby.Disk;
 using Derby.Tape;
 
 namespace Derby.Linux;
@@ -12,86 +13,166 @@ internal sealed class DesktopSession
 
     internal const int AudioRate = 44100;
     internal SpectrumMachine Machine { get; private set; }
+    internal DesktopMachineProfile Profile { get; private set; }
     internal string? MediaName { get; private set; }
+    internal string? DiskName => Machine.HasPlusD ? Machine.MountedPlusDDiskName : Machine.MountedDiskName;
+    internal string DriveLabel => Machine.HasPlusD ? "+D Drive 1" : Machine.HasPlus3DiskDrive ? "+3 Drive A:" : "Disk Drive";
     internal double FrameSeconds => Machine.FrameTStates / (double)Machine.CurrentCpuClockHz;
     internal TapeTransportState TapeStatus => Machine.HasTapeInDeck && Machine.TapeTransportState == TapeTransportState.NoTape
         ? TapeTransportState.Ended : Machine.TapeTransportState;
 
-    internal DesktopSession(string romDirectory, SpectrumMachineModel model)
+    internal DesktopSession(string romDirectory, DesktopMachineProfile profile)
     {
         this.romDirectory = romDirectory;
-        Machine = CreateMachine(model);
+        Machine = CreateMachine(profile);
+        Profile = profile;
+        Machine.SetAudioFrameCaptureEnabled(true);
     }
 
-    private SpectrumMachine CreateMachine(SpectrumMachineModel model)
+    private SpectrumMachine CreateMachine(DesktopMachineProfile profile) => new(profile.RomSet(romDirectory));
+
+    internal void SwitchModel() => SelectModel(Profile.Next());
+
+    internal void SelectModel(DesktopMachineProfile profile) => ReplaceMachine(CreateMachine(profile), profile, null);
+
+    internal void Load(string path, Func<string, bool> confirmReset, Func<string?>? browseFirmware = null)
     {
-        var machine = new SpectrumMachine(model == SpectrumMachineModel.Spectrum48K
-            ? SpectrumRomSet.Bundled48K(romDirectory)
-            : SpectrumRomSet.Bundled128K(romDirectory));
-        machine.SetAudioFrameCaptureEnabled(true);
-        return machine;
+        switch (Extension(path))
+        {
+            case ".tap" or ".tzx": LoadTape(path, insertOnly: false); break;
+            case ".sna" or ".z80" or ".szx" or ".rzx": LoadSnapshotOrRecording(path); break;
+            case ".dsk" or ".mgt": InsertDisk(path, confirmReset, browseFirmware); break;
+            default: throw new InvalidDataException("Supported files: TAP, TZX, SNA, Z80, SZX, RZX, DSK and MGT.");
+        }
     }
 
-    internal void SwitchModel()
+    internal void LoadTape(string path, bool insertOnly)
     {
-        SpectrumMachineModel model = Machine.MachineModel == SpectrumMachineModel.Spectrum48K
-            ? SpectrumMachineModel.Spectrum128K : SpectrumMachineModel.Spectrum48K;
-        ReplaceMachine(CreateMachine(model), null);
-    }
+        string extension = Extension(path);
+        if (extension is not (".tap" or ".tzx"))
+            throw new InvalidDataException("Choose a TAP or TZX tape.");
 
-    internal void Load(string path, bool insertOnly = false)
-    {
-        string extension = Path.GetExtension(path).ToLowerInvariant();
         if (insertOnly)
         {
-            switch (extension)
-            {
-                case ".tap": TapLoader.Mount(Machine, path, startStopped: true); break;
-                case ".tzx": TzxLoader.Mount(Machine, path, startStopped: true); break;
-                default: throw new InvalidDataException("Insert Tape accepts TAP and TZX files.");
-            }
+            if (extension == ".tap")
+                TapLoader.Mount(Machine, path, startStopped: true);
+            else
+                TzxLoader.Mount(Machine, path, startStopped: true);
             ClearKeys();
             return;
         }
 
-        // Do not replace the live session until the new media loads successfully.
-        SpectrumMachine replacement;
-        switch (extension)
-        {
-            case ".sna": replacement = LoadSnapshot(path, SnapshotLoader.Load); break;
-            case ".z80": replacement = LoadSnapshot(path, Z80SnapshotLoader.Load); break;
-            case ".szx": replacement = LoadSnapshot(path, SzxSnapshotLoader.Load); break;
-            case ".tap":
-            case ".tzx":
-                replacement = CreateMachine(Machine.MachineModel);
-                if (extension == ".tap")
-                    TapLoader.LoadWithPolicy(replacement, path);
-                else
-                    TzxLoader.LoadWithPolicy(replacement, path);
-                break;
-            default: throw new InvalidDataException("Supported files: SNA, Z80, SZX, TAP and TZX.");
-        }
-        ReplaceMachine(replacement, Path.GetFileName(path));
+        var replacement = CreateMachine(Profile);
+        if (extension == ".tap")
+            TapLoader.LoadWithPolicy(replacement, path);
+        else
+            TzxLoader.LoadWithPolicy(replacement, path);
+        ReplaceMachine(replacement, Profile, Path.GetFileName(path));
     }
 
-    private SpectrumMachine LoadSnapshot(string path, Action<SpectrumMachine, byte[]> load)
+    internal void LoadSnapshotOrRecording(string path)
     {
-        byte[] data = File.ReadAllBytes(path);
-        var machine = CreateMachine(SpectrumMachineModel.Spectrum128K);
-        load(machine, data);
-        if (machine.MachineModel == SpectrumMachineModel.Spectrum48K)
+        string extension = Extension(path);
+        Action<SpectrumMachine> load;
+        if (extension == ".rzx")
+            load = machine => RzxLoader.Load(machine, path);
+        else
         {
-            // Install the stock 48K ROM rather than keeping the 128K compatibility ROM.
-            machine = CreateMachine(SpectrumMachineModel.Spectrum48K);
-            load(machine, data);
+            Action<SpectrumMachine, byte[]> loadSnapshot = extension switch
+            {
+                ".sna" => SnapshotLoader.Load,
+                ".z80" => Z80SnapshotLoader.Load,
+                ".szx" => SzxSnapshotLoader.Load,
+                _ => throw new InvalidDataException("Choose an SNA, Z80 or SZX snapshot or an RZX recording.")
+            };
+            byte[] data = File.ReadAllBytes(path);
+            load = machine => loadSnapshot(machine, data);
         }
-        return machine;
+        var profile = DesktopMachineProfile.Spectrum128K;
+        var replacement = CreateMachine(profile);
+        load(replacement);
+        if (replacement.MachineModel == SpectrumMachineModel.Spectrum48K)
+        {
+            // Load with the stock 48K ROM, not the 128K compatibility ROM.
+            profile = DesktopMachineProfile.Spectrum48K;
+            replacement = CreateMachine(profile);
+            load(replacement);
+        }
+        ReplaceMachine(replacement, profile, Path.GetFileName(path));
     }
 
-    private void ReplaceMachine(SpectrumMachine replacement, string? mediaName)
+    internal void InsertDisk(string path, Func<string, bool> confirmReset, Func<string?>? browseFirmware = null)
+    {
+        string name = Path.GetFileName(path);
+        switch (Extension(path))
+        {
+            case ".dsk":
+                DskImage dsk = DskImage.Load(path);
+                if (Machine.HasPlus3DiskDrive)
+                    Machine.InsertDisk(dsk, name);
+                else if (confirmReset("Switch to ZX Spectrum +3 and reset the current machine?"))
+                {
+                    var replacement = CreateMachine(DesktopMachineProfile.Plus3);
+                    replacement.InsertDisk(dsk, name);
+                    ReplaceMachine(replacement, DesktopMachineProfile.Plus3, null);
+                }
+                break;
+            case ".mgt":
+                InsertPlusDDisk(path, name, confirmReset, browseFirmware);
+                break;
+            default:
+                throw new InvalidDataException("Choose a +3 DSK or +D MGT disk image.");
+        }
+    }
+
+    private void InsertPlusDDisk(string path, string name, Func<string, bool> confirmReset, Func<string?>? browseFirmware)
+    {
+        MgtImage mgt = MgtImage.Load(path);
+        if (Machine.HasPlusD)
+        {
+            Machine.InsertPlusDDisk(mgt, name);
+            return;
+        }
+
+        string? firmware = Path.Combine(romDirectory, "plusd.rom");
+        if (!File.Exists(firmware) || new FileInfo(firmware).Length != 8192)
+        {
+            if (browseFirmware == null)
+                throw new InvalidDataException("An MGT disk needs an 8 KB +D G+DOS ROM in ROMs/plusd.rom.");
+            firmware = browseFirmware();
+            if (firmware == null)
+                return;
+        }
+        if (new FileInfo(firmware).Length != 8192)
+            throw new InvalidDataException("The +D G+DOS ROM must be exactly 8 KB.");
+
+        bool incompatible = Machine.MemoryPagingModel == SpectrumMemoryPagingModel.Plus2APlus3;
+        if (!confirmReset(incompatible ? "Switch to ZX Spectrum 128K, attach +D, and reset the current machine?"
+                                     : "Attach the +D interface and reset the current machine?"))
+            return;
+
+        var profile = incompatible ? DesktopMachineProfile.Spectrum128K : Profile;
+        var replacement = CreateMachine(profile);
+        replacement.AttachPlusD(File.ReadAllBytes(firmware));
+        replacement.InsertPlusDDisk(mgt, name);
+        ReplaceMachine(replacement, profile, null);
+    }
+
+    internal void EjectDisk()
+    {
+        if (Machine.HasPlusD)
+            Machine.EjectPlusDDisk();
+        else if (Machine.HasPlus3DiskDrive)
+            Machine.EjectDisk();
+    }
+
+    private static string Extension(string path) => Path.GetExtension(path).ToLowerInvariant();
+
+    private void ReplaceMachine(SpectrumMachine replacement, DesktopMachineProfile profile, string? mediaName)
     {
         ClearKeys();
         Machine = replacement;
+        Profile = profile;
         Machine.SetAudioFrameCaptureEnabled(false);
         Machine.SetAudioFrameCaptureEnabled(true);
         MediaName = mediaName;
@@ -99,6 +180,7 @@ internal sealed class DesktopSession
     }
 
     internal void ToggleTape() => Machine.ToggleTapeTransport();
+    internal bool CanRewindTape => Machine.CaptureTapeDeck() is { CanSeek: true };
     internal void RewindTape()
     {
         if (Machine.CaptureTapeDeck() is { CanSeek: true } deck)

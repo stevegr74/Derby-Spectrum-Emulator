@@ -1,0 +1,41 @@
+using System.Diagnostics;
+
+namespace Derby.Linux;
+
+internal interface IDesktopDialogs
+{
+    string? ChooseFile(string title, string filter);
+    string? ChooseAction(string title, string message, params string[] actions);
+    bool Confirm(string title, string message);
+    void ShowMessage(string message);
+}
+
+internal sealed class DesktopDialogs(nint window) : IDesktopDialogs
+{
+    public string? ChooseFile(string title, string filter) =>
+        Run("--file-selection", "--title=DERBY - " + title, "--file-filter=" + filter).Selection;
+
+    public string? ChooseAction(string title, string message, params string[] actions) =>
+        Run(["--list", "--title=DERBY - " + title, "--text=" + EscapeMarkup(message),
+            "--column=Action", "--hide-header", "--width=520", "--height=250", "--", .. actions]).Selection;
+
+    public bool Confirm(string title, string message) =>
+        Run("--question", "--default-cancel", "--title=DERBY - " + title,
+            "--no-markup", "--text=" + message).Accepted;
+
+    public void ShowMessage(string message) => Sdl.SDL_ShowSimpleMessageBox(0x40, "DERBY", message, window);
+
+    private static string EscapeMarkup(string text) =>
+        text.Replace("&", "&amp;").Replace("<", "&lt;").Replace(">", "&gt;");
+
+    private static (bool Accepted, string? Selection) Run(params string[] args)
+    {
+        var start = new ProcessStartInfo("zenity") { RedirectStandardOutput = true, UseShellExecute = false };
+        foreach (string argument in args)
+            start.ArgumentList.Add(argument);
+        using Process dialog = Process.Start(start) ?? throw new InvalidOperationException("The Zenity dialog could not start.");
+        string selection = dialog.StandardOutput.ReadToEnd().TrimEnd('\r', '\n');
+        dialog.WaitForExit();
+        return (dialog.ExitCode == 0, dialog.ExitCode == 0 && selection.Length != 0 ? selection : null);
+    }
+}

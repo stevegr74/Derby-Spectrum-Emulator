@@ -9,7 +9,7 @@
   <ItemGroup>
     <ProjectReference Include="../Derby.Core/Derby.Core.csproj" />
     <InternalsVisibleTo Include="Derby.Linux.Smoke" />
-    <Content Include="../ROMs/48.rom;../ROMs/128-0.rom;../ROMs/128-1.rom"
+    <Content Include="../ROMs/48.rom;../ROMs/128-*.rom;../ROMs/plus2-*.rom;../ROMs/plus3-*.rom;../ROMs/plusd.rom"
              Link="ROMs/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

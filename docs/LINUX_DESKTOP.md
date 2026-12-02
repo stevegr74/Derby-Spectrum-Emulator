@@ -1,38 +1,45 @@
 # DERBY for Linux
 
-The Linux frontend uses the same emulator core as the Windows app. This first
-version covers stock 48K and original 128K, keyboard input, beeper and AY audio,
-SNA/Z80/SZX snapshots, and TAP/TZX playback. The Windows debugger, Game Library,
-Quick States, disks, and host joystick and mouse configuration are not included.
-Later Spectrum models and desktop tools are tracked in the
+The SDL2 frontend shares the emulator core with Windows. It supports stock
+48K, original 128K, grey +2, +2A, and +3, with keyboard input and beeper and
+AY audio. It opens tapes, snapshots, RZX recordings, and read-only disks.
+The debugger, Game Library, Quick States, and joystick and mouse adapters
+are not included. The remaining work is tracked in the
 [Linux feature parity roadmap](../README.md#roadmap).
 
 ## Run
 
 Install the SDK specified by [global.json](../global.json), the .NET 8 runtime,
 and the SDL2 runtime for your distribution (for example, `libsdl2-2.0-0` on
-Debian 12). Zenity is optional and provides the file picker.
+Debian 12). Install Zenity for the file pickers, Disk Drive, and Tape
+Transport dialogs. You can still drop files onto the window or open them
+from the command line without Zenity; dropping a disk that needs different
+hardware still requires a reset confirmation.
 
 From the repository:
 
 ```sh
 dotnet run --project Derby.Linux
 dotnet run --project Derby.Linux -- --48 "/path/to/game.tap"
+dotnet run --project Derby.Linux -- --plus3 "/path/to/game.dsk"
 ```
 
-You can also drop a supported file onto the window. The frontend includes the
-bundled 48K and 128K ROMs; files are not uploaded or copied into the project.
+The model options are `--48`, `--128`, `--plus2`, `--plus2a`, and
+`--plus3`. The frontend copies the bundled ROMs alongside the executable.
+Media is opened locally.
 
 ## Controls
 
 | Key | Action |
 | --- | --- |
 | F1 | Help |
-| F3 | Switch between 48K and 128K and reset |
+| F3 | Cycle 128K, 48K, grey +2, +2A, and +3, resetting when switching |
 | F5 | Play, stop, or resume tape |
-| F6 | Load tape or snapshot |
+| Shift+F5 | Open Tape Transport to play, stop, or rewind |
+| F6 | Load a TAP or TZX tape |
 | F7 | Insert or replace a tape without starting playback |
-| F8 | Rewind a stopped or finished tape without resetting |
+| F8 | Open Disk Drive to insert, replace, or eject a disk |
+| F9 | Load an SNA, Z80, or SZX snapshot, or play an RZX recording |
 | Shift | Caps Shift |
 | Ctrl or Alt | Symbol Shift |
 | Esc | Break |
@@ -40,16 +47,36 @@ bundled 48K and 128K ROMs; files are not uploaded or copied into the project.
 The window title shows the current model and media. The Spectrum display scales
 with the window and retains its aspect ratio.
 
+## Disks
+
+- **+3 DSK:** Open Disk Drive with F8 and choose a DSK. If needed, confirm
+  switching to +3 and resetting. Choose **Loader** on the Spectrum menu to
+  boot it. The +2A shares ROMs with the +3 but does not have a drive.
+- **+D MGT:** F8 attaches the +D interface on 48K, 128K, or grey +2 after
+  reset confirmation. On +2A or +3, it offers to switch to original 128K first.
+  The frontend uses `ROMs/plusd.rom` or asks you to browse for an 8 KB G+DOS ROM.
+  At the 48K BASIC prompt, press **R** for **RUN** and then Enter. In 128
+  BASIC, type `RUN`.
+- **Replacing or ejecting** on the currently attached drive keeps the machine
+  running without resetting it. Ejecting a +D disk leaves the interface
+  attached. Images are read-only. Canceling a switch or ROM browse leaves
+  the current machine and disk in place.
+
 ## Smoke Check
 
 ```sh
 dotnet run --project Derby.Linux.Smoke
 ```
 
-The smoke project exercises SDL events, the BASIC ROM, rendered frames, queued
-audio, a generated snapshot, and a generated tape. Supply a real snapshot and
-tape path after `--` to check those files as well. In a headless environment
-`SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy` checks software paths only; it
+The smoke project exercises SDL events, BASIC input, the five ROM profiles,
+queued audio, F6-F9 routing, and read-only disks. Its scripted dialog responses
+test file selection, reset cancellation, firmware browsing, and disk swap
+without requiring Zenity in CI. Supply a snapshot and tape path after `--`
+to check real files. To additionally exercise the ROM boot and disk swap
+paths, append a bootable DSK, a bootable G+DOS MGT, and a replacement MGT.
+
+In a headless environment, `SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy`
+checks software paths only; it
 does not verify a visible window, physical keyboard, or audible output.
 
 CI runs `bash .github/scripts/run-linux-smoke.sh` on Ubuntu with Xvfb and an
@@ -58,4 +85,11 @@ ALSA null device. This uses the generated fixtures, not local game files.
 The v1 smoke pass on Debian 12 x86-64 used Xvfb for display and an ALSA null
 device for queued beeper playback. It covered BASIC keyboard entry, modifier
 release, tape transport and rewind, and real media (`Chuckie Egg.sna` and
-`Rotozlow.tap`). Physical speaker output and a Wayland session were not tested.
+`Rotozlow.tap`).
+
+The models and disks pass on Debian 12 also exercised the real Zenity
+pickers and drive dialog, including canceling a +3 reset and mounting and
+ejecting a DSK. Captain Blood booted through the +3 Loader. Monkey Island
+Disc 1 booted through G+DOS and accepted a live replacement without a reset.
+That check did not reach the gameplay-triggered disk prompt, which remains
+parked. Physical speaker output and Wayland were not tested.
