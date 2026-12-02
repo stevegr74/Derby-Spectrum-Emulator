@@ -125,6 +125,15 @@ namespace Derby.Tape
                         "The BASIC program continues after USR; leave the call and return under ROM control.");
                 }
 
+                if (canStartNativeRom && TapLoader.LeadingBasicProgramHasMachineCodeHandoff(blocks) &&
+                    TapLoader.HasCodeOverlappingBootstrapStack(blocks))
+                {
+                    return new TapeLoadPlan(
+                        TapeLoadStrategy.RomBootstrapMounted,
+                        TapeLoadPlanReason.CodeLoadOverlapsBootstrapStack,
+                        "Preloading CODE crosses the bootstrap stack; let the native ROM run BASIC setup first.");
+                }
+
                 if (TapLoader.HasTrailingCodeOverlappingBootstrapEntry(machine, blocks, use128kMode))
                 {
                     return new TapeLoadPlan(

@@ -215,6 +215,37 @@ namespace Derby.Tests
         }
 
         [Theory]
+        [InlineData(SpectrumMachineModel.Spectrum48K)]
+        [InlineData(SpectrumMachineModel.Spectrum128K)]
+        public void CodeAcrossInitialStackLoadsAfterBasicMovesTheStack(SpectrumMachineModel model)
+        {
+            var machine = new SpectrumMachine(Path.Combine(AppContext.BaseDirectory, "ROMs"));
+            machine.Reset(model);
+            byte[] program = BuildBasicProgram(
+                BuildBasicLine(10, Token(253), Ascii("32767"), NumberMarker(32767)),
+                BuildBasicLine(20, Token(239), QuoteQuote(), Token(170)),
+                BuildBasicLine(30, Token(239), QuoteQuote(), Token(175)),
+                BuildBasicLine(40, Token(249), Token(192), Ascii("65360"), NumberMarker(65360)));
+            byte[] code = [0x3E, 0xA5, 0x32, 0x00, 0x90, 0x18, 0xFE, 0, 0x55, 0xAA];
+            byte[] screen = new byte[6912];
+            IReadOnlyList<TapeBlock> blocks = TapLoader.ParseBlocks(BuildTap(
+                BuildHeaderBlock(0, "BOOT", (ushort)program.Length, 10, (ushort)program.Length),
+                BuildDataBlock(program),
+                BuildHeaderBlock(3, "SCREEN", (ushort)screen.Length, 0x4000, 0),
+                BuildDataBlock(screen),
+                BuildHeaderBlock(3, "CODE", (ushort)code.Length, 0xFF50, 0),
+                BuildDataBlock(code)));
+
+            TapeLoadPlan plan = TapeLoadPlanner.Create(machine, blocks);
+            Assert.Equal(TapeLoadPlanReason.CodeLoadOverlapsBootstrapStack, plan.ReasonCode);
+            TapLoader.ExecutePlan(machine, "high-code.tap", blocks, plan);
+            for (int frame = 0; frame < 3200 && machine.PeekMemory(0x9000) != 0xA5; frame++)
+                machine.ExecuteFrame();
+            Assert.Equal((byte)0xA5, machine.PeekMemory(0x9000));
+            Assert.Equal((byte)0x55, machine.PeekMemory(0xFF58));
+        }
+
+        [Theory]
         [InlineData(SpectrumMachineModel.Spectrum48K, 0x6FFD, true)]
         [InlineData(SpectrumMachineModel.Spectrum128K, 0x6FFD, true)]
         [InlineData(SpectrumMachineModel.Spectrum48K, 0x7000, false)]
