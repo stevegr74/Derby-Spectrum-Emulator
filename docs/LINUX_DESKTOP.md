@@ -9,7 +9,7 @@ are not included. The remaining work is tracked in the
 
 ## Run
 
-Install the SDK specified by [global.json](../global.json), the .NET 8 runtime,
+Install the .NET 10 SDK specified by [global.json](../global.json)
 and the SDL2 runtime for your distribution (for example, `libsdl2-2.0-0` on
 Debian 12). Install Zenity for the file pickers, Disk Drive, and Tape
 Transport dialogs. You can still drop files onto the window or open them

@@ -1,9 +1,8 @@
 # DERBY Developer Guide
 
 Work from the repository root or open [Derby.sln](../Derby.sln) in your IDE.
-Use the .NET 10 SDK selected by [global.json](../global.json). Install the
-.NET 8 runtime to run the headless tools and core tests. The WinForms app
-and its tests require Windows.
+Use the .NET 10 SDK selected by [global.json](../global.json). All projects
+target .NET 10; the WinForms app and its tests require Windows.
 For Linux-only builds and smoke checks, see [DERBY for Linux](LINUX_DESKTOP.md).
 The [Web player](WEB_PLAYER.md) builds separately so the desktop solution does
 not require the WebAssembly workload.
@@ -17,7 +16,7 @@ are not part of the solution layout.
 
 ```text
 .
-|-- Derby.Core/                 Platform-neutral emulator (net8.0)
+|-- Derby.Core/                 Platform-neutral emulator (net10.0)
 |   |-- Audio/                  AY, beeper, and sample timing
 |   |-- Debugging/              Instruction-boundary execution control
 |   |-- Disk/                   +3 and +D controllers, DSK and MGT parsing
