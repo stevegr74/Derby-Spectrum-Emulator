@@ -8,6 +8,7 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../Derby.Core/Derby.Core.csproj" />
+    <Compile Include="../Derby.Desktop/TapeBookmarkStore.cs" Link="Services/TapeBookmarkStore.cs" />
     <InternalsVisibleTo Include="Derby.Linux.Smoke" />
     <Content Include="../ROMs/48.rom;../ROMs/128-*.rom;../ROMs/plus2-*.rom;../ROMs/plus3-*.rom;../ROMs/plusd.rom"
              Link="ROMs/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />

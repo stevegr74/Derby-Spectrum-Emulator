@@ -4,6 +4,10 @@ The browser player runs the original 48K and 128K models with the same
 emulation core as the desktop apps. It runs locally in the tab; selected games
 are not sent to a server and are not kept when you close the tab.
 
+[Open DERBY Web on GitHub Pages](https://stevegr74.github.io/Derby-Spectrum-Emulator/).
+The hosted build is published from `gh-pages`; it does not update on every
+merge to `master`.
+
 ## Run Locally
 
 From the repository root, with the .NET 10 SDK and Node.js:
@@ -47,8 +51,7 @@ the next key, or hold an ordinary key to repeat.
 | Tools and storage | No debugger, Poke Manager, Quick States, or Game Library. Closing the tab discards the session. |
 
 Web v1 was verified in Microsoft Edge. The narrow-layout check was done in
-that browser, not on a physical phone. The repository provides a static build
-and a local preview, not a hosted instance.
+that browser, not on a physical phone.
 
 ## Browser Smoke Test
 

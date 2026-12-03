@@ -30,7 +30,8 @@ machine under **F3 - Machine**, or press **F1** for Help.
 
 See the [Windows User Guide](docs/USER_GUIDE.md) for controls, media workflows,
 and troubleshooting. On Linux, see [setup and controls](docs/LINUX_DESKTOP.md).
-For the browser version, see [DERBY Web Player](docs/WEB_PLAYER.md).
+[Play DERBY in your browser](https://stevegr74.github.io/Derby-Spectrum-Emulator/)
+or see the [Web Player guide](docs/WEB_PLAYER.md).
 
 ## Features
 
@@ -104,8 +105,8 @@ input and UI adapters rather than porting WinForms.
 
 - **Machines and media:** Grey +2, +2A, and +3; read-only +3 DSK and +D MGT
   drives; and RZX playback are available. Tape Transport has a timeline,
-  named sections, and stopped-only seeking. Bookmarks and saved side pairing
-  are still planned.
+  named sections, stopped-only seeking, and persistent bookmarks. Saved side
+  pairing is still planned.
 - **Player tools:** Quick States, Game Library, Poke Manager, on-screen
   keyboard, and display filters.
 - **Input and diagnostics:** Controller mapping, Kempston and AMX mouse,

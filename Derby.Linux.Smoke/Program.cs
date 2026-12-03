@@ -1,4 +1,5 @@
 using System.Buffers.Binary;
+using System.Diagnostics;
 using System.Runtime.InteropServices;
 using Derby;
 using Derby.Disk;
@@ -7,6 +8,11 @@ using Derby.Tape;
 
 if (!OperatingSystem.IsLinux())
     throw new PlatformNotSupportedException("Run the desktop smoke test on Linux.");
+if (args is ["--bookmark-restart", string phase, string bookmarkDirectory])
+{
+    RunBookmarkPhase(phase, bookmarkDirectory);
+    return;
+}
 if (args.Length is not (0 or 2 or 5))
     throw new ArgumentException("Supply no arguments, SNAPSHOT TAPE, or SNAPSHOT TAPE BOOTABLE.DSK BOOTABLE.MGT REPLACEMENT.MGT.");
 
@@ -87,6 +93,7 @@ try
     Require(session.TapeStatus == TapeTransportState.Stopped &&
             session.Machine.CaptureTapeDeck()?.BlockIndex == 0, "Tape Transport did not rewind the loaded tape.");
     TestTapeTimeline();
+    TestBookmarkRestart(directory);
     SpectrumMachine beforeF9Cancel = session.Machine;
     dialogs.Files.Enqueue(null);
     Tap(66, 0);
@@ -165,7 +172,7 @@ try
         ShowTapeDialog();
         int initialPercent = (int)Math.Round(original.Position * 100.0 / original.Timeline.BlockCount);
         Require(dialogs.LastMessage?.Contains("named.tzx") == true && dialogs.LastMessage.EndsWith(
-            "Choose the timeline or a named section. Seeking does not play the tape.") &&
+            "Choose the timeline, a named section, or a bookmark. Seeking does not play the tape.") &&
             dialogs.LastMessage.Contains($"   {initialPercent}%\n") &&
             dialogs.LastActions.Count(action => action.Contains("Stage")) == 2,
             $"Unexpected timeline: {dialogs.LastMessage}; actions: {string.Join(", ", dialogs.LastActions)}.");
@@ -365,6 +372,97 @@ try
 finally
 {
     Directory.Delete(directory, recursive: true);
+}
+
+static void TestBookmarkRestart(string directory)
+{
+    string bookmarkDirectory = Path.Combine(directory, "restart");
+    Directory.CreateDirectory(bookmarkDirectory);
+    WriteNamedTape(Path.Combine(bookmarkDirectory, "original.tzx"));
+    File.Copy(Path.Combine(bookmarkDirectory, "original.tzx"), Path.Combine(bookmarkDirectory, "renamed.tzx"));
+    WriteTape(Path.Combine(bookmarkDirectory, "different.tap"));
+    foreach (string phase in new[] { "save", "restore", "deleted" })
+    {
+        string executable = Environment.ProcessPath!;
+        var start = new ProcessStartInfo(executable) { UseShellExecute = false };
+        if (Path.GetFileName(executable) == "dotnet")
+            start.ArgumentList.Add(typeof(DesktopSession).Assembly == typeof(ScriptedDialogs).Assembly
+                ? throw new InvalidOperationException("Missing smoke assembly.") : typeof(ScriptedDialogs).Assembly.Location);
+        start.ArgumentList.Add("--bookmark-restart");
+        start.ArgumentList.Add(phase);
+        start.ArgumentList.Add(bookmarkDirectory);
+        start.Environment["XDG_DATA_HOME"] = bookmarkDirectory;
+        using Process process = Process.Start(start)!;
+        if (!process.WaitForExit(30000))
+        {
+            process.Kill();
+            throw new InvalidOperationException($"Bookmark restart phase '{phase}' timed out.");
+        }
+        Require(process.ExitCode == 0, $"Bookmark restart phase '{phase}' failed.");
+    }
+    Console.WriteLine("PASS: Linux tape bookmarks survive a process restart, restore the exact stopped position on a renamed image, and stay deleted.");
+}
+
+static void RunBookmarkPhase(string phase, string directory)
+{
+    var session = new DesktopSession(Path.Combine(AppContext.BaseDirectory, "ROMs"), DesktopMachineProfile.Spectrum48K);
+    var dialogs = new ScriptedDialogs();
+    var transport = new DesktopTapeTransport(session, dialogs, new TapeBookmarkStore());
+    const string bookmark = "1. Stage two";
+    session.LoadTape(Path.Combine(directory, phase == "save" ? "original.tzx" : "renamed.tzx"), insertOnly: true);
+    TapeDeckView initial = session.Machine.CaptureTapeDeck()!;
+    string storage = Path.Combine(directory, "derby", "tape-bookmarks");
+    if (phase == "save")
+    {
+        Require(session.TryScrubTape(initial, 0.35 * initial.Timeline.BlockCount), "Could not seek to a fractional position.");
+        BookmarkAction("Add bookmark...", text: null);
+        Require(!Directory.Exists(storage), "Canceling the name entry created a bookmark file.");
+        BookmarkAction("Add bookmark...", text: " Stage two ");
+        Require(Directory.GetFiles(storage, "*.json").Length == 1, "Bookmark was not written under XDG_DATA_HOME.");
+    }
+    else if (phase == "restore")
+    {
+        TapeCue saved = new TapeBookmarkStore().For(initial.Timeline).Single().Cue;
+        BookmarkAction(bookmark);
+        TapeDeckView restored = session.Machine.CaptureTapeDeck()!;
+        Require(restored.State == TapeTransportState.Stopped &&
+            Math.Abs(restored.Position / restored.Timeline.BlockCount - 0.35) < 0.001 &&
+            session.Machine.CaptureTapeCue(restored.Timeline)?.SaveBookmarkPosition().GetRawText() ==
+                saved.SaveBookmarkPosition().GetRawText(),
+            "The saved pulse position was not restored exactly or playback started.");
+        session.ToggleTape();
+        dialogs.Actions.Enqueue(null);
+        transport.Show();
+        Require(!dialogs.LastActions.Contains("Bookmarks..."), "Bookmarks were offered during playback.");
+        session.ToggleTape();
+        BookmarkAction("Delete bookmark...", delete: bookmark, confirm: false);
+        BookmarkAction(bookmark);
+        BookmarkAction("Delete bookmark...", delete: bookmark, confirm: true);
+    }
+    else
+    {
+        BookmarkAction(null);
+        Require(dialogs.LastActions.SequenceEqual(new[] { "Add bookmark..." }), "Deleted bookmark reappeared after a restart.");
+        Require(session.Machine.CaptureTapeDeck()?.Position == initial.Position, "Opening bookmarks moved the tape.");
+    }
+    session.LoadTape(Path.Combine(directory, "different.tap"), insertOnly: true);
+    BookmarkAction(null);
+    Require(!dialogs.LastActions.Contains(bookmark), "A different tape inherited a bookmark.");
+    Require(dialogs.Messages.Count == 0, string.Join(", ", dialogs.Messages));
+
+    void BookmarkAction(string? action, string? text = null, string? delete = null, bool confirm = false)
+    {
+        dialogs.Actions.Enqueue("Bookmarks...");
+        dialogs.Actions.Enqueue(action);
+        if (action == "Add bookmark...")
+            dialogs.Text.Enqueue(text);
+        if (delete != null)
+        {
+            dialogs.Actions.Enqueue(delete);
+            dialogs.Confirmations.Enqueue(confirm);
+        }
+        transport.Show();
+    }
 }
 
 static void Require(bool condition, string message)

@@ -7,8 +7,7 @@ internal sealed class TapeBookmarkStore(string? directory = null)
 {
     private const int Version = 1;
     private const int MaxFileBytes = 1024 * 1024;
-    private readonly string directory = directory ?? Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Derby", "tape-bookmarks");
+    private readonly string directory = directory ?? DefaultDirectory();
     private readonly Dictionary<string, Bookmark[]> loaded = new();
 
     internal sealed record Bookmark(Guid Id, string Name, TapeCue Cue);
@@ -111,4 +110,16 @@ internal sealed class TapeBookmarkStore(string? directory = null)
 
     private static bool IsStorageError(Exception ex) =>
         ex is IOException or UnauthorizedAccessException or JsonException or InvalidDataException;
+
+    private static string DefaultDirectory()
+    {
+        if (!OperatingSystem.IsLinux())
+            return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "Derby", "tape-bookmarks");
+
+        string? dataHome = Environment.GetEnvironmentVariable("XDG_DATA_HOME");
+        if (!Path.IsPathFullyQualified(dataHome ?? string.Empty))
+            dataHome = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".local", "share");
+        return Path.Combine(dataHome!, "derby", "tape-bookmarks");
+    }
 }

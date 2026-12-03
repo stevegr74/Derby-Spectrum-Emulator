@@ -39,6 +39,7 @@ are not part of the solution layout.
 |   |-- Media/                  Game Library and recent files
 |   |-- Properties/             Assembly metadata
 |   `-- Video/                  Scaling, display filters, and overlays
+|-- Derby.Desktop/              Source shared by the desktop frontends
 |-- Derby.Linux/                SDL2 frontend for Linux
 |-- Derby.Linux.Smoke/          Linux SDL integration smoke checks
 |-- Derby.Web/                  WebAssembly frontend and browser smoke tests
