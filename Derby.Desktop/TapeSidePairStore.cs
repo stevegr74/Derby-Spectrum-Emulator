@@ -7,8 +7,7 @@ internal sealed class TapeSidePairStore(string? path = null)
 {
     private const int Version = 1;
     private const int MaxFileBytes = 1024 * 1024;
-    private readonly string path = path ?? Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Derby", "tape-side-pairs.json");
+    private readonly string path = path ?? Path.Combine(DesktopStorage.DataDirectory, "tape-side-pairs.json");
 
     internal sealed record Side(string Identity, string Path)
     {

@@ -29,7 +29,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Derby.Core\Derby.Core.csproj" />
-    <Compile Include="../Derby.Desktop/TapeBookmarkStore.cs" Link="Services/TapeBookmarkStore.cs" />
+    <Compile Include="../Derby.Desktop/*.cs" Link="Services/%(Filename)%(Extension)" />
   </ItemGroup>
 
 </Project>

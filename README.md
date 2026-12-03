@@ -105,12 +105,16 @@ input and UI adapters rather than porting WinForms.
 
 - **Machines and media:** Grey +2, +2A, and +3; read-only +3 DSK and +D MGT
   drives; and RZX playback are available. Tape Transport has a timeline,
-  named sections, stopped-only seeking, and persistent bookmarks. Saved side
-  pairing is still planned.
+  named sections, stopped-only seeking, persistent bookmarks, and saved side
+  pairing. Tape audio preview is still planned.
 - **Player tools:** Quick States, Game Library, Poke Manager, on-screen
   keyboard, and display filters.
 - **Input and diagnostics:** Controller mapping, Kempston and AMX mouse,
   and the debugger and diagnostic tools.
+
+**Web touch controller (planned).** Add one on-screen Kempston joystick and
+one Fire button for phones and tablets. Keep the on-screen keyboard available
+for menus and typing. See the [Web Player guide](docs/WEB_PLAYER.md#planned-touch-controller).
 
 Other planned work includes broader +D compatibility, more game and demo
 validation, PAL TV calibration across the full colour range, and an optional

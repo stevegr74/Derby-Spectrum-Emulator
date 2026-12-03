@@ -35,7 +35,7 @@ Media is opened locally.
 | F1 | Help |
 | F3 | Cycle 128K, 48K, grey +2, +2A, and +3, resetting when switching |
 | F5 | Play, stop, or resume tape |
-| Shift+F5 | Open Tape Transport for the timeline, named sections, bookmarks, and rewind |
+| Shift+F5 | Open Tape Transport for the timeline, named sections, bookmarks, side pairing, and rewind |
 | F6 | Load a TAP or TZX tape |
 | F7 | Insert or replace a tape without starting playback |
 | F8 | Open Disk Drive to insert, replace, or eject a disk |
@@ -64,8 +64,22 @@ the current position, or select a saved bookmark to jump to it without
 playing. **Delete bookmark...** removes a bookmark after confirmation.
 Bookmarks survive restarting DERBY and are tied to the tape contents, not
 the filename. They are stored under `$XDG_DATA_HOME/derby/tape-bookmarks/`
-(by default, `~/.local/share/derby/tape-bookmarks/`). Saved side pairing is
-not available yet.
+(by default, `~/.local/share/derby/tape-bookmarks/`).
+
+For a two-sided tape, open **Tape sides...** while stopped or at tape end
+and choose **Pair another side...**. Pick the other TAP or TZX; this saves
+the pair without changing tapes. Use **Switch to [filename]** when the game
+needs the other side. The game is not reset, and the new side stays stopped.
+Seek to the requested section if needed, then press `F5` to play. If the
+file moved, locate it when prompted; a different image will not be accepted.
+Pairs are saved in `$XDG_DATA_HOME/derby/tape-side-pairs.json` (normally
+`~/.local/share/derby/tape-side-pairs.json`). **Remove pairing** leaves
+bookmarks on both sides intact.
+
+Verified on Debian 12 with Impossamole in original 128K: after restarting
+DERBY, the saved pair switched to Side 2 at `START TAPE` without playing.
+Selecting Orient and pressing `F5` loaded the level, stopped before the
+next record, and reached gameplay after Fire.
 
 ## Disks
 
@@ -92,7 +106,7 @@ The smoke project exercises SDL events, BASIC input, the five ROM profiles,
 queued audio, F6-F9 routing, and read-only disks. Its scripted dialog responses
 test named sections, stopped-only seeking and cancellation, file selection,
 reset cancellation, firmware browsing, and disk swap. Separate smoke
-processes check saving, jumping to, and deleting bookmarks across restarts,
+processes check bookmarks and two-way side pairing across restarts,
 without requiring Zenity in CI. Supply a snapshot and tape path after `--`
 to check real files. To additionally exercise the ROM boot and disk swap
 paths, append a bootable DSK, a bootable G+DOS MGT, and a replacement MGT.

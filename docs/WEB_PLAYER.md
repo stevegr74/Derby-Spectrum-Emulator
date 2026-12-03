@@ -53,6 +53,18 @@ the next key, or hold an ordinary key to repeat.
 Web v1 was verified in Microsoft Edge. The narrow-layout check was done in
 that browser, not on a physical phone.
 
+## Planned Touch Controller
+
+Add one on-screen Kempston joystick and one Fire button for phones and
+tablets. Direction and Fire can be held together with two fingers. The
+controls should fit in portrait and landscape without covering the Spectrum
+display. Keep the on-screen keyboard for menus and typing; desktop controls
+stay unchanged. Games must offer Kempston input to use the touch joystick.
+
+Before release, test diagonal movement, direction plus Fire, and releasing
+all inputs when a touch is canceled or the tab loses focus. Check both
+orientations on a phone and a tablet.
+
 ## Browser Smoke Test
 
 With the published player running on port 8767, install the dev-only
