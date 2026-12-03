@@ -119,8 +119,10 @@ archives and test the packaged executables on their target platforms.
 Verify the checksums and the commit in `BUILD.json`. When ready, create a
 draft GitHub release with a version tag pointing to that exact commit,
 attach the two archives and their checksums, and describe the tested
-platforms and Linux preview limitations. Publish only after reviewing
-the draft. The Web player is released separately.
+platforms and Linux preview limitations. Mark public preview builds as
+pre-releases, review the draft, then publish. Download both archives and
+both checksum files without authentication and verify them. The Web player
+is released separately.
 
 See [Desktop Downloads](DESKTOP_DOWNLOADS.md) for user instructions.
 

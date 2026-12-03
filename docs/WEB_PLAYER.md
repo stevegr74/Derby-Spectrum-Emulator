@@ -7,6 +7,8 @@ are not sent to a server and are not kept when you close the tab.
 [Open DERBY Web on GitHub Pages](https://stevegr74.github.io/Derby-Spectrum-Emulator/).
 The hosted build is published from `gh-pages`; it does not update on every
 merge to `master`.
+The [0.1.0 desktop pre-release](DESKTOP_DOWNLOADS.md) did not update the
+hosted Web player.
 
 ## Run Locally
 

@@ -11,7 +11,19 @@ from Sinclair's development codename for the Spectrum 128.
 
 ## Getting Started
 
-On Windows with the .NET 10 SDK, run this from the repository root:
+[DERBY 0.1.0](https://github.com/stevegr74/Derby-Spectrum-Emulator/releases/tag/v0.1.0)
+is the first public desktop pre-release, for people to try and give feedback.
+It is a tested checkpoint, not a 1.0 release or completion of the roadmap.
+Choose the portable Windows x64 ZIP or the Linux x64 preview tarball in the
+[desktop download guide](docs/DESKTOP_DOWNLOADS.md). Both bundle .NET; Linux
+still needs SDL2 and Zenity for its dialogs.
+
+The desktop preview supports the five listed Spectrum models, tapes,
+snapshots, recordings, read-only disk images and eight Quick State slots.
+Windows includes the Game Library, debugger and Poke Manager. The Linux
+preview does not yet include those tools; Milestone 37 remains in progress.
+
+To build from source on Windows with the .NET 10 SDK, run:
 
 ```powershell
 dotnet run --project Derby.Windows
@@ -28,11 +40,11 @@ machine under **F3 - Machine**, or press **F1** for Help.
 | Open the disk drive for DSK or MGT images | `F8` |
 | Load a SNA, Z80, or SZX snapshot, or play an RZX recording | `F9` |
 
-See the [Windows User Guide](docs/USER_GUIDE.md) for controls, media workflows,
-and troubleshooting. On Linux, see [setup and controls](docs/LINUX_DESKTOP.md).
-[Desktop package instructions](docs/DESKTOP_DOWNLOADS.md) cover the portable
-Windows build and Linux preview. [Play DERBY in your browser](https://stevegr74.github.io/Derby-Spectrum-Emulator/)
-or see the [Web Player guide](docs/WEB_PLAYER.md).
+See the [Windows User Guide](docs/USER_GUIDE.md) or the
+[Linux guide](docs/LINUX_DESKTOP.md) for controls and media workflows.
+[Play DERBY in your browser](https://stevegr74.github.io/Derby-Spectrum-Emulator/)
+or see the [Web Player guide](docs/WEB_PLAYER.md). The Web player is separate
+from the desktop downloads.
 
 ## Features
 
@@ -77,7 +89,9 @@ reached on tested releases, including games, raster demos, and audio demos.
 - Fast tape bootstrap is capability-gated. Unsupported BASIC loader control
   flow falls back to the real ROM autorun path with the remaining tape mounted.
 - Protected playback preserves exact tape pulse and EAR state. Quick State
-  preserves that state, the loader continuation, and the replay position.
+  also preserves that state, loader continuation, and replay position within
+  the same DERBY session. Persisted slots do not reopen active media streams
+  after restart.
 - The background emulation loop owns mutable machine state. The UI consumes
   copied snapshots and uses nested pause leases for safe inspection.
 

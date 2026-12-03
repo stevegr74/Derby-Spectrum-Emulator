@@ -9,9 +9,12 @@ are not included. The remaining work is tracked in the
 
 ## Run
 
-Install the .NET 10 SDK specified by [global.json](../global.json)
-and the SDL2 runtime for your distribution (for example, `libsdl2-2.0-0` on
-Debian 12). Install Zenity for the file pickers, Disk Drive, and Tape
+The [0.1.0 Linux x64 preview](DESKTOP_DOWNLOADS.md#linux-x64-preview) bundles
+.NET. Extract the tarball and run `./Derby.Linux`. Running from source instead
+requires the .NET 10 SDK specified by [global.json](../global.json).
+
+Either way, install SDL2 (for example, `libsdl2-2.0-0` on Debian 12).
+Install Zenity for the file pickers, Disk Drive, Tape
 Transport and Quick State dialogs. Without Zenity, you can still drop files
 onto the window or open them from the command line. Dropping a disk that
 needs different hardware still requires a reset confirmation.
