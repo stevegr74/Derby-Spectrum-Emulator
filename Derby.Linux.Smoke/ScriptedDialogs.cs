@@ -37,6 +37,9 @@ internal sealed class ScriptedDialogs : IDesktopDialogs
         return Positions.Dequeue();
     }
 
+    public string? ChooseQuickStateSlot(string message, params string[] slots) =>
+        ChooseAction("Quick State Manager", message, slots);
+
     public bool Confirm(string title, string message) => Confirmations.Dequeue();
     public string? PromptText(string title, string message) => Text.Dequeue();
     public void ShowMessage(string message) => Messages.Add(message);

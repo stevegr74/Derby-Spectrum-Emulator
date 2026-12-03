@@ -19,6 +19,9 @@ internal sealed class DesktopSession
     internal string? DiskName => Machine.HasPlusD ? Machine.MountedPlusDDiskName : Machine.MountedDiskName;
     internal string DriveLabel => Machine.HasPlusD ? "+D Drive 1" : Machine.HasPlus3DiskDrive ? "+3 Drive A:" : "Disk Drive";
     internal double FrameSeconds => Machine.FrameTStates / (double)Machine.CurrentCpuClockHz;
+    internal string? QuickStateUnavailableReason => Machine.HasPlusD
+        ? "Quick State is not supported while +D is attached. Change the machine model to detach +D."
+        : Machine.HasPlus3DiskDrive ? "Quick State is not supported on the +3. Switch to another model to use saved slots." : null;
     internal TapeTransportState TapeStatus => Machine.HasTapeInDeck && Machine.TapeTransportState == TapeTransportState.NoTape
         ? TapeTransportState.Ended : Machine.TapeTransportState;
 
@@ -31,6 +34,35 @@ internal sealed class DesktopSession
     }
 
     private SpectrumMachine CreateMachine(DesktopMachineProfile profile) => new(profile.RomSet(romDirectory));
+
+    internal (SavedQuickState Saved, DesktopQuickStates.LiveQuickState Live) CaptureQuickState()
+    {
+        RequireQuickStateSupport();
+        SpectrumMachine.QuickState state = Machine.CaptureQuickState();
+        return (new(Profile, MediaName ?? Machine.MountedTapeName, state.CapturedAtUtc, Machine.CapturePersistentState()),
+            new(state, TapePath));
+    }
+
+    internal void RestoreQuickState(SavedQuickState saved, DesktopQuickStates.LiveQuickState? live)
+    {
+        RequireQuickStateSupport();
+        if (saved.Profile == DesktopMachineProfile.Plus3)
+            throw new InvalidDataException("Quick State does not restore the +3 disk controller.");
+        SpectrumMachine replacement = CreateMachine(saved.Profile);
+        if (live == null)
+            replacement.RestorePersistentState(saved.MachineState);
+        else
+            replacement.RestoreQuickState(live.MachineState);
+        replacement.ClearKeyboard();
+        ReplaceMachine(replacement, saved.Profile, saved.MediaName);
+        TapePath = live?.TapePath;
+    }
+
+    private void RequireQuickStateSupport()
+    {
+        if (QuickStateUnavailableReason is string reason)
+            throw new NotSupportedException(reason);
+    }
 
     internal void SwitchModel() => SelectModel(Profile.Next());
 

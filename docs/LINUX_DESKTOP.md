@@ -3,7 +3,7 @@
 The SDL2 frontend shares the emulator core with Windows. It supports stock
 48K, original 128K, grey +2, +2A, and +3, with keyboard input and beeper and
 AY audio. It opens tapes, snapshots, RZX recordings, and read-only disks.
-The debugger, Game Library, Quick States, and joystick and mouse adapters
+The debugger, Game Library, and joystick and mouse adapters
 are not included. The remaining work is tracked in the
 [Linux feature parity roadmap](../README.md#roadmap).
 
@@ -12,9 +12,9 @@ are not included. The remaining work is tracked in the
 Install the .NET 10 SDK specified by [global.json](../global.json)
 and the SDL2 runtime for your distribution (for example, `libsdl2-2.0-0` on
 Debian 12). Install Zenity for the file pickers, Disk Drive, and Tape
-Transport dialogs. You can still drop files onto the window or open them
-from the command line without Zenity; dropping a disk that needs different
-hardware still requires a reset confirmation.
+Transport and Quick State dialogs. Without Zenity, you can still drop files
+onto the window or open them from the command line. Dropping a disk that
+needs different hardware still requires a reset confirmation.
 
 From the repository:
 
@@ -40,6 +40,7 @@ Media is opened locally.
 | F7 | Insert or replace a tape without starting playback |
 | F8 | Open Disk Drive to insert, replace, or eject a disk |
 | F9 | Load an SNA, Z80, or SZX snapshot, or play an RZX recording |
+| F10 | Open the paused eight-slot Quick State Manager (unavailable on +3 or with +D attached) |
 | Shift | Caps Shift |
 | Ctrl or Alt | Symbol Shift |
 | Esc | Break |
@@ -96,6 +97,21 @@ next record, and reached gameplay after Fire.
   attached. Images are read-only. Canceling a switch or ROM browse leaves
   the current machine and disk in place.
 
+## Quick States
+
+Press `F10` to pause and open eight slots. Choose a slot to **Save**, **Load**,
+or **Delete** it. Replacing or deleting an occupied slot requires
+confirmation. Quick States are unavailable on the +3 and while +D is
+attached, even with no disk inserted.
+
+Like Windows, restoring within the same DERBY session restores the mounted
+tape, its exact pulse position, loader continuation, and RZX replay position.
+After closing and reopening DERBY, a slot restores the machine profile,
+CPU, RAM, paging, AY registers, and interrupt timing, but does not reopen tape or RZX
+streams. The Linux dialog lists the media, model, and saved time for each
+occupied slot. All slots are kept in `$XDG_DATA_HOME/derby/quick-states.dat`
+(normally `~/.local/share/derby/quick-states.dat`).
+
 ## Smoke Check
 
 ```sh
@@ -103,10 +119,12 @@ dotnet run --project Derby.Linux.Smoke
 ```
 
 The smoke project exercises SDL events, BASIC input, the five ROM profiles,
-queued audio, F6-F9 routing, and read-only disks. Its scripted dialog responses
+queued audio, F6-F10 routing, and read-only disks. Its scripted dialog responses
 test named sections, stopped-only seeking and cancellation, file selection,
 reset cancellation, firmware browsing, and disk swap. Separate smoke
-processes check bookmarks and two-way side pairing across restarts,
+processes check bookmarks, side pairing, and Quick State slot persistence
+across restarts. The Quick State smoke test also resumes a native ROM tape
+load in the same session after switching models. These checks run
 without requiring Zenity in CI. Supply a snapshot and tape path after `--`
 to check real files. To additionally exercise the ROM boot and disk swap
 paths, append a bootable DSK, a bootable G+DOS MGT, and a replacement MGT.
