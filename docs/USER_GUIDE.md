@@ -40,7 +40,9 @@ intended model before mounting a tape.
 
 ### Requirements
 
-- Windows with the .NET 10 desktop runtime, or the .NET 10 SDK when running from source.
+- For the [Windows x64 ZIP](DESKTOP_DOWNLOADS.md#windows-x64), extract the
+  package and run `Derby.exe`. The desktop runtime is bundled.
+- To build or run from source, use the .NET 10 SDK.
 - The bundled production ROM files in the `ROMs` directory:
   - `48.rom`
   - `128-0.rom`

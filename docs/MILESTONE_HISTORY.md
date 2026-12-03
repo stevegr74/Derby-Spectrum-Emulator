@@ -1,8 +1,31 @@
 # Milestone History
 
-This record lists completed milestones and the evidence recorded at delivery.
+This record lists release checkpoints, completed milestones, and their validation.
 See the [README roadmap](../README.md#roadmap) for planned work and
 [Verified Games and Media](VERIFIED_GAMES.md) for current compatibility.
+
+## Release Checkpoints
+
+### 0.1.0 - First Public Desktop Preview
+
+[Published 3 December 2026](https://github.com/stevegr74/Derby-Spectrum-Emulator/releases/tag/v0.1.0)
+from commit `46ee58b` as a GitHub pre-release. This is the first packaged
+desktop build for people to try, not a 1.0 release or a new milestone closure.
+Both self-contained x64 packages use the five desktop machine profiles and
+include read-only +3 and +D disks and eight Quick State slots.
+
+- **Windows:** Portable ZIP with the Game Library, debugger, Poke Manager,
+  and full Tape Transport. The extracted package booted using its bundled
+  runtime.
+- **Linux preview:** SDL2 tarball with stopped tape seeking, persistent
+  bookmarks, saved side pairing, and Quick States. The extracted package
+  booted on Debian 12 with no system .NET, loaded a TAP, and opened Quick States.
+- **Still open:** Milestone 37 (Linux desktop feature parity), including the
+  Linux Game Library. Known compatibility gaps remain in the verified media
+  list. The Web player is separate from this release.
+
+The [desktop download guide](DESKTOP_DOWNLOADS.md) links to both archives
+and their SHA-256 files.
 
 ## Completed Milestones
 
@@ -78,7 +101,7 @@ See the [README roadmap](../README.md#roadmap) for planned work and
 
 ### Milestone 28 - Tape Transport v1
 - Open the modeless Tape Transport window with `Shift+F5`. It has a single Choose tape action, playback controls, and a progress bar with sections and bookmarks.
-- Persistent bookmarks were added after v1 and are covered separately in the roadmap. Rewind, section jumps, and exact bookmark restores leave the tape stopped without rewinding the Spectrum.
+- Persistent bookmarks followed in Milestone 30. Rewind, section jumps, and exact bookmark restores leave the tape stopped without rewinding the Spectrum.
 - Insert Tape and Change Tape keep the running game and leave the selected tape stopped until Play. The title adds a short tape name only if it differs from the game source or there is no named game; Tape Transport shows the full filename.
 - Verified with Impossamole (128K) for stopped side swaps, bookmark restoration, and the next tape marker; Target Renegade for the 48K level stop and 128K tape end; and Where Time Stood Still for rewinding an ended TAP without resetting the game. See [Verified Games And Media](VERIFIED_GAMES.md).
 
