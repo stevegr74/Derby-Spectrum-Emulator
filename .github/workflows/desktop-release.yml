@@ -7,11 +7,6 @@ on:
         description: 'DERBY release version (for example, 0.1.0)'
         required: true
         type: string
-      runtime_version:
-        description: 'Supported .NET 10 runtime patch (for example, 10.0.15)'
-        required: true
-        type: string
-
 permissions:
   actions: read
   contents: read
@@ -19,6 +14,9 @@ permissions:
 jobs:
   validate:
     runs-on: ubuntu-24.04
+    outputs:
+      sdk: ${{ steps.dotnet.outputs.sdk }}
+      runtime_version: ${{ steps.dotnet.outputs.runtime_version }}
     steps:
       - name: Require a tested master commit
         shell: pwsh
@@ -32,6 +30,17 @@ jobs:
           if (!(($runs | ConvertFrom-Json).workflow_runs | Where-Object { $_.head_sha -eq $env:GITHUB_SHA -and $_.conclusion -eq 'success' })) {
             throw 'The selected master commit must pass CI before packaging.'
           }
+      - name: Select the serviced .NET 10 SDK
+        id: dotnet
+        shell: pwsh
+        run: |
+          $channel = Invoke-RestMethod 'https://builds.dotnet.microsoft.com/dotnet/release-metadata/10.0/releases.json'
+          $sdk = $channel.'latest-sdk'
+          $runtime = $channel.'latest-runtime'
+          if ($sdk -notmatch '^10\.0\.[0-9]+$' -or $runtime -notmatch '^10\.0\.[0-9]+$') {
+            throw 'The .NET 10 release metadata did not contain stable SDK and runtime versions.'
+          }
+          "sdk=$sdk`nruntime_version=$runtime" >> $env:GITHUB_OUTPUT
 
   package:
     needs: validate
@@ -48,13 +57,15 @@ jobs:
         with:
           persist-credentials: false
       - uses: actions/setup-dotnet@v6
+        env:
+          DOTNET_INSTALL_DIR: ${{ runner.temp }}/derby-release-sdk
         with:
-          dotnet-version: '10.0.4xx'
+          dotnet-version: ${{ needs.validate.outputs.sdk }}
       - name: Build archive and checksum
         shell: pwsh
         env:
           DERBY_VERSION: ${{ inputs.version }}
-          DOTNET_RUNTIME_VERSION: ${{ inputs.runtime_version }}
+          DOTNET_RUNTIME_VERSION: ${{ needs.validate.outputs.runtime_version }}
           DESKTOP_RUNTIME: ${{ matrix.runtime }}
         run: |
           ./.github/scripts/build-desktop-release.ps1 -Version $env:DERBY_VERSION `

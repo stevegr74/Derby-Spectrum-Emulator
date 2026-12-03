@@ -101,12 +101,13 @@ See [Contributing](../CONTRIBUTING.md) for the branch and review workflow.
 Desktop releases are deliberate checkpoints, not a result of ordinary
 pushes. Wait for CI to pass on the `master` commit you want to release.
 Run **Package desktop release** from the Actions tab on `master` with a
-version such as `0.1.0` and a supported
-[.NET 10 patch](https://dotnet.microsoft.com/en-us/download/dotnet/10.0).
-The workflow checks CI for the exact commit and creates downloadable
-artifacts only. It does not create Git tags or GitHub releases.
+version such as `0.1.0`. The workflow checks CI for the exact commit,
+selects the latest serviced [.NET 10 SDK](https://dotnet.microsoft.com/en-us/download/dotnet/10.0),
+and creates downloadable artifacts only. It does not create Git tags or
+GitHub releases.
 
-To build both packages locally from a clean worktree with PowerShell 7.4+:
+To build both packages locally, use a clean worktree, PowerShell 7.4+, and
+the SDK matching the requested runtime patch (10.0.404 for this example):
 
 ```powershell
 ./.github/scripts/build-desktop-release.ps1 -Version 0.1.0 -Runtime win-x64 -RuntimeVersion 10.0.15

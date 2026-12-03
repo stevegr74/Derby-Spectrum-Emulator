@@ -45,7 +45,7 @@ try {
 
     $project = Join-Path $frontend "$frontend.csproj"
     dotnet publish $project -c Release -r $Runtime --self-contained true --nologo -o $stage `
-        "-p:Version=$Version" "-p:RuntimeFrameworkVersion=$RuntimeVersion" -p:DebugType=None -p:DebugSymbols=false
+        "-p:Version=$Version" -p:DebugType=None -p:DebugSymbols=false
     if ($LASTEXITCODE -ne 0) { throw "dotnet publish failed for $Runtime." }
 
     $roms = @('48.rom', '128-0.rom', '128-1.rom', 'plus2-0.rom', 'plus2-1.rom',
@@ -75,7 +75,7 @@ try {
     $config = Get-Content -LiteralPath (Join-Path $stage "$app.runtimeconfig.json") -Raw | ConvertFrom-Json
     $frameworks = $config.runtimeOptions.includedFrameworks
     if (!$frameworks -or ($frameworks.version | Where-Object { $_ -ne $RuntimeVersion })) {
-        throw "The bundle does not contain the requested .NET $RuntimeVersion runtime."
+        throw "The bundle does not contain the requested .NET $RuntimeVersion runtime. Select its matching serviced SDK."
     }
     $assets = Get-Content -LiteralPath "$frontend/obj/project.assets.json" -Raw | ConvertFrom-Json -AsHashtable
     foreach ($framework in $frameworks) {
