@@ -1,0 +1,77 @@
+name: Package desktop release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'DERBY release version (for example, 0.1.0)'
+        required: true
+        type: string
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    outputs:
+      sdk: ${{ steps.dotnet.outputs.sdk }}
+      runtime_version: ${{ steps.dotnet.outputs.runtime_version }}
+    steps:
+      - name: Require a tested master commit
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ($env:GITHUB_REF -ne 'refs/heads/master') { throw 'Run packaging on master.' }
+          $runs = gh api --method GET "repos/$env:GITHUB_REPOSITORY/actions/workflows/ci.yml/runs" `
+            -f branch=master -f event=push -f status=success -f "head_sha=$env:GITHUB_SHA" -f per_page=1
+          if ($LASTEXITCODE -ne 0) { throw 'Could not check CI for the selected commit.' }
+          if (!(($runs | ConvertFrom-Json).workflow_runs | Where-Object { $_.head_sha -eq $env:GITHUB_SHA -and $_.conclusion -eq 'success' })) {
+            throw 'The selected master commit must pass CI before packaging.'
+          }
+      - name: Select the serviced .NET 10 SDK
+        id: dotnet
+        shell: pwsh
+        run: |
+          $channel = Invoke-RestMethod 'https://builds.dotnet.microsoft.com/dotnet/release-metadata/10.0/releases.json'
+          $sdk = $channel.'latest-sdk'
+          $runtime = $channel.'latest-runtime'
+          if ($sdk -notmatch '^10\.0\.[0-9]+$' -or $runtime -notmatch '^10\.0\.[0-9]+$') {
+            throw 'The .NET 10 release metadata did not contain stable SDK and runtime versions.'
+          }
+          "sdk=$sdk`nruntime_version=$runtime" >> $env:GITHUB_OUTPUT
+
+  package:
+    needs: validate
+    strategy:
+      matrix:
+        include:
+          - os: windows-latest
+            runtime: win-x64
+          - os: ubuntu-24.04
+            runtime: linux-x64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v6
+        env:
+          DOTNET_INSTALL_DIR: ${{ runner.temp }}/derby-release-sdk
+        with:
+          dotnet-version: ${{ needs.validate.outputs.sdk }}
+      - name: Build archive and checksum
+        shell: pwsh
+        env:
+          DERBY_VERSION: ${{ inputs.version }}
+          DOTNET_RUNTIME_VERSION: ${{ needs.validate.outputs.runtime_version }}
+          DESKTOP_RUNTIME: ${{ matrix.runtime }}
+        run: |
+          ./.github/scripts/build-desktop-release.ps1 -Version $env:DERBY_VERSION `
+            -Runtime $env:DESKTOP_RUNTIME -RuntimeVersion $env:DOTNET_RUNTIME_VERSION
+      - uses: actions/upload-artifact@v7
+        with:
+          name: desktop-${{ matrix.runtime }}
+          path: artifacts/desktop-release/*
+          if-no-files-found: error

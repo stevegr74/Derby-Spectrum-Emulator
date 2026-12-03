@@ -96,6 +96,34 @@ The Windows project copies the bundled ROMs and poke catalogue to its output
 directory. VS Code launch settings are in [`.vscode/launch.json`](../.vscode/launch.json).
 See [Contributing](../CONTRIBUTING.md) for the branch and review workflow.
 
+## Desktop Release Packaging
+
+Desktop releases are deliberate checkpoints, not a result of ordinary
+pushes. Wait for CI to pass on the `master` commit you want to release.
+Run **Package desktop release** from the Actions tab on `master` with a
+version such as `0.1.0`. The workflow checks CI for the exact commit,
+selects the latest serviced [.NET 10 SDK](https://dotnet.microsoft.com/en-us/download/dotnet/10.0),
+and creates downloadable artifacts only. It does not create Git tags or
+GitHub releases.
+
+To build both packages locally, use a clean worktree, PowerShell 7.4+, and
+the SDK matching the requested runtime patch (10.0.404 for this example):
+
+```powershell
+./.github/scripts/build-desktop-release.ps1 -Version 0.1.0 -Runtime win-x64 -RuntimeVersion 10.0.15
+./.github/scripts/build-desktop-release.ps1 -Version 0.1.0 -Runtime linux-x64 -RuntimeVersion 10.0.15
+```
+
+From `artifacts/desktop-release/` or the Actions downloads, extract both
+archives and test the packaged executables on their target platforms.
+Verify the checksums and the commit in `BUILD.json`. When ready, create a
+draft GitHub release with a version tag pointing to that exact commit,
+attach the two archives and their checksums, and describe the tested
+platforms and Linux preview limitations. Publish only after reviewing
+the draft. The Web player is released separately.
+
+See [Desktop Downloads](DESKTOP_DOWNLOADS.md) for user instructions.
+
 ## Tests
 
 ```powershell
