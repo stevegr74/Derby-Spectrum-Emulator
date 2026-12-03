@@ -35,7 +35,7 @@ Media is opened locally.
 | F1 | Help |
 | F3 | Cycle 128K, 48K, grey +2, +2A, and +3, resetting when switching |
 | F5 | Play, stop, or resume tape |
-| Shift+F5 | Open Tape Transport for the timeline, named sections, and rewind |
+| Shift+F5 | Open Tape Transport for the timeline, named sections, bookmarks, and rewind |
 | F6 | Load a TAP or TZX tape |
 | F7 | Insert or replace a tape without starting playback |
 | F8 | Open Disk Drive to insert, replace, or eject a disk |
@@ -57,8 +57,15 @@ position can snap to the next playable signal if it falls on metadata.
 
 Seeking leaves the tape stopped. Use **Play or resume tape** or `F5` when
 the game asks for tape input. While playback is active, stop it before
-seeking. At tape end, rewind first. Canceling a dialog leaves the tape
-position unchanged. Bookmarks and saved side pairing are not available yet.
+position unchanged.
+
+While stopped, open **Bookmarks...** and choose **Add bookmark...** to name
+the current position, or select a saved bookmark to jump to it without
+playing. **Delete bookmark...** removes a bookmark after confirmation.
+Bookmarks survive restarting DERBY and are tied to the tape contents, not
+the filename. They are stored under `$XDG_DATA_HOME/derby/tape-bookmarks/`
+(by default, `~/.local/share/derby/tape-bookmarks/`). Saved side pairing is
+not available yet.
 
 ## Disks
 
@@ -84,7 +91,8 @@ dotnet run --project Derby.Linux.Smoke
 The smoke project exercises SDL events, BASIC input, the five ROM profiles,
 queued audio, F6-F9 routing, and read-only disks. Its scripted dialog responses
 test named sections, stopped-only seeking and cancellation, file selection,
-reset cancellation, firmware browsing, and disk swap
+reset cancellation, firmware browsing, and disk swap. Separate smoke
+processes check saving, jumping to, and deleting bookmarks across restarts,
 without requiring Zenity in CI. Supply a snapshot and tape path after `--`
 to check real files. To additionally exercise the ROM boot and disk swap
 paths, append a bootable DSK, a bootable G+DOS MGT, and a replacement MGT.

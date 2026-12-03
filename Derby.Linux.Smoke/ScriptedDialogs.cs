@@ -5,6 +5,7 @@ internal sealed class ScriptedDialogs : IDesktopDialogs
     internal Queue<string?> Files { get; } = new();
     internal Queue<string?> Actions { get; } = new();
     internal Queue<int?> Positions { get; } = new();
+    internal Queue<string?> Text { get; } = new();
     internal Queue<bool> Confirmations { get; } = new();
     internal List<string> Messages { get; } = new();
     internal string? LastFilter { get; private set; }
@@ -37,5 +38,6 @@ internal sealed class ScriptedDialogs : IDesktopDialogs
     }
 
     public bool Confirm(string title, string message) => Confirmations.Dequeue();
+    public string? PromptText(string title, string message) => Text.Dequeue();
     public void ShowMessage(string message) => Messages.Add(message);
 }

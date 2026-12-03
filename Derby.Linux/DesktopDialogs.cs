@@ -8,6 +8,7 @@ internal interface IDesktopDialogs
     string? ChooseFile(string title, string filter);
     string? ChooseAction(string title, string message, params string[] actions);
     int? ChoosePosition(string title, string message, int value, int maximum);
+    string? PromptText(string title, string message);
     bool Confirm(string title, string message);
     void ShowMessage(string message);
 }
@@ -24,6 +25,9 @@ internal sealed class DesktopDialogs(nint window) : IDesktopDialogs
     public bool Confirm(string title, string message) =>
         Run("--question", "--default-cancel", "--title=DERBY - " + title,
             "--no-markup", "--text=" + message).Accepted;
+
+    public string? PromptText(string title, string message) =>
+        Run("--entry", "--title=DERBY - " + title, "--text=" + EscapeMarkup(message)).Selection;
 
     public int? ChoosePosition(string title, string message, int value, int maximum)
     {

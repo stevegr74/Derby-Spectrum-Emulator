@@ -180,10 +180,10 @@ internal sealed class DesktopSession
     }
 
     internal void ToggleTape() => Machine.ToggleTapeTransport();
-    internal bool TrySeekTape(TapeDeckView deck, int blockIndex, bool rewind = false) =>
+    internal bool TrySeekTape(TapeDeckView deck, int blockIndex, bool rewind = false, TapeCue? cue = null) =>
         deck.CanSeek && (deck.State == TapeTransportState.Stopped || (rewind && blockIndex == 0 &&
             deck.State == TapeTransportState.Ended)) && Machine.CaptureTapeDeck()?.State == deck.State &&
-        Machine.TrySeekTape(deck.Timeline, blockIndex);
+        Machine.TrySeekTape(deck.Timeline, blockIndex, cue);
 
     internal bool TryScrubTape(TapeDeckView deck, double position) =>
         deck.CanSeek && deck.State == TapeTransportState.Stopped && Machine.TryScrubTape(deck.Timeline, position);

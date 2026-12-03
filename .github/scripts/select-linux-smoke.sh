@@ -19,7 +19,7 @@ case "$event" in
 esac
 
 paths=(
-  Derby.Linux/ Derby.Linux.Smoke/ Derby.Core/ ROMs/
+  Derby.Linux/ Derby.Linux.Smoke/ Derby.Core/ Derby.Desktop/ ROMs/
   .github/workflows/ .github/scripts/ scripts/ build/
   .gitattributes global.json
   ':(glob)*.sln' ':(glob)*.slnx'

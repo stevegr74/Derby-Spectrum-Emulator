@@ -12,6 +12,7 @@ internal sealed class SdlDesktop : IDisposable
     private const string SnapshotFilter = "Snapshots and recordings | *.sna *.SNA *.z80 *.Z80 *.szx *.SZX *.rzx *.RZX";
     private readonly DesktopSession session;
     private readonly IDesktopDialogs dialogs;
+    private readonly TapeBookmarkStore tapeBookmarks = new();
     private nint window, renderer, texture;
     private uint audioDevice;
     private string? lastTitle;
@@ -146,7 +147,7 @@ internal sealed class SdlDesktop : IDisposable
             session.InsertDisk(path, ConfirmDriveReset, BrowsePlusDFirmware);
     }
 
-    private void ShowTapeControls() => new DesktopTapeTransport(session, dialogs).Show();
+    private void ShowTapeControls() => new DesktopTapeTransport(session, dialogs, tapeBookmarks).Show();
 
     private bool ConfirmDriveReset(string prompt) => dialogs.Confirm("Switch Disk Interface", prompt);
 
