@@ -30,7 +30,8 @@ machine under **F3 - Machine**, or press **F1** for Help.
 
 See the [Windows User Guide](docs/USER_GUIDE.md) for controls, media workflows,
 and troubleshooting. On Linux, see [setup and controls](docs/LINUX_DESKTOP.md).
-[Play DERBY in your browser](https://stevegr74.github.io/Derby-Spectrum-Emulator/)
+[Desktop package instructions](docs/DESKTOP_DOWNLOADS.md) cover the portable
+Windows build and Linux preview. [Play DERBY in your browser](https://stevegr74.github.io/Derby-Spectrum-Emulator/)
 or see the [Web Player guide](docs/WEB_PLAYER.md).
 
 ## Features
