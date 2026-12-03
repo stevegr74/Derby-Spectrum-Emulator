@@ -86,6 +86,7 @@ try
     Tap(62, 0, Sdl.ShiftModifiers);
     Require(session.TapeStatus == TapeTransportState.Stopped &&
             session.Machine.CaptureTapeDeck()?.BlockIndex == 0, "Tape Transport did not rewind the loaded tape.");
+    TestTapeTimeline();
     SpectrumMachine beforeF9Cancel = session.Machine;
     dialogs.Files.Enqueue(null);
     Tap(66, 0);
@@ -149,6 +150,62 @@ try
         Send(Sdl.KeyUp, scanCode, keyCode);
         Step(5);
     }
+
+    void TestTapeTimeline()
+    {
+        string tzx = Path.Combine(directory, "named.tzx");
+        WriteNamedTape(tzx);
+        dialogs.Files.Enqueue(tzx);
+        Tap(64, 0);
+        SpectrumMachine live = session.Machine;
+        TapeDeckView original = live.CaptureTapeDeck() ?? throw new InvalidOperationException("TZX was not mounted.");
+        TapeSection target = original.Timeline.Sections.Last();
+
+        dialogs.Actions.Enqueue(null);
+        ShowTapeDialog();
+        int initialPercent = (int)Math.Round(original.Position * 100.0 / original.Timeline.BlockCount);
+        Require(dialogs.LastMessage?.Contains("named.tzx") == true && dialogs.LastMessage.EndsWith(
+            "Choose the timeline or a named section. Seeking does not play the tape.") &&
+            dialogs.LastMessage.Contains($"   {initialPercent}%\n") &&
+            dialogs.LastActions.Count(action => action.Contains("Stage")) == 2,
+            $"Unexpected timeline: {dialogs.LastMessage}; actions: {string.Join(", ", dialogs.LastActions)}.");
+        string namedAction = dialogs.LastActions.Last();
+        dialogs.Actions.Enqueue(namedAction);
+        ShowTapeDialog();
+        Require(live.CaptureTapeDeck()?.BlockIndex == target.BlockIndex && session.TapeStatus == TapeTransportState.Stopped
+            && ReferenceEquals(live, session.Machine), "Named section did not seek while keeping the session and tape stopped.");
+
+        dialogs.Actions.Enqueue("Seek on timeline...");
+        dialogs.Positions.Enqueue(null);
+        ShowTapeDialog();
+        int targetPercent = (int)Math.Round(target.BlockIndex * 100.0 / original.Timeline.BlockCount);
+        Require(dialogs.LastPosition == targetPercent && live.CaptureTapeDeck()?.BlockIndex == target.BlockIndex,
+            "Slider did not open at the current position, or cancel changed it.");
+        dialogs.Actions.Enqueue("Seek on timeline...");
+        dialogs.Positions.Enqueue(35);
+        ShowTapeDialog();
+        Require(live.CaptureTapeDeck() is { State: TapeTransportState.Stopped } scrubbed &&
+            Math.Abs(scrubbed.Position / scrubbed.Timeline.BlockCount - 0.35) < 0.001, "Slider position was not applied while stopped.");
+
+        TapeDeckView stale = live.CaptureTapeDeck()!;
+        Tap(62, 0);
+        Require(!session.TrySeekTape(stale, target.BlockIndex) && !session.TryScrubTape(stale, 0),
+            "A previously stopped view permitted a seek during playback.");
+        dialogs.Actions.Enqueue(null);
+        ShowTapeDialog();
+        Require(dialogs.LastMessage?.Contains("Playing") == true && dialogs.LastActions.SequenceEqual(new[] { "Stop tape" }),
+            "Opening Tape Transport while playing exposed seeking.");
+        Tap(62, 0);
+        Require(session.TapeStatus == TapeTransportState.Stopped, "F5 did not stop the tape again.");
+
+        dialogs.Files.Enqueue(tap);
+        Tap(64, 0);
+        Require(!session.TrySeekTape(stale, target.BlockIndex) && !session.TryScrubTape(stale, 0),
+            "A stale timeline could seek a replacement tape.");
+        Console.WriteLine("PASS: named sections, canceled and committed timeline seeks, and playback and stale-view guards.");
+    }
+
+    void ShowTapeDialog() => Push(new Sdl.Event { Type = Sdl.KeyDown, ScanCode = 62, Modifiers = Sdl.ShiftModifiers });
 
     void DiskAction(string action, string? path = null, bool? confirmed = null)
     {
@@ -341,6 +398,23 @@ static void WriteTape(string file)
         block[^1] = block.Aggregate((byte)0, (checksum, value) => (byte)(checksum ^ value));
         writer.Write((ushort)block.Length);
         writer.Write(block);
+    }
+}
+
+static void WriteNamedTape(string file)
+{
+    using var writer = new BinaryWriter(File.Create(file));
+    writer.Write("ZXTape!\x1a"u8);
+    writer.Write((byte)1);
+    writer.Write((byte)20);
+    foreach (string name in new[] { "Stage One", "Stage Two" })
+    {
+        writer.Write((byte)0x30); // Text description for the following signal.
+        writer.Write((byte)name.Length);
+        writer.Write(System.Text.Encoding.ASCII.GetBytes(name));
+        writer.Write((byte)0x12); // Pure tone.
+        writer.Write((ushort)2000);
+        writer.Write((ushort)8000);
     }
 }
 

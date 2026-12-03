@@ -146,29 +146,7 @@ internal sealed class SdlDesktop : IDisposable
             session.InsertDisk(path, ConfirmDriveReset, BrowsePlusDFirmware);
     }
 
-    private void ShowTapeControls()
-    {
-        const string rewind = "Rewind", play = "Play or resume tape", stop = "Stop tape";
-        TapeTransportState status = session.TapeStatus;
-        if (status == TapeTransportState.NoTape)
-        {
-            dialogs.ShowMessage("No tape inserted. Use F6 to load a tape or F7 to insert one stopped.");
-            return;
-        }
-
-        var actions = new List<string>();
-        if (status != TapeTransportState.Ended)
-            actions.Add(status == TapeTransportState.Playing ? stop : play);
-        if (session.CanRewindTape)
-            actions.Add(rewind);
-        if (actions.Count == 0)
-            return;
-        string? action = dialogs.ChooseAction("Tape Transport", $"Tape: {status}", actions.ToArray());
-        if (action == rewind)
-            session.RewindTape();
-        else if (action is play or stop)
-            session.ToggleTape();
-    }
+    private void ShowTapeControls() => new DesktopTapeTransport(session, dialogs).Show();
 
     private bool ConfirmDriveReset(string prompt) => dialogs.Confirm("Switch Disk Interface", prompt);
 
@@ -187,7 +165,7 @@ internal sealed class SdlDesktop : IDisposable
         }
         catch (System.ComponentModel.Win32Exception)
         {
-            Message("Install Zenity to use the file picker. You can also drag a file into the window or supply it on the command line.");
+            Message("Install Zenity to use the file pickers, Disk Drive, and Tape Transport dialogs.");
         }
         catch (Exception exception) when (MediaError(exception))
         {
@@ -201,7 +179,7 @@ internal sealed class SdlDesktop : IDisposable
 
     private void ShowHelp() => Message(
         "F3 cycles 128K, 48K, +2 (Grey), +2A and +3 (resets the machine).\n" +
-        "F5 plays, stops or resumes tape. Shift+F5 opens Tape Transport, including rewind.\n" +
+        "F5 plays, stops or resumes tape. Shift+F5 opens the tape timeline and named sections.\n" +
         "F6 loads tape. F7 inserts or changes tape without starting it.\n" +
         "F8 opens Disk Drive (read-only +3 DSK and +D MGT).\n" +
         "F9 loads SNA, Z80 or SZX snapshots or plays an RZX recording.\n" +

@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Globalization;
 
 namespace Derby.Linux;
 
@@ -6,6 +7,7 @@ internal interface IDesktopDialogs
 {
     string? ChooseFile(string title, string filter);
     string? ChooseAction(string title, string message, params string[] actions);
+    int? ChoosePosition(string title, string message, int value, int maximum);
     bool Confirm(string title, string message);
     void ShowMessage(string message);
 }
@@ -22,6 +24,16 @@ internal sealed class DesktopDialogs(nint window) : IDesktopDialogs
     public bool Confirm(string title, string message) =>
         Run("--question", "--default-cancel", "--title=DERBY - " + title,
             "--no-markup", "--text=" + message).Accepted;
+
+    public int? ChoosePosition(string title, string message, int value, int maximum)
+    {
+        string? selection = Run("--scale", "--title=DERBY - " + title, "--text=" + EscapeMarkup(message),
+            "--width=520", "--ok-label=Seek", "--min-value=0", "--step=1",
+            "--max-value=" + maximum.ToString(CultureInfo.InvariantCulture),
+            "--value=" + value.ToString(CultureInfo.InvariantCulture)).Selection;
+        return int.TryParse(selection, NumberStyles.None, CultureInfo.InvariantCulture, out int position)
+            && position <= maximum ? position : null;
+    }
 
     public void ShowMessage(string message) => Sdl.SDL_ShowSimpleMessageBox(0x40, "DERBY", message, window);
 

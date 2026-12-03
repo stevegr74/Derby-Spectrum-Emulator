@@ -4,10 +4,14 @@ internal sealed class ScriptedDialogs : IDesktopDialogs
 {
     internal Queue<string?> Files { get; } = new();
     internal Queue<string?> Actions { get; } = new();
+    internal Queue<int?> Positions { get; } = new();
     internal Queue<bool> Confirmations { get; } = new();
     internal List<string> Messages { get; } = new();
     internal string? LastFilter { get; private set; }
     internal string? LastTitle { get; private set; }
+    internal string? LastMessage { get; private set; }
+    internal IReadOnlyList<string> LastActions { get; private set; } = [];
+    internal int? LastPosition { get; private set; }
 
     public string? ChooseFile(string title, string filter)
     {
@@ -18,10 +22,18 @@ internal sealed class ScriptedDialogs : IDesktopDialogs
     public string? ChooseAction(string title, string message, params string[] actions)
     {
         LastTitle = title;
+        LastMessage = message;
+        LastActions = actions;
         string? action = Actions.Dequeue();
         if (action != null && !actions.Contains(action))
             throw new NotSupportedException($"The '{title}' dialog did not offer '{action}'.");
         return action;
+    }
+
+    public int? ChoosePosition(string title, string message, int value, int maximum)
+    {
+        LastPosition = value;
+        return Positions.Dequeue();
     }
 
     public bool Confirm(string title, string message) => Confirmations.Dequeue();
