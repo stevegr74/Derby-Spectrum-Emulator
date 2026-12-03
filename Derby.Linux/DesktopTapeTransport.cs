@@ -10,6 +10,7 @@ internal sealed class DesktopTapeTransport(DesktopSession session, IDesktopDialo
     private const string Stop = "Stop tape";
     private const string Seek = "Seek on timeline...";
     private const string Bookmarks = "Bookmarks...";
+    private const string TapeSides = "Tape sides...";
     private const string AddBookmark = "Add bookmark...";
     private const string DeleteBookmark = "Delete bookmark...";
 
@@ -59,6 +60,9 @@ internal sealed class DesktopTapeTransport(DesktopSession session, IDesktopDialo
             }
         }
 
+        if (TapeSideImage.CanSwitch(deck) && session.TapePath != null)
+            actions.Add(TapeSides);
+
         if (actions.Count == 0)
         {
             dialogs.ShowMessage(message);
@@ -82,6 +86,9 @@ internal sealed class DesktopTapeTransport(DesktopSession session, IDesktopDialo
                 break;
             case Bookmarks when canSeek:
                 ShowBookmarks(deck);
+                break;
+            case TapeSides:
+                new DesktopTapeSides(session, dialogs, new TapeSidePairStore()).Show(deck);
                 break;
             default:
                 if (action != null && sections.TryGetValue(action, out TapeSection? section) &&

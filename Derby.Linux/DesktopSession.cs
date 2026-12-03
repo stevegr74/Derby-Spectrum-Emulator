@@ -15,6 +15,7 @@ internal sealed class DesktopSession
     internal SpectrumMachine Machine { get; private set; }
     internal DesktopMachineProfile Profile { get; private set; }
     internal string? MediaName { get; private set; }
+    internal string? TapePath { get; private set; }
     internal string? DiskName => Machine.HasPlusD ? Machine.MountedPlusDDiskName : Machine.MountedDiskName;
     internal string DriveLabel => Machine.HasPlusD ? "+D Drive 1" : Machine.HasPlus3DiskDrive ? "+3 Drive A:" : "Disk Drive";
     internal double FrameSeconds => Machine.FrameTStates / (double)Machine.CurrentCpuClockHz;
@@ -48,6 +49,7 @@ internal sealed class DesktopSession
 
     internal void LoadTape(string path, bool insertOnly)
     {
+        path = Path.GetFullPath(path);
         string extension = Extension(path);
         if (extension is not (".tap" or ".tzx"))
             throw new InvalidDataException("Choose a TAP or TZX tape.");
@@ -58,6 +60,7 @@ internal sealed class DesktopSession
                 TapLoader.Mount(Machine, path, startStopped: true);
             else
                 TzxLoader.Mount(Machine, path, startStopped: true);
+            TapePath = path;
             ClearKeys();
             return;
         }
@@ -68,6 +71,16 @@ internal sealed class DesktopSession
         else
             TzxLoader.LoadWithPolicy(replacement, path);
         ReplaceMachine(replacement, Profile, Path.GetFileName(path));
+        TapePath = path;
+    }
+
+    internal bool TrySwitchTapeSide(TapeTimeline expected, TapeSideImage image, string pairedIdentity)
+    {
+        if (!image.TryMount(Machine, expected, pairedIdentity))
+            return false;
+        TapePath = image.Side.Path;
+        ClearKeys();
+        return true;
     }
 
     internal void LoadSnapshotOrRecording(string path)
@@ -176,6 +189,7 @@ internal sealed class DesktopSession
         Machine.SetAudioFrameCaptureEnabled(false);
         Machine.SetAudioFrameCaptureEnabled(true);
         MediaName = mediaName;
+        TapePath = null;
         audio = new MixedSampleGenerator(AudioRate);
     }
 

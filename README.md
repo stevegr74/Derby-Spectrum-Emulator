@@ -105,8 +105,8 @@ input and UI adapters rather than porting WinForms.
 
 - **Machines and media:** Grey +2, +2A, and +3; read-only +3 DSK and +D MGT
   drives; and RZX playback are available. Tape Transport has a timeline,
-  named sections, stopped-only seeking, and persistent bookmarks. Saved side
-  pairing is still planned.
+  named sections, stopped-only seeking, persistent bookmarks, and saved side
+  pairing.
 - **Player tools:** Quick States, Game Library, Poke Manager, on-screen
   keyboard, and display filters.
 - **Input and diagnostics:** Controller mapping, Kempston and AMX mouse,

@@ -13,6 +13,11 @@ if (args is ["--bookmark-restart", string phase, string bookmarkDirectory])
     RunBookmarkPhase(phase, bookmarkDirectory);
     return;
 }
+if (args is ["--side-pair-restart", string pairPhase, string pairDirectory])
+{
+    TapeSidePairSmoke.RunPhase(pairPhase, pairDirectory);
+    return;
+}
 if (args.Length is not (0 or 2 or 5))
     throw new ArgumentException("Supply no arguments, SNAPSHOT TAPE, or SNAPSHOT TAPE BOOTABLE.DSK BOOTABLE.MGT REPLACEMENT.MGT.");
 
@@ -94,6 +99,13 @@ try
             session.Machine.CaptureTapeDeck()?.BlockIndex == 0, "Tape Transport did not rewind the loaded tape.");
     TestTapeTimeline();
     TestBookmarkRestart(directory);
+    string sidePairDirectory = Path.Combine(directory, "side-pairs");
+    Directory.CreateDirectory(sidePairDirectory);
+    WriteNamedTape(Path.Combine(sidePairDirectory, "side-a.tzx"));
+    WriteTape(Path.Combine(sidePairDirectory, "side-b.tap"));
+    foreach (string pairStep in new[] { "save", "restore", "removed" })
+        RunRestartPhase("--side-pair-restart", pairStep, sidePairDirectory);
+    Console.WriteLine("PASS: side pairing survives restarts, rejects the wrong image, relocates, and swaps both ways without starting the tape.");
     SpectrumMachine beforeF9Cancel = session.Machine;
     dialogs.Files.Enqueue(null);
     Tap(66, 0);
@@ -176,7 +188,7 @@ try
             dialogs.LastMessage.Contains($"   {initialPercent}%\n") &&
             dialogs.LastActions.Count(action => action.Contains("Stage")) == 2,
             $"Unexpected timeline: {dialogs.LastMessage}; actions: {string.Join(", ", dialogs.LastActions)}.");
-        string namedAction = dialogs.LastActions.Last();
+        string namedAction = dialogs.LastActions.Last(action => action.Contains("Stage"));
         dialogs.Actions.Enqueue(namedAction);
         ShowTapeDialog();
         Require(live.CaptureTapeDeck()?.BlockIndex == target.BlockIndex && session.TapeStatus == TapeTransportState.Stopped
@@ -382,25 +394,27 @@ static void TestBookmarkRestart(string directory)
     File.Copy(Path.Combine(bookmarkDirectory, "original.tzx"), Path.Combine(bookmarkDirectory, "renamed.tzx"));
     WriteTape(Path.Combine(bookmarkDirectory, "different.tap"));
     foreach (string phase in new[] { "save", "restore", "deleted" })
-    {
-        string executable = Environment.ProcessPath!;
-        var start = new ProcessStartInfo(executable) { UseShellExecute = false };
-        if (Path.GetFileName(executable) == "dotnet")
-            start.ArgumentList.Add(typeof(DesktopSession).Assembly == typeof(ScriptedDialogs).Assembly
-                ? throw new InvalidOperationException("Missing smoke assembly.") : typeof(ScriptedDialogs).Assembly.Location);
-        start.ArgumentList.Add("--bookmark-restart");
-        start.ArgumentList.Add(phase);
-        start.ArgumentList.Add(bookmarkDirectory);
-        start.Environment["XDG_DATA_HOME"] = bookmarkDirectory;
-        using Process process = Process.Start(start)!;
-        if (!process.WaitForExit(30000))
-        {
-            process.Kill();
-            throw new InvalidOperationException($"Bookmark restart phase '{phase}' timed out.");
-        }
-        Require(process.ExitCode == 0, $"Bookmark restart phase '{phase}' failed.");
-    }
+        RunRestartPhase("--bookmark-restart", phase, bookmarkDirectory);
     Console.WriteLine("PASS: Linux tape bookmarks survive a process restart, restore the exact stopped position on a renamed image, and stay deleted.");
+}
+
+static void RunRestartPhase(string command, string phase, string directory)
+{
+    string executable = Environment.ProcessPath!;
+    var start = new ProcessStartInfo(executable) { UseShellExecute = false };
+    if (Path.GetFileName(executable) == "dotnet")
+        start.ArgumentList.Add(typeof(ScriptedDialogs).Assembly.Location);
+    start.ArgumentList.Add(command);
+    start.ArgumentList.Add(phase);
+    start.ArgumentList.Add(directory);
+    start.Environment["XDG_DATA_HOME"] = directory;
+    using Process process = Process.Start(start)!;
+    if (!process.WaitForExit(30000))
+    {
+        process.Kill();
+        throw new InvalidOperationException($"{command} phase '{phase}' timed out.");
+    }
+    Require(process.ExitCode == 0, $"{command} phase '{phase}' failed.");
 }
 
 static void RunBookmarkPhase(string phase, string directory)

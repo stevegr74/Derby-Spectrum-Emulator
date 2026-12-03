@@ -7,7 +7,7 @@ namespace Derby.Linux;
 internal sealed class SdlDesktop : IDisposable
 {
     private const int Width = SpectrumFrameBuffer.Width, Height = SpectrumFrameBuffer.Height;
-    private const string TapeFilter = "Tape images | *.tap *.TAP *.tzx *.TZX";
+    internal const string TapeFilter = "Tape images | *.tap *.TAP *.tzx *.TZX";
     private const string DiskFilter = "Disk images | *.dsk *.DSK *.mgt *.MGT";
     private const string SnapshotFilter = "Snapshots and recordings | *.sna *.SNA *.z80 *.Z80 *.szx *.SZX *.rzx *.RZX";
     private readonly DesktopSession session;
@@ -180,7 +180,7 @@ internal sealed class SdlDesktop : IDisposable
 
     private void ShowHelp() => Message(
         "F3 cycles 128K, 48K, +2 (Grey), +2A and +3 (resets the machine).\n" +
-        "F5 plays, stops or resumes tape. Shift+F5 opens the tape timeline and named sections.\n" +
+        "F5 plays, stops or resumes tape. Shift+F5 opens Tape Transport: timeline, named sections, bookmarks and tape sides.\n" +
         "F6 loads tape. F7 inserts or changes tape without starting it.\n" +
         "F8 opens Disk Drive (read-only +3 DSK and +D MGT).\n" +
         "F9 loads SNA, Z80 or SZX snapshots or plays an RZX recording.\n" +
