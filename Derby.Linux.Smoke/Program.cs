@@ -18,6 +18,11 @@ if (args is ["--side-pair-restart", string pairPhase, string pairDirectory])
     TapeSidePairSmoke.RunPhase(pairPhase, pairDirectory);
     return;
 }
+if (args is ["--quick-state-restart", string quickPhase, string quickDirectory])
+{
+    QuickStateSmoke.RunPhase(quickPhase, quickDirectory);
+    return;
+}
 if (args.Length is not (0 or 2 or 5))
     throw new ArgumentException("Supply no arguments, SNAPSHOT TAPE, or SNAPSHOT TAPE BOOTABLE.DSK BOOTABLE.MGT REPLACEMENT.MGT.");
 
@@ -106,6 +111,11 @@ try
     foreach (string pairStep in new[] { "save", "restore", "removed" })
         RunRestartPhase("--side-pair-restart", pairStep, sidePairDirectory);
     Console.WriteLine("PASS: side pairing survives restarts, rejects the wrong image, relocates, and swaps both ways without starting the tape.");
+    string quickStateDirectory = Path.Combine(directory, "quick-states");
+    Directory.CreateDirectory(quickStateDirectory);
+    QuickStateSmoke.WriteNativeTape(Path.Combine(quickStateDirectory, "native.tzx"));
+    foreach (string quickStep in new[] { "save", "restore", "deleted" })
+        RunRestartPhase("--quick-state-restart", quickStep, quickStateDirectory, timeoutMilliseconds: 120000);
     SpectrumMachine beforeF9Cancel = session.Machine;
     dialogs.Files.Enqueue(null);
     Tap(66, 0);
@@ -398,7 +408,7 @@ static void TestBookmarkRestart(string directory)
     Console.WriteLine("PASS: Linux tape bookmarks survive a process restart, restore the exact stopped position on a renamed image, and stay deleted.");
 }
 
-static void RunRestartPhase(string command, string phase, string directory)
+static void RunRestartPhase(string command, string phase, string directory, int timeoutMilliseconds = 30000)
 {
     string executable = Environment.ProcessPath!;
     var start = new ProcessStartInfo(executable) { UseShellExecute = false };
@@ -409,7 +419,7 @@ static void RunRestartPhase(string command, string phase, string directory)
     start.ArgumentList.Add(directory);
     start.Environment["XDG_DATA_HOME"] = directory;
     using Process process = Process.Start(start)!;
-    if (!process.WaitForExit(30000))
+    if (!process.WaitForExit(timeoutMilliseconds))
     {
         process.Kill();
         throw new InvalidOperationException($"{command} phase '{phase}' timed out.");

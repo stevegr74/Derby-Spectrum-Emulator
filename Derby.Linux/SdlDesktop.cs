@@ -13,6 +13,7 @@ internal sealed class SdlDesktop : IDisposable
     private readonly DesktopSession session;
     private readonly IDesktopDialogs dialogs;
     private readonly TapeBookmarkStore tapeBookmarks = new();
+    private readonly DesktopQuickStates quickStates;
     private nint window, renderer, texture;
     private uint audioDevice;
     private string? lastTitle;
@@ -32,6 +33,7 @@ internal sealed class SdlDesktop : IDisposable
             window = Require(Sdl.SDL_CreateWindow("DERBY", Sdl.WindowCentered, Sdl.WindowCentered,
                 Width * 2, Height * 2, Sdl.WindowResizable | Sdl.WindowHighDpi));
             this.dialogs = dialogs ?? new DesktopDialogs(window);
+            quickStates = new DesktopQuickStates(session, this.dialogs, new QuickStateArchive());
             renderer = Require(Sdl.SDL_CreateRenderer(window, -1, 0));
             Sdl.Check(Sdl.SDL_RenderSetLogicalSize(renderer, Width, Height));
             texture = Require(Sdl.SDL_CreateTexture(renderer, Sdl.Argb8888, Sdl.TextureStreaming, Width, Height));
@@ -116,6 +118,7 @@ internal sealed class SdlDesktop : IDisposable
                         case 64: ChooseFile("Insert or Change Tape", TapeFilter, path => session.LoadTape(path, insertOnly: true)); break; // F7
                         case 65: WithDialogs(ShowDiskDrive); break; // F8
                         case 66: ChooseFile("Load Snapshot or Play Recording", SnapshotFilter, session.LoadSnapshotOrRecording); break; // F9
+                        case 67: WithDialogs(quickStates.Show); break; // F10
                         default: session.KeyDown(input.ScanCode, input.KeyCode); break;
                     }
                     break;
@@ -166,7 +169,7 @@ internal sealed class SdlDesktop : IDisposable
         }
         catch (System.ComponentModel.Win32Exception)
         {
-            Message("Install Zenity to use the file pickers, Disk Drive, and Tape Transport dialogs.");
+            Message("Install Zenity to use the file pickers, Disk Drive, Tape Transport, and Quick State Manager.");
         }
         catch (Exception exception) when (MediaError(exception))
         {
@@ -184,6 +187,7 @@ internal sealed class SdlDesktop : IDisposable
         "F6 loads tape. F7 inserts or changes tape without starting it.\n" +
         "F8 opens Disk Drive (read-only +3 DSK and +D MGT).\n" +
         "F9 loads SNA, Z80 or SZX snapshots or plays an RZX recording.\n" +
+        "F10 opens eight Quick State slots (unavailable on +3 or while +D is attached).\n" +
         "Shift is Caps Shift. Ctrl or Alt is Symbol Shift. Esc is Break.\n" +
         "Drop a supported file to open it.");
 

@@ -7,6 +7,7 @@ internal interface IDesktopDialogs
 {
     string? ChooseFile(string title, string filter);
     string? ChooseAction(string title, string message, params string[] actions);
+    string? ChooseQuickStateSlot(string message, params string[] slots);
     int? ChoosePosition(string title, string message, int value, int maximum);
     string? PromptText(string title, string message);
     bool Confirm(string title, string message);
@@ -19,8 +20,14 @@ internal sealed class DesktopDialogs(nint window) : IDesktopDialogs
         Run("--file-selection", "--title=DERBY - " + title, "--file-filter=" + filter).Selection;
 
     public string? ChooseAction(string title, string message, params string[] actions) =>
+        ChooseList(title, message, "--width=520", "--height=250", actions);
+
+    public string? ChooseQuickStateSlot(string message, params string[] slots) =>
+        ChooseList("Quick State Manager", message, "--width=650", "--height=365", slots);
+
+    private static string? ChooseList(string title, string message, string width, string height, string[] rows) =>
         Run(["--list", "--title=DERBY - " + title, "--text=" + EscapeMarkup(message),
-            "--column=Action", "--hide-header", "--width=520", "--height=250", "--", .. actions]).Selection;
+            "--column=Action", "--hide-header", width, height, "--", .. rows]).Selection;
 
     public bool Confirm(string title, string message) =>
         Run("--question", "--default-cancel", "--title=DERBY - " + title,
