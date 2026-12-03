@@ -35,7 +35,7 @@ Media is opened locally.
 | F1 | Help |
 | F3 | Cycle 128K, 48K, grey +2, +2A, and +3, resetting when switching |
 | F5 | Play, stop, or resume tape |
-| Shift+F5 | Open Tape Transport to play, stop, or rewind |
+| Shift+F5 | Open Tape Transport for the timeline, named sections, and rewind |
 | F6 | Load a TAP or TZX tape |
 | F7 | Insert or replace a tape without starting playback |
 | F8 | Open Disk Drive to insert, replace, or eject a disk |
@@ -46,6 +46,19 @@ Media is opened locally.
 
 The window title shows the current model and media. The Spectrum display scales
 with the window and retains its aspect ratio.
+
+## Tape Transport
+
+Press `Shift+F5` to see the mounted filename, playback state, and position.
+When the tape is stopped or paused, choose a named section or select
+**Seek on timeline...** to move the slider and confirm the new position.
+The percentage follows the tape structure, not elapsed minutes. The
+position can snap to the next playable signal if it falls on metadata.
+
+Seeking leaves the tape stopped. Use **Play or resume tape** or `F5` when
+the game asks for tape input. While playback is active, stop it before
+seeking. At tape end, rewind first. Canceling a dialog leaves the tape
+position unchanged. Bookmarks and saved side pairing are not available yet.
 
 ## Disks
 
@@ -70,7 +83,8 @@ dotnet run --project Derby.Linux.Smoke
 
 The smoke project exercises SDL events, BASIC input, the five ROM profiles,
 queued audio, F6-F9 routing, and read-only disks. Its scripted dialog responses
-test file selection, reset cancellation, firmware browsing, and disk swap
+test named sections, stopped-only seeking and cancellation, file selection,
+reset cancellation, firmware browsing, and disk swap
 without requiring Zenity in CI. Supply a snapshot and tape path after `--`
 to check real files. To additionally exercise the ROM boot and disk swap
 paths, append a bootable DSK, a bootable G+DOS MGT, and a replacement MGT.
