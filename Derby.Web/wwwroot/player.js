@@ -1,3 +1,5 @@
+import { bindTouchJoystick } from "./touch-joystick.js";
+
 const byId = id => document.getElementById(id);
 const display = byId("display");
 const controls = byId("controls");
@@ -30,7 +32,7 @@ for (const [code, key] of Object.entries({
 }))
     physical.set(code, [symbol, matrix.indexOf(key)]);
 
-let player, context, image, audio;
+let player, context, image, audio, joystick;
 let paused = false, busy = false, insert = false, soundOn = false;
 let frame = 0, accumulator = 0, previousTime, lastStatus = -Infinity, nextAudio = 0;
 const scheduled = new Set();
@@ -80,6 +82,7 @@ function clearKeys() {
     armed.clear();
     syncKeys();
     showShifts();
+    joystick?.clear();
 }
 
 function makeKeyboard() {
@@ -105,6 +108,7 @@ function makeKeyboard() {
             } else {
                 button.addEventListener("pointerdown", event => {
                     if (event.button !== 0) return;
+                    event.preventDefault();
                     button.setPointerCapture(event.pointerId);
                     press(`pointer:${event.pointerId}`, [bit]);
                 });
@@ -180,6 +184,7 @@ function advance(now) {
         while (accumulator >= duration) {
             accumulator -= duration;
             const pcm = player.StepFrame(soundOn);
+            joystick.afterFrame();
             if (soundOn) queueAudio(pcm);
             frame++;
             for (const [id, stroke] of held)
@@ -264,6 +269,19 @@ async function toggleSound() {
 }
 
 function bindControls() {
+    const touchSwitches = [byId("show-keyboard"), byId("show-joystick")];
+    for (const button of touchSwitches) {
+        button.addEventListener("click", () => {
+            const open = button.getAttribute("aria-expanded") === "false";
+            clearKeys();
+            for (const toggle of touchSwitches) {
+                const active = toggle === button && open;
+                toggle.setAttribute("aria-expanded", String(active));
+                byId(toggle.getAttribute("aria-controls")).hidden = !active;
+            }
+        });
+    }
+
     const reset = () => {
         runUpdate(() => player.Reset(Number(model.value)));
         setStatus(byId("media"), "No media loaded");
@@ -309,6 +327,8 @@ try {
     context = display.getContext("2d", { alpha: false, willReadFrequently: false });
     image = context.createImageData(display.width, display.height);
     makeKeyboard();
+    joystick = bindTouchJoystick((mapping, buttons) => player.SetTouchJoystick(mapping, buttons),
+        () => !paused && !busy && !document.hidden);
     bindControls();
     render();
     controls.disabled = false;

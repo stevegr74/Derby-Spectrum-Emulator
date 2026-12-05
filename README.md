@@ -128,9 +128,9 @@ input and UI adapters rather than porting WinForms.
 - **Input and diagnostics:** Controller mapping, Kempston and AMX mouse,
   and the debugger and diagnostic tools.
 
-**Web touch controller (planned).** Add one on-screen Kempston joystick and
-one Fire button for phones and tablets. Keep the on-screen keyboard available
-for menus and typing. See the [Web Player guide](docs/WEB_PLAYER.md#planned-touch-controller).
+**Web touch controls.** The Web Player has an on-screen keyboard and a
+single touch joystick with Fire. Select Kempston, Cursor or one of the two
+Sinclair mappings. See the [Web Player guide](docs/WEB_PLAYER.md#touch-joystick).
 
 Other planned work includes broader +D compatibility, more game and demo
 validation, PAL TV calibration across the full colour range, and an optional
