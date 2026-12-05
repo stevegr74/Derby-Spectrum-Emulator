@@ -281,6 +281,53 @@ namespace Derby.Tests
         }
 
         [Theory]
+        [InlineData(SpectrumMachineModel.Spectrum48K, 0x6FFF, false, true)]
+        [InlineData(SpectrumMachineModel.Spectrum128K, 0x6FFF, false, true)]
+        [InlineData(SpectrumMachineModel.Spectrum128K, 0x7000, false, false)]
+        [InlineData(SpectrumMachineModel.Spectrum128K, 0x6FFF, true, false)]
+        public void LaterImplicitCodeLoad_UsesRamTopAfterScreenAndEarlierCode(
+            SpectrumMachineModel model, int laterAddress, bool skipsLoad, bool crossesRamTop)
+        {
+            var machine = new SpectrumMachine(Path.Combine(AppContext.BaseDirectory, "ROMs"));
+            machine.Reset(model);
+            byte[] program = BuildBasicProgram(
+                BuildBasicLine(10, Token(253), Ascii("28671"), NumberMarker(28671)),
+                BuildBasicLine(20, Token(239), QuoteQuote(), Token(170)),
+                BuildBasicLine(30, Token(239), QuoteQuote(), Token(175)),
+                skipsLoad
+                    ? BuildBasicLine(35, Token(236), Ascii("50"), NumberMarker(50)) // GO TO 50
+                    : BuildBasicLine(35, Token(251)), // CLS
+                BuildBasicLine(40, Token(239), QuoteQuote(), Token(175)),
+                BuildBasicLine(50, Token(249), Token(192), Ascii("36864"), NumberMarker(36864)));
+            byte[] screen = new byte[6912];
+            byte[] code = [0x3E, 0xA5, 0x32, 0x00, 0xA0, 0x18, 0xFE];
+            IReadOnlyList<TapeBlock> blocks = TapLoader.ParseBlocks(BuildTap(
+                BuildHeaderBlock(0, "BOOT", (ushort)program.Length, 10, (ushort)program.Length),
+                BuildDataBlock(program),
+                BuildHeaderBlock(3, "PICTURE", (ushort)screen.Length, 0x4000, 0),
+                BuildDataBlock(screen),
+                BuildHeaderBlock(3, "ENTRY", (ushort)code.Length, 0x9000, 0),
+                BuildDataBlock(code),
+                BuildHeaderBlock(3, "PAYLOAD", 3, (ushort)laterAddress, 0),
+                BuildDataBlock(new byte[] { 1, 2, 3 })));
+
+            TapeLoadPlan plan = TapeLoadPlanner.Create(machine, blocks);
+            if (!crossesRamTop)
+            {
+                Assert.NotEqual(TapeLoadPlanReason.CodeLoadCrossesBasicRamTop, plan.ReasonCode);
+                return;
+            }
+
+            Assert.Equal(TapeLoadPlanReason.CodeLoadCrossesBasicRamTop, plan.ReasonCode);
+            Assert.Equal(TapeLoadStrategy.RomBootstrapMounted, plan.Strategy);
+            Assert.Equal(0, TapLoader.ExecutePlan(machine, "late-code.tap", blocks, plan).ConsumedBlockCount);
+            for (int frame = 0; frame < 6000 && machine.PeekMemory(0xA000) != 0xA5; frame++)
+                machine.ExecuteFrame();
+            Assert.Equal((byte)0xA5, machine.PeekMemory(0xA000));
+            Assert.Equal((byte)1, machine.PeekMemory((ushort)laterAddress));
+        }
+
+        [Theory]
         [InlineData(0xFF, true)]
         [InlineData(0x42, false)]
         public void HeaderlessContinuation_DistinguishesStandardDataFromCustomFlags(int flag, bool expected)
