@@ -57,7 +57,7 @@ namespace Derby.Tape
                     return new TapeLoadPlan(
                         TapeLoadStrategy.RomBootstrapMounted,
                         TapeLoadPlanReason.PrintUsrRequiresRom,
-                        "BASIC calls machine code inside PRINT; preserve the ROM expression and return context.");
+                        "BASIC calls machine code inside PRINT; use the native ROM from the first LOAD to preserve the interpreter workspace and return context.");
                 }
 
                 if (canStartNativeRom && TapLoader.LeadingBasicOverridesScreenHeaderAddress(blocks))
