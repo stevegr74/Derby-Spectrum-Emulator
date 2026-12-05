@@ -64,7 +64,8 @@ interface in DERBY and in the game: **Kempston**, **Sinclair 1 (keys 1–5)**,
 **Sinclair 2 (keys 6–0)**, or **Cursor**. In games that name Interface II
 sockets, Sinclair 1 is socket 2 and Sinclair 2 is socket 1.
 
-Drag across the pad to change direction, including diagonals. Hold **Fire**
+Drag the thumbstick to move in any of eight directions. The centre is
+neutral, and the stick springs back when you lift your thumb. Hold **Fire**
 with a second finger to move and fire together. Open the keyboard instead
 when you need to type. Closing the joystick, changing the mapping, or
 leaving the tab releases the controls.
@@ -83,7 +84,8 @@ npm --prefix Derby.Web/tests test
 The test generates its own media and exercises BASIC input, tape controls,
 snapshot execution, audio output, and touch input with the keyboard and
 display visible together at phone and tablet sizes. It checks all four touch
-joystick mappings through Spectrum port reads, including two-finger input.
+joystick mappings through Spectrum port reads, including diagonals, return
+to centre, and two-finger input in portrait and landscape.
 Pass local media
 paths after `--` to check additional files. Set `DERBY_BROWSER_CHANNEL` to
 `msedge` to use an installed Edge browser instead, or `DERBY_WEB_URL` if

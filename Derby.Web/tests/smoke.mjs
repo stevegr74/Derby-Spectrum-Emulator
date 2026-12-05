@@ -226,18 +226,18 @@ try {
             await touch.locator("#show-joystick").tap();
             assert(await touch.locator("#keyboard").isHidden(), "Joystick should replace the expanded keyboard.");
             const liveScreen = await touch.locator(screen).boundingBox();
-            const pad = await touch.locator("#direction-pad").boundingBox();
+            const pad = await touch.locator("#thumbstick").boundingBox();
             const fire = await touch.locator("#joystick-fire").boundingBox();
             assert([liveScreen, pad, fire].every(box => box && box.x >= 0 && box.y >= 0 &&
                 box.x + box.width <= width && box.y + box.height <= height) &&
                 await touch.evaluate(() => scrollY === 0), `Joystick or display off-screen at ${width}x${height}`);
-            if (width === 320) await testTouchJoystick(touch);
+            if (width === 320 || width === 568) await testTouchJoystick(touch);
         } finally {
             await touch.close();
         }
     }
     console.log("Display and touch keyboard fit without scrolling in phone and tablet portrait and landscape.");
-    console.log("Touch joystick: all four mappings, diagonals, two-finger Fire, cancellation and blur verified through Z80 port reads.");
+    console.log("Touch thumbstick: all mappings, diagonals, centre return, two-finger Fire, cancellation and blur verified in portrait and landscape.");
 } finally {
     await browser.close();
 }
@@ -258,6 +258,18 @@ async function testTouchJoystick(page) {
     }
     const neutral = [0, 31, 31];
     const mapping = page.locator("#joystick-mapping");
+    const stick = page.locator("#thumbstick");
+    async function waitForKnob(x, y) {
+        await page.waitForFunction(([x, y]) => {
+            const base = document.querySelector("#thumbstick").getBoundingClientRect();
+            const knob = document.querySelector(".stick-knob").getBoundingClientRect();
+            const dx = knob.x + knob.width / 2 - base.x - base.width / 2;
+            const dy = knob.y + knob.height / 2 - base.y - base.height / 2;
+            return Math.hypot(dx, dy) <= base.width * .26 + 1
+                && (x ? dx * x > 5 : Math.abs(dx) < 1)
+                && (y ? dy * y > 5 : Math.abs(dy) < 1);
+        }, [x, y], { timeout: 5000 });
+    }
     const cdp = await page.context().newCDPSession(page);
     const send = (type, ...touchPoints) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints });
     for (const [value, diagonal, withFire, moved] of [
@@ -267,23 +279,44 @@ async function testTouchJoystick(page) {
         ["cursor", [0, 15, 23], [0, 15, 22], [0, 31, 10]]
     ]) {
         await mapping.selectOption(value);
-        const pad = await page.locator("#direction-pad").boundingBox();
+        const pad = await stick.boundingBox();
         const fire = await page.locator("#joystick-fire").boundingBox();
-        const upLeft = { x: pad.x + pad.width * .18, y: pad.y + pad.height * .18, id: 1 };
-        const downRight = { x: pad.x + pad.width * .82, y: pad.y + pad.height * .82, id: 1 };
+        const point = (x, y) => ({ x: pad.x + pad.width * x, y: pad.y + pad.height * y, id: 1 });
+        const upLeft = point(.18, .18);
+        const downRight = point(.82, .82);
         const firePoint = { x: fire.x + fire.width / 2, y: fire.y + fire.height / 2, id: 2 };
         await waitForPorts(neutral);
-        await send("touchStart", upLeft);
+        await waitForKnob(0, 0);
+        await send("touchStart", point(.52, .51));
+        await waitForPorts(neutral);
+        await send("touchMove", upLeft);
         await waitForPorts(diagonal);
+        await waitForKnob(-1, -1);
         await send("touchStart", upLeft, firePoint);
         await waitForPorts(withFire);
+        if (value === "kempston") {
+            await send("touchMove", point(.82, .18), firePoint);
+            await waitForPorts([25, 31, 31]);
+            await waitForKnob(1, -1);
+            await send("touchMove", point(.18, .82), firePoint);
+            await waitForPorts([22, 31, 31]);
+            await waitForKnob(-1, 1);
+            await send("touchMove", point(1.4, .5), firePoint);
+            await waitForPorts([17, 31, 31]);
+            await waitForKnob(1, 0);
+            await send("touchMove", point(.52, .51), firePoint);
+            await waitForPorts([16, 31, 31]);
+            await waitForKnob(0, 0);
+        }
         await send("touchMove", downRight, firePoint);
         await waitForPorts(moved);
+        await waitForKnob(1, 1);
         if (value === "sinclair1") await mapping.selectOption("kempston");
         if (value === "cursor") await page.evaluate(() => window.dispatchEvent(new Event("blur")));
         if (value === "cursor" || value === "sinclair1") await waitForPorts(neutral);
         await send(value === "kempston" ? "touchCancel" : "touchEnd");
         await waitForPorts(neutral);
+        await waitForKnob(0, 0);
     }
     await cdp.detach();
 }

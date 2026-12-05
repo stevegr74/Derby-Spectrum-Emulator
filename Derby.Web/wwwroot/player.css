@@ -56,15 +56,39 @@ canvas:focus { outline-color: #59ddc3; }
 .hint { margin: .35rem 0 0; }
 .mapping { display: flex; align-items: center; flex-wrap: wrap; gap: .25rem .6rem; font-size: .88rem; margin-top: .35rem; }
 .joystick { display: flex; align-items: center; justify-content: space-between; gap: .65rem; padding: .45rem 0; }
-#direction-pad, #joystick-fire { touch-action: none; user-select: none; -webkit-user-select: none; }
-#direction-pad { display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); width: 7.25rem; height: 7.25rem; border: 1px solid var(--border); background: var(--field); cursor: pointer; }
-#direction-pad span { display: grid; place-items: center; pointer-events: none; }
-#direction-pad span.active, #joystick-fire.active { background: var(--accent); color: #fff; }
-#direction-pad span:nth-child(1) { grid-area: 1 / 2; }
-#direction-pad span:nth-child(2) { grid-area: 2 / 1; }
-#direction-pad span:nth-child(3) { grid-area: 2 / 3; }
-#direction-pad span:nth-child(4) { grid-area: 3 / 2; }
+#thumbstick, #joystick-fire { touch-action: none; user-select: none; -webkit-user-select: none; }
+#thumbstick {
+  position: relative;
+  flex: 0 0 7.25rem;
+  height: 7.25rem;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--field) 35%, var(--border) 36% 37%, var(--panel) 38% 62%, var(--border) 63% 64%, var(--field) 65%);
+  box-shadow: inset 0 2px 5px #1e2d3122;
+  cursor: grab;
+}
+#thumbstick.gripped { cursor: grabbing; }
+.stick-knob {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 42%;
+  aspect-ratio: 1;
+  border: 1px solid var(--ink);
+  border-radius: 50%;
+  background: radial-gradient(circle at 45% 35%, #526564, var(--ink) 72%);
+  box-shadow: 0 2px 4px #1e2d3155, inset 0 0 0 .23rem #ffffff21;
+  pointer-events: none;
+  transform: translate(calc(-50% + var(--stick-x, 0px)), calc(-50% + var(--stick-y, 0px)));
+  transition: transform 110ms ease-out;
+}
+#thumbstick.gripped .stick-knob { transition: none; }
+#thumbstick.deflected .stick-knob { background: radial-gradient(circle at 45% 35%, #319b88, var(--accent) 72%); }
+#joystick-fire.active { background: var(--accent); color: #fff; }
 #joystick-fire { min-width: 4rem; min-height: 3.5rem; font-weight: 600; }
+@media (prefers-reduced-motion: reduce) {
+  .stick-knob { transition: none; }
+}
 footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .3rem 1rem; margin-top: .65rem; }
 footer p { margin: 0; }
 #error { color: #8a2424; margin: 0; padding: 0 .85rem .85rem; overflow-wrap: anywhere; }
