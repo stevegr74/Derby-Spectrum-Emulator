@@ -108,6 +108,7 @@ function makeKeyboard() {
             } else {
                 button.addEventListener("pointerdown", event => {
                     if (event.button !== 0) return;
+                    event.preventDefault();
                     button.setPointerCapture(event.pointerId);
                     press(`pointer:${event.pointerId}`, [bit]);
                 });
