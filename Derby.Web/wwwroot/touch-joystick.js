@@ -1,11 +1,14 @@
-const arrows = { ArrowRight: 1, ArrowLeft: 2, ArrowDown: 4, ArrowUp: 8 };
+const right = 1, left = 2, down = 4, up = 8;
+const arrows = new Set(["ArrowRight", "ArrowLeft", "ArrowDown", "ArrowUp"]);
+const sectors = [right, right | down, down, left | down, left, left | up, up, right | up];
 const fireBit = 16;
+const travel = .26;
+const deadZone = .23;
 
 export function bindTouchJoystick(apply, canPlay) {
     const mapping = document.getElementById("joystick-mapping");
-    const pad = document.getElementById("direction-pad");
+    const pad = document.getElementById("thumbstick");
     const fire = document.getElementById("joystick-fire");
-    const indicators = pad.querySelectorAll("[data-direction]");
     const padKeys = new Set();
     let padPointer = null, firePointer = null;
     let direction = 0, firing = false;
@@ -13,14 +16,20 @@ export function bindTouchJoystick(apply, canPlay) {
 
     function sync() {
         apply(mapping.value, direction | (firing ? fireBit : 0));
-        for (const indicator of indicators)
-            indicator.classList.toggle("active", Boolean(direction & Number(indicator.dataset.direction)));
         fire.classList.toggle("active", firing);
+    }
+
+    function pose(x = 0, y = 0) {
+        pad.style.setProperty("--stick-x", `${x}px`);
+        pad.style.setProperty("--stick-y", `${y}px`);
+        pad.classList.toggle("deflected", x !== 0 || y !== 0);
     }
 
     function clear() {
         const previousPad = padPointer, previousFire = firePointer;
         padPointer = firePointer = null;
+        pad.classList.remove("gripped");
+        pose();
         if (previousPad !== null && pad.hasPointerCapture(previousPad)) pad.releasePointerCapture(previousPad);
         if (previousFire !== null && fire.hasPointerCapture(previousFire)) fire.releasePointerCapture(previousFire);
         padKeys.clear();
@@ -31,10 +40,23 @@ export function bindTouchJoystick(apply, canPlay) {
 
     function aim(event) {
         const rect = pad.getBoundingClientRect();
-        const x = 2 * (event.clientX - rect.left) / rect.width - 1;
-        const y = 2 * (event.clientY - rect.top) / rect.height - 1;
-        direction = (x < -.28 ? 2 : x > .28 ? 1 : 0) | (y < -.28 ? 8 : y > .28 ? 4 : 0);
-        sync();
+        const x = event.clientX - (rect.left + rect.width / 2);
+        const y = event.clientY - (rect.top + rect.height / 2);
+        const radius = rect.width * travel;
+        const distance = Math.hypot(x, y);
+        let next = 0;
+        if (distance <= radius * deadZone) {
+            pose();
+        } else {
+            const scale = Math.min(1, radius / distance);
+            pose(x * scale, y * scale);
+            const sector = Math.round(Math.atan2(y, x) / (Math.PI / 4));
+            next = sectors[(sector + sectors.length) % sectors.length];
+        }
+        if (next !== direction) {
+            direction = next;
+            sync();
+        }
     }
 
     pad.addEventListener("pointerdown", event => {
@@ -43,6 +65,7 @@ export function bindTouchJoystick(apply, canPlay) {
         padPointer = event.pointerId;
         releaseDirection = false;
         padKeys.clear();
+        pad.classList.add("gripped");
         pad.setPointerCapture(padPointer);
         aim(event);
     });
@@ -63,6 +86,8 @@ export function bindTouchJoystick(apply, canPlay) {
         pad.addEventListener(type, event => {
             if (event.pointerId !== padPointer) return;
             padPointer = null;
+            pad.classList.remove("gripped");
+            pose();
             if (type === "pointerup") releaseDirection = true;
             else { direction = 0; sync(); }
         });
@@ -75,20 +100,22 @@ export function bindTouchJoystick(apply, canPlay) {
     }
 
     function aimKeys(event) {
-        if (!Object.hasOwn(arrows, event.key) || padPointer !== null || !canPlay()) return;
+        if (!arrows.has(event.key) || padPointer !== null || !canPlay()) return;
         event.preventDefault();
         if (event.type === "keydown") padKeys.add(event.key);
         else padKeys.delete(event.key);
         const x = Number(padKeys.has("ArrowRight")) - Number(padKeys.has("ArrowLeft"));
         const y = Number(padKeys.has("ArrowDown")) - Number(padKeys.has("ArrowUp"));
-        direction = (x < 0 ? 2 : x > 0 ? 1 : 0) | (y < 0 ? 8 : y > 0 ? 4 : 0);
+        direction = (x < 0 ? left : x > 0 ? right : 0) | (y < 0 ? up : y > 0 ? down : 0);
+        const radius = pad.getBoundingClientRect().width * travel / (Math.hypot(x, y) || 1);
+        pose(x * radius, y * radius);
         releaseDirection = false;
         sync();
     }
     pad.addEventListener("keydown", aimKeys);
     pad.addEventListener("keyup", aimKeys);
     pad.addEventListener("blur", () => {
-        if (padKeys.size) { padKeys.clear(); direction = 0; sync(); }
+        if (padKeys.size) { padKeys.clear(); direction = 0; pose(); sync(); }
     });
     fire.addEventListener("click", event => {
         if (event.detail !== 0 || firePointer !== null || !canPlay()) return;
