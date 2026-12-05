@@ -21,7 +21,8 @@ internal sealed class GameLibrary
 {
     private const int RecentLimit = 12;
     private const int MaxSettingsBytes = 1024 * 1024;
-    private static readonly StringComparer PathComparer = StringComparer.OrdinalIgnoreCase;
+    private static readonly StringComparer PathComparer = OperatingSystem.IsWindows()
+        ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal;
     private readonly string settingsPath;
     private readonly List<GameLibraryEntry> recent = [];
 
@@ -29,8 +30,7 @@ internal sealed class GameLibrary
 
     public GameLibrary(string? settingsPath = null)
     {
-        this.settingsPath = settingsPath ?? Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Derby", "game-library.json");
+        this.settingsPath = settingsPath ?? Path.Combine(DesktopStorage.DataDirectory, "game-library.json");
         try
         {
             using FileStream stream = File.OpenRead(this.settingsPath);
@@ -81,7 +81,8 @@ internal sealed class GameLibrary
                 entries.Add(new GameLibraryEntry(path));
         }
         return entries.OrderBy(entry => entry.Title, StringComparer.OrdinalIgnoreCase)
-            .ThenBy(entry => entry.FileName, StringComparer.OrdinalIgnoreCase).ToArray();
+            .ThenBy(entry => entry.FileName, StringComparer.OrdinalIgnoreCase)
+            .ThenBy(entry => entry.FileName, StringComparer.Ordinal).ToArray();
     }
 
     public static string[] SearchWords(string query) =>

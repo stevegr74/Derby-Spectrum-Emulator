@@ -6,6 +6,7 @@ namespace Derby.Linux;
 internal interface IDesktopDialogs
 {
     string? ChooseFile(string title, string filter);
+    string? ChooseFolder(string title);
     string? ChooseAction(string title, string message, params string[] actions);
     string? ChooseQuickStateSlot(string message, params string[] slots);
     int? ChoosePosition(string title, string message, int value, int maximum);
@@ -18,6 +19,9 @@ internal sealed class DesktopDialogs(nint window) : IDesktopDialogs
 {
     public string? ChooseFile(string title, string filter) =>
         Run("--file-selection", "--title=DERBY - " + title, "--file-filter=" + filter).Selection;
+
+    public string? ChooseFolder(string title) =>
+        Run("--file-selection", "--directory", "--title=DERBY - " + title).Selection;
 
     public string? ChooseAction(string title, string message, params string[] actions) =>
         ChooseList(title, message, "--width=520", "--height=250", actions);

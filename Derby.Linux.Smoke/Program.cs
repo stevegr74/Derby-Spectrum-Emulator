@@ -23,12 +23,18 @@ if (args is ["--quick-state-restart", string quickPhase, string quickDirectory])
     QuickStateSmoke.RunPhase(quickPhase, quickDirectory);
     return;
 }
+if (args is ["--library-restart", string libraryPhase, string restartLibraryDirectory])
+{
+    RunLibraryPhase(libraryPhase, restartLibraryDirectory);
+    return;
+}
 if (args.Length is not (0 or 2 or 5))
     throw new ArgumentException("Supply no arguments, SNAPSHOT TAPE, or SNAPSHOT TAPE BOOTABLE.DSK BOOTABLE.MGT REPLACEMENT.MGT.");
 
 string directory = Directory.CreateTempSubdirectory("derby-smoke-").FullName;
 try
 {
+    Environment.SetEnvironmentVariable("XDG_DATA_HOME", directory);
     string romDirectory = Path.Combine(AppContext.BaseDirectory, "ROMs");
     var session = new DesktopSession(romDirectory, DesktopMachineProfile.Spectrum48K);
     var dialogs = new ScriptedDialogs();
@@ -116,6 +122,17 @@ try
     QuickStateSmoke.WriteNativeTape(Path.Combine(quickStateDirectory, "native.tzx"));
     foreach (string quickStep in new[] { "save", "restore", "deleted" })
         RunRestartPhase("--quick-state-restart", quickStep, quickStateDirectory, timeoutMilliseconds: 120000);
+    string libraryDirectory = Path.Combine(directory, "library");
+    string libraryMedia = Path.Combine(libraryDirectory, "media");
+    Directory.CreateDirectory(Path.Combine(libraryMedia, "nested"));
+    WriteTape(Path.Combine(libraryMedia, "Space Ranger (48K).tap"));
+    WriteSnapshot(Path.Combine(libraryMedia, "Space_Ranger.sna"));
+    WriteSnapshot(Path.Combine(libraryMedia, "nested", "Space Ranger Bonus.sna"));
+    File.WriteAllText(Path.Combine(libraryMedia, "Space Ranger.txt"), "Not a game.");
+    WriteDisk(Path.Combine(libraryMedia, "Space Disk.dsk"), 0xa5);
+    foreach (string step in new[] { "save", "restore" })
+        RunRestartPhase("--library-restart", step, libraryDirectory);
+    Console.WriteLine("PASS: Game Library right-click, folder and recent persistence, search, loading, and disk cancellation.");
     SpectrumMachine beforeF9Cancel = session.Machine;
     dialogs.Files.Enqueue(null);
     Tap(66, 0);
@@ -406,6 +423,80 @@ static void TestBookmarkRestart(string directory)
     foreach (string phase in new[] { "save", "restore", "deleted" })
         RunRestartPhase("--bookmark-restart", phase, bookmarkDirectory);
     Console.WriteLine("PASS: Linux tape bookmarks survive a process restart, restore the exact stopped position on a renamed image, and stay deleted.");
+}
+
+static void RunLibraryPhase(string phase, string directory)
+{
+    const string tape = "Space Ranger (48K).tap", snapshot = "Space_Ranger.sna", disk = "Space Disk.dsk";
+    string media = Path.Combine(directory, "media");
+    var session = new DesktopSession(Path.Combine(AppContext.BaseDirectory, "ROMs"), DesktopMachineProfile.Spectrum48K);
+    var dialogs = new ScriptedDialogs();
+    using var desktop = new SdlDesktop(session, dialogs);
+
+    void Choose(string action) => dialogs.ActionSelectors.Enqueue(_ => action);
+    void SelectFile(string file) => dialogs.ActionSelectors.Enqueue(rows => rows.Single(row => row.Contains(file, StringComparison.Ordinal)));
+    void Open()
+    {
+        var mouse = new Sdl.Event { Type = Sdl.MouseButtonUp, MouseButton = Sdl.RightMouseButton };
+        Require(Sdl.SDL_PushEvent(ref mouse) == 1 && desktop.PumpEvents(), "Right-click event failed.");
+        Require(dialogs.ActionSelectors.Count == 0 && dialogs.Messages.Count == 0,
+            $"Game Library did not complete the requested action: {string.Join("; ", dialogs.Messages)}");
+    }
+
+    if (phase == "save")
+    {
+        Choose("Change folder...");
+        dialogs.Folders.Enqueue(media);
+        Choose("Search...");
+        dialogs.Text.Enqueue("RANGER space");
+        dialogs.ActionSelectors.Enqueue(rows =>
+        {
+            Require(rows.Length == 2 && rows.Any(r => r.EndsWith(tape)) && rows.Any(r => r.EndsWith(snapshot)),
+                "Search must match words in any order and exclude unsupported and nested files.");
+            return rows.Single(row => row.EndsWith(snapshot));
+        });
+        Open();
+        Require(session.MediaName == snapshot && session.Machine.Cpu.Regs.PC == 0x8000, "Library snapshot did not restore.");
+
+        Choose("All games");
+        SelectFile(tape);
+        Open();
+        for (int i = 0; i < 35; i++)
+            session.StepFrame(_ => { });
+        Require(session.Machine.PeekMemory(0x9000) == 42 && session.TapeStatus == TapeTransportState.Ended,
+            "Library tape did not load its BASIC program.");
+
+        Choose("All games");
+        SelectFile(disk);
+        Choose("Insert selected disk");
+        dialogs.Confirmations.Enqueue(false);
+        Open();
+        Require(session.DiskName == null && session.Library.Recent.Count == 2,
+            "Cancelled disk reset changed the session or recents.");
+        Require(File.Exists(Path.Combine(directory, "derby", "game-library.json")), "Library was not saved under XDG_DATA_HOME.");
+    }
+    else
+    {
+        Require(session.Library.Folder == media, "The chosen folder did not survive restart.");
+        Choose("Recent games");
+        dialogs.ActionSelectors.Enqueue(rows =>
+        {
+            Require(rows.Length == 2 && rows[0].Contains(tape) && rows[1].Contains(snapshot),
+                "Recent games did not survive in most-recent-first order.");
+            return rows[1];
+        });
+        Open();
+        Require(session.MediaName == snapshot && session.Library.Recent[0].FileName == snapshot,
+            "Opening a recent snapshot did not promote it.");
+
+        Choose("All games");
+        SelectFile(disk);
+        Choose("Insert selected disk");
+        dialogs.Confirmations.Enqueue(true);
+        Open();
+        Require(session.Profile == DesktopMachineProfile.Plus3 && session.DiskName == disk &&
+            session.Library.Recent[0].FileName == disk, "Selecting a disk did not use the read-only drive flow.");
+    }
 }
 
 static void RunRestartPhase(string command, string phase, string directory, int timeoutMilliseconds = 30000)

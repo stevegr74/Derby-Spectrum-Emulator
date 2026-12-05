@@ -3,7 +3,9 @@ using Derby.Linux;
 internal sealed class ScriptedDialogs : IDesktopDialogs
 {
     internal Queue<string?> Files { get; } = new();
+    internal Queue<string?> Folders { get; } = new();
     internal Queue<string?> Actions { get; } = new();
+    internal Queue<Func<string[], string?>> ActionSelectors { get; } = new();
     internal Queue<int?> Positions { get; } = new();
     internal Queue<string?> Text { get; } = new();
     internal Queue<bool> Confirmations { get; } = new();
@@ -20,12 +22,14 @@ internal sealed class ScriptedDialogs : IDesktopDialogs
         return Files.Dequeue();
     }
 
+    public string? ChooseFolder(string title) => Folders.Dequeue();
+
     public string? ChooseAction(string title, string message, params string[] actions)
     {
         LastTitle = title;
         LastMessage = message;
         LastActions = actions;
-        string? action = Actions.Dequeue();
+        string? action = ActionSelectors.TryDequeue(out var select) ? select(actions) : Actions.Dequeue();
         if (action != null && !actions.Contains(action))
             throw new NotSupportedException($"The '{title}' dialog did not offer '{action}'.");
         return action;
