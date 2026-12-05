@@ -334,8 +334,27 @@ namespace Derby.Tape
                 return false;
 
             TapHeaderInfo header = ParseHeaderInfo(blocks[index]);
-            return header.Type == ProgramType && header.AutoStartLine < 32768 &&
-                BasicBootstrapExecutor.HasExplicitCodeLoadIntoRomWorkspace(program, header.ProgramLength, header.AutoStartLine);
+            if (header.Type != ProgramType || header.AutoStartLine >= 32768)
+                return false;
+            if (BasicBootstrapExecutor.HasExplicitCodeLoadIntoRomWorkspace(program, header.ProgramLength, header.AutoStartLine))
+                return true;
+
+            if (!BasicBootstrapExecutor.FirstLoadUsesCodeHeaderDestination(program, header.ProgramLength, header.AutoStartLine))
+                return false;
+
+            for (index += 2; index + 1 < blocks.Count; index++)
+            {
+                if (!IsStandardHeaderBlock(blocks[index]))
+                    continue;
+                TapHeaderInfo code = ParseHeaderInfo(blocks[index]);
+                if (code.Type != CodeType)
+                    continue;
+
+                return code.DataLength > 0 && code.StartAddress < BasicProgramStart &&
+                    code.StartAddress + code.DataLength > SystemVariablePageStart;
+            }
+
+            return false;
         }
 
         internal static bool LeadingBasicPrintsUsr(IReadOnlyList<TapeBlock> blocks)

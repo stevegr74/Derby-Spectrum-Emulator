@@ -81,7 +81,7 @@ namespace Derby.Tape
                     return new TapeLoadPlan(
                         TapeLoadStrategy.RomBootstrapMounted,
                         TapeLoadPlanReason.CodeLoadReplacesRomWorkspace,
-                        "BASIC loads CODE into the live ROM workspace, which requires native tape execution.");
+                        "BASIC LOAD CODE overwrites live ROM workspace; let the native ROM load it in order.");
                 }
 
                 bool use128kMode = TapLoader.Use128kTapeLoadMode(machine);
