@@ -84,8 +84,23 @@ canvas:focus { outline-color: #59ddc3; }
 }
 #thumbstick.gripped .stick-knob { transition: none; }
 #thumbstick.deflected .stick-knob { background: radial-gradient(circle at 45% 35%, #319b88, var(--accent) 72%); }
-#joystick-fire.active { background: var(--accent); color: #fff; }
-#joystick-fire { min-width: 4rem; min-height: 3.5rem; font-weight: 600; }
+#joystick-fire {
+  flex: 0 0 4rem;
+  width: 4rem;
+  height: 4rem;
+  padding: 0;
+  border: .3rem solid #222322;
+  border-radius: 50%;
+  background: radial-gradient(circle at 39% 29%, #e9564e, #b92125 65%, #8a141a);
+  color: #fff;
+  font-weight: 700;
+  text-shadow: 0 1px 2px #601017;
+  box-shadow: 0 2px 3px #1e2d3144, inset 0 2px 2px #fff5, inset 0 -4px 0 #721018;
+}
+#joystick-fire:is(.active, :active) {
+  background: radial-gradient(circle at 44% 41%, #c83632, #91171c 76%);
+  box-shadow: 0 1px 2px #1e2d3144, inset 0 3px 5px #5b0e15;
+}
 @media (prefers-reduced-motion: reduce) {
   .stick-knob { transition: none; }
 }
