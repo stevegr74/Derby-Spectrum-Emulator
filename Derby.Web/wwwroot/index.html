@@ -22,21 +22,21 @@
       <div class="input-panels">
         <div class="input-switches" aria-label="On-screen controls" role="group">
           <button id="show-keyboard" type="button" aria-expanded="false" aria-controls="keyboard-panel">On-screen keyboard</button>
-          <button id="show-joystick" type="button" aria-expanded="false" aria-controls="joystick-panel">Touch joystick</button>
+          <div class="joystick-switch">
+            <button id="show-joystick" type="button" aria-expanded="false" aria-controls="joystick-mapping joystick-panel">Touch joystick</button>
+            <select id="joystick-mapping" aria-label="Joystick interface" hidden>
+              <option value="kempston">Kempston</option>
+              <option value="sinclair1">Sinclair 1 (keys 1-5)</option>
+              <option value="sinclair2">Sinclair 2 (keys 6-0)</option>
+              <option value="cursor">Cursor</option>
+            </select>
+          </div>
         </div>
         <div id="keyboard-panel" hidden>
           <div id="keyboard" class="keyboard" aria-label="Spectrum keys"></div>
           <p class="hint">Tap a key or hold it to repeat. Tap either shift key to use it with the next key.</p>
         </div>
         <div id="joystick-panel" hidden>
-          <label class="mapping">Interface
-            <select id="joystick-mapping">
-              <option value="kempston">Kempston</option>
-              <option value="sinclair1">Sinclair 1 (keys 1-5)</option>
-              <option value="sinclair2">Sinclair 2 (keys 6-0)</option>
-              <option value="cursor">Cursor</option>
-            </select>
-          </label>
           <div class="joystick">
             <div id="thumbstick" tabindex="0" role="group" aria-label="Thumbstick (arrow keys)">
               <span class="stick-knob" aria-hidden="true"></span>

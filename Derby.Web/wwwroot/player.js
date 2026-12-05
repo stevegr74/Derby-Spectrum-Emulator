@@ -277,7 +277,8 @@ function bindControls() {
             for (const toggle of touchSwitches) {
                 const active = toggle === button && open;
                 toggle.setAttribute("aria-expanded", String(active));
-                byId(toggle.getAttribute("aria-controls")).hidden = !active;
+                for (const id of toggle.getAttribute("aria-controls").split(" "))
+                    byId(id).hidden = !active;
             }
         });
     }

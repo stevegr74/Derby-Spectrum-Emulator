@@ -223,8 +223,16 @@ try {
                 assert.equal(await touch.evaluate(() => scrollY), 0);
             }
 
-            await touch.locator("#show-joystick").tap();
+            const joystickToggle = touch.locator("#show-joystick");
+            const mapping = touch.getByRole("combobox", { name: "Joystick interface" });
+            assert(await mapping.isHidden(), "Interface selector must be hidden in keyboard mode.");
+            await joystickToggle.tap();
             assert(await touch.locator("#keyboard").isHidden(), "Joystick should replace the expanded keyboard.");
+            const toggleBox = await joystickToggle.boundingBox();
+            const mappingBox = await mapping.boundingBox();
+            assert(mappingBox && mappingBox.x >= toggleBox.x + toggleBox.width &&
+                Math.abs(mappingBox.y - toggleBox.y) < 1 && mappingBox.x + mappingBox.width <= width,
+                `Interface selector should sit beside Touch joystick at ${width}x${height}`);
             const liveScreen = await touch.locator(screen).boundingBox();
             const pad = await touch.locator("#thumbstick").boundingBox();
             const fire = await touch.locator("#joystick-fire").boundingBox();
@@ -232,6 +240,11 @@ try {
                 box.x + box.width <= width && box.y + box.height <= height) &&
                 await touch.evaluate(() => scrollY === 0), `Joystick or display off-screen at ${width}x${height}`);
             if (width === 320 || width === 568) await testTouchJoystick(touch);
+            await joystickToggle.tap();
+            assert(await mapping.isHidden(), "Closing the joystick must hide the interface selector.");
+            await joystickToggle.tap();
+            await toggle.tap();
+            assert(await mapping.isHidden(), "Switching to the keyboard must hide the interface selector.");
         } finally {
             await touch.close();
         }

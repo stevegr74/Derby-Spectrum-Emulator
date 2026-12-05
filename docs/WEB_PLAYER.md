@@ -59,8 +59,9 @@ devices.
 
 ## Touch Joystick
 
-Open **Touch joystick** next to **On-screen keyboard**. Choose the same
-interface in DERBY and in the game: **Kempston**, **Sinclair 1 (keys 1–5)**,
+Open **Touch joystick** next to **On-screen keyboard**. Use the dropdown
+beside **Touch joystick** to choose the same interface as in the game:
+**Kempston**, **Sinclair 1 (keys 1–5)**,
 **Sinclair 2 (keys 6–0)**, or **Cursor**. In games that name Interface II
 sockets, Sinclair 1 is socket 2 and Sinclair 2 is socket 1.
 
