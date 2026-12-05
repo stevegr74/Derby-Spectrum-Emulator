@@ -1390,6 +1390,13 @@ namespace Derby.Tape
             private static bool IsAsciiLetterOrDigit(char c) => IsAsciiLetter(c) || IsAsciiDigit(c);
 
             internal static bool FirstLoadUsesScreenDestination(byte[] program, ushort programLength, ushort autoStartLine)
+                => FirstLoadUsesAnonymousFileType(program, programLength, autoStartLine, "SCREEN$");
+
+            internal static bool FirstLoadUsesCodeHeaderDestination(byte[] program, ushort programLength, ushort autoStartLine)
+                => FirstLoadUsesAnonymousFileType(program, programLength, autoStartLine, "CODE");
+
+            private static bool FirstLoadUsesAnonymousFileType(
+                byte[] program, ushort programLength, ushort autoStartLine, string fileType)
             {
                 foreach (BasicLine line in ParseLinesFromData(program, programLength))
                 {
@@ -1403,7 +1410,7 @@ namespace Derby.Tape
                         if (statement[0] == "REM")
                             break;
                         if (statement[0] == "LOAD")
-                            return statement is ["LOAD", "", "SCREEN$"];
+                            return statement is ["LOAD", "", var type] && type == fileType;
                         if (statement[0] is "IF" or "RUN" or "RETURN" or "FOR" or "NEXT" ||
                             statement.Contains("USR"))
                             return false;
