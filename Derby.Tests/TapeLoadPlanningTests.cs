@@ -2609,8 +2609,8 @@ namespace Derby.Tests
                 BuildDataBlock(code)));
             TapeLoadPlan plan = TapeLoadPlanner.Create(machine, blocks);
             Assert.Equal(TapeLoadPlanReason.PrintUsrRequiresRom, plan.ReasonCode);
-            TapLoader.ExecutePlan(machine, "expression-loader.tap", blocks, plan);
-            for (int frame = 0; frame < 1000 && machine.PeekMemory(0x9000) != 42; frame++)
+            Assert.Equal(0, TapLoader.ExecutePlan(machine, "expression-loader.tap", blocks, plan).ConsumedBlockCount);
+            for (int frame = 0; frame < 2500 && machine.PeekMemory(0x9000) != 42; frame++)
                 machine.ExecuteFrame();
 
             Assert.Equal((byte)42, machine.PeekMemory(0x9000));
