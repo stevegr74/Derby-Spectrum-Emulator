@@ -71,10 +71,10 @@ try {
         (canvas, bounds) => Array.from(canvas.getContext("2d").getImageData(...bounds).data),
         [x, y, width, height]);
 
-    async function basicPrinted(character, line, column = 0) {
+    async function basicPrinted(character, line, column = 0, target = page) {
         const offset = 0x3c00 + character.charCodeAt(0) * 8;
         const glyph = Array.from(rom.subarray(offset, offset + 8));
-        await page.waitForFunction(({ x, y, glyph }) => {
+        await target.waitForFunction(({ x, y, glyph }) => {
             const context = document.querySelector("#display").getContext("2d");
             const pixels = context.getImageData(x, y, 8, 8).data;
             return glyph.every((row, line) => {
@@ -178,7 +178,44 @@ try {
     if (process.env.DERBY_WEB_SCREENSHOT) await page.screenshot({ path: process.env.DERBY_WEB_SCREENSHOT, fullPage: true });
     assert.deepEqual(errors, []);
     assert(requests.every(([method, target]) => method === "GET" && new URL(target).origin === new URL(url).origin));
-    console.log("Mobile-width layout fits; no page errors or outbound media requests.");
+    console.log("No page errors or outbound media requests.");
+
+    for (const [width, height] of [[320, 568], [390, 844], [568, 320], [844, 390], [768, 1024], [1024, 768]]) {
+        const touch = await browser.newPage({ viewport: { width, height }, isMobile: true, hasTouch: true });
+        try {
+            await touch.goto(url);
+            await touch.waitForFunction(() => document.querySelector("#state").textContent === "Running / 128K");
+            const summary = touch.locator(".keyboard-panel summary");
+            const opener = await summary.boundingBox();
+            assert(opener && opener.y + opener.height <= height, `Keyboard opener off-screen at ${width}x${height}`);
+            await summary.tap();
+            const display = await touch.locator(screen).boundingBox();
+            const keys = await touch.locator("#keyboard").boundingBox();
+            assert(display && keys && display.y >= 0 && display.y + display.height <= height &&
+                keys.x >= 0 && keys.x + keys.width <= width && keys.y + keys.height <= height,
+            `Display and all keys must fit at ${width}x${height}`);
+            assert(width > height ? keys.x >= display.x + display.width : keys.y >= display.y + display.height,
+                `Keyboard overlaps the display at ${width}x${height}`);
+            assert(await touch.evaluate(() => scrollY === 0 && document.documentElement.scrollWidth <= innerWidth));
+
+            if (width === 320) {
+                await touch.locator("#model").selectOption("48");
+                await basicPrinted("9", 23, 3, touch);
+                await touch.waitForTimeout(500);
+                // Start at the top again after selecting the machine below the fold.
+                await touch.evaluate(() => scrollTo(0, 0));
+                for (const key of ["P", "3", "Enter"]) {
+                    await touch.getByRole("button", { name: key, exact: true }).tap();
+                    await touch.waitForTimeout(120);
+                }
+                await basicPrinted("3", 0, 0, touch);
+                assert.equal(await touch.evaluate(() => scrollY), 0);
+            }
+        } finally {
+            await touch.close();
+        }
+    }
+    console.log("Display and touch keyboard fit without scrolling in phone and tablet portrait and landscape.");
 } finally {
     await browser.close();
 }

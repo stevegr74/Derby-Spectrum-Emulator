@@ -19,6 +19,11 @@
       <div class="screen">
         <canvas id="display" tabindex="0" aria-label="Spectrum display and keyboard input" aria-describedby="input-help"></canvas>
       </div>
+      <details class="keyboard-panel">
+        <summary>On-screen keyboard</summary>
+        <div id="keyboard" class="keyboard" aria-label="Spectrum keys"></div>
+        <p class="hint">Tap a key or hold it to repeat. Tap either shift key to use it with the next key.</p>
+      </details>
       <div class="status">
         <span id="state" role="status">Starting emulator...</span>
         <span id="media">No media loaded</span>
@@ -56,11 +61,6 @@
       <p id="error" role="alert" hidden></p>
     </section>
 
-    <details>
-      <summary>On-screen keyboard</summary>
-      <p class="hint">Tap a key or hold it to repeat. Tap either shift key to use it with the next key.</p>
-      <div id="keyboard" class="keyboard" aria-label="Spectrum keys"></div>
-    </details>
     <footer>
       <p id="input-help">Focus the display to type. Shift = Caps Shift, Ctrl = Symbol Shift, Esc = Break.</p>
       <p>TAP, TZX, SNA, Z80, SZX <span> / </span> Files stay in this browser tab.</p>

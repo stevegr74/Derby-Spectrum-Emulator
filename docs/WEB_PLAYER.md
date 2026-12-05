@@ -38,9 +38,10 @@ browser. Serve the published `wwwroot` directory over HTTP(S); opening
 
 Select the display to send physical keyboard input to the Spectrum. Shift is
 Caps Shift, Ctrl is Symbol Shift, Esc is Break, and Backspace is Delete.
-Tab leaves the display so browser controls stay keyboard-accessible. The
-on-screen keyboard also works with touch; tap a shift key to apply it to
-the next key, or hold an ordinary key to repeat.
+Tab leaves the display so browser controls stay keyboard-accessible. Open
+**On-screen keyboard** directly below the display. On phones and tablets
+in landscape the open keyboard sits beside the display. Tap a shift key to
+apply it to the next key, or hold an ordinary key to repeat.
 
 ## Limitations
 
@@ -52,8 +53,9 @@ the next key, or hold an ordinary key to repeat.
 | Input and display | Physical and on-screen keyboard; no USB gamepad mapping or emulated mouse. Digital display only. |
 | Tools and storage | No debugger, Poke Manager, Quick States, or Game Library. Closing the tab discards the session. |
 
-Web v1 was verified in Microsoft Edge. The narrow-layout check was done in
-that browser, not on a physical phone.
+Web v1 was verified in Microsoft Edge. The keyboard layout was checked at
+emulated phone and tablet sizes in portrait and landscape, not on physical
+devices.
 
 ## Planned Touch Controller
 
@@ -79,7 +81,8 @@ npm --prefix Derby.Web/tests test
 ```
 
 The test generates its own media and exercises BASIC input, tape controls,
-snapshot execution, audio output, and the narrow layout. Pass local media
+snapshot execution, audio output, and touch input with the keyboard and
+display visible together at phone and tablet sizes. Pass local media
 paths after `--` to check additional files. Set `DERBY_BROWSER_CHANNEL` to
 `msedge` to use an installed Edge browser instead, or `DERBY_WEB_URL` if
 serving from another address.
