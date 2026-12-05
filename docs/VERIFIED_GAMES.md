@@ -28,6 +28,14 @@ that every level, control path, or hardware edge case has been tested.
 | 🟢 | Back to Skool (Alternative and Microsphere original) | `.tzx` | Both releases complete native ROM loading, end the tape cleanly, and reach their active demonstration screens |
 | 🟢 | Batman | `.tzx` | Chained BASIC and protected loading complete; game runs |
 | 🟢 | Bear Grud | `.tap` | Loading reaches the control-selection menu and remains stable through an extended execution soak |
+| 🟠 | Blade Runner (CRL TZX) | `.tzx` | Playback ends in 48K and original 128K, but the illustrated loading screen remains after startup input; gameplay not reached (`Blade Runner.tzx`) |
+| 🟠 | Blade Runner (TAP) | `.tap` | In 48K and original 128K, finishes loading and advances to the red control-redefinition prompt; gameplay not reached (`BLADERUN.TAP`) |
+| 🟠 | Blue Thunder (Encore) | `.tzx` | Ends cleanly at the mission and control screen in 48K and original 128K. Keyboard selection did not establish gameplay (`Blue Thunder (Encore).tzx`) |
+| 🔴 | Blue Thunder (Richard Wilcox original) | `.tzx` | Normal load returns to BASIC in both modes. Forced ROM playback draws the loading screen, then shows `R Tape loading error, 80:2` (`Blue Thunder (Richard Wilcox, OR).tzx`) |
+| 🟢 | BMX Racers (Mastertronic original) | `.tzx` | Normal loading uses the ROM for the CODE transfer that overlaps BASIC workspace. In stock 48K and original 128K the tape ends at the instructions, keyboard input starts the race, and the game records a score (`BMX Racers (Mastertronic, OR).tzx`) |
+| 🟠 | Bobby Bearing (Edge) | `.tzx` | Tape ends and the animated control selector appears in both modes; starting play not confirmed (`Bobby Bearing.tzx`) |
+| 🟠 | Bobsleigh (Byte Back) | `.tzx` | Reaches the controls screen at tape end in both modes, but keyboard input leaves a BASIC prompt in 48K and returns to the system menu in original 128K (`Bobsleigh (Byte Back).tzx`) |
+| 🟠 | Bobsleigh (Digital Integration) | `.tzx` | 48K reaches the security-code screen at tape end. Original 128K stalls in the loader; racing not verified on this tape (`Bobsleigh (Digital Integration).tzx`) |
 | 🟢 | Booze Up | `.tzx` | Interactive BASIC loading remains under real-ROM control, reaches the loaded program, and detects the terminal tape state correctly |
 | 🟢 | Cabal | `.tzx` | Both editions reach the player-selection menu through real-ROM bootstrap; 48K stops at its first multiload marker, while 128K completes and ends the tape cleanly |
 | 🟢 | Captain America | `.tzx` | Protected loader completes; game runs |
@@ -39,6 +47,7 @@ that every level, control path, or hardware edge case has been tested.
 | 🟢 | Chuckie Egg (A&F original, Pick'n'Choose and TAP) | `.tap`, `.tzx` | Normal Load Tape runs the BASIC autorun through the ROM on all three copies. In stock 48K and original 128K, the tape ends without manual resume, and `S` then `1` starts timed Level 1 gameplay (`Chuckie Egg (A&F, OR).tzx`, `Chuckie Egg (Pick'n'Choose).tzx`, `Chuckie Egg.tap`) |
 | 🟢 | Cliff Hanger | `.tzx` | Loading reaches the control-selection menu and remains stable |
 | 🟢 | Cobra (Hit Squad and Ocean original releases) | `.tzx` | Both releases complete loading and reach the stable opening credit sequence |
+| 🟢 | Contact Sam Cruise (original release) | `.tzx` | Tape ends cleanly and keyboard input moves Sam from the opening street into a building in stock 48K and original 128K (`Contact Sam Cruise (orig. release).tzx`) |
 | 🟢 | Dan Dare (original and Ricochet releases) | `.tzx` | Both releases stop tape playback and enter gameplay in 48K and 128K. Ricochet uses the native ROM tape loader in 128K, so it takes longer to load |
 | 🟢 | Dan Dare II: Mekon's Revenge | `.tzx` | The generalized-pulse recording boots through the real ROM loader and reaches tape end in 48K and 128K. Selecting Dan from the player menu reaches the playable opening area in both modes |
 | 🟢 | Danger Mouse in Double Trouble (original release) | `.tzx` | Normal Load Tape keeps the initial stack intact until BASIC relocates it. The tape ends and keyboard controls start the jungle stage in stock 48K and original 128K (`Danger Mouse - In Double Trouble (orig. release).tzx`) |
@@ -101,8 +110,13 @@ that every level, control path, or hardware edge case has been tested.
 | 🟢 | Lunar Jetman (Ultimate) | `.tap`, `.tzx` | Both tape formats reach the stable game-selection menu |
 | 🟢 | Magician | `.tap` | Loading reaches the illustrated adventure opening and remains stable |
 | 🟢 | Manic Miner | `.tzx` | Standard header/data loading completes in 48K mode and reaches the stable animated game/attract screen |
+| 🟢 | Mario Bros (Hit Squad and Ocean original) | `.tzx` | Both editions reach the first pipe-platform stage after selecting one player, in stock 48K and original 128K. The Ocean tape ends and the Hit Squad tape stops at the handoff (`Mario Bros (Hit Squad (_)).tzx`, `Mario Bros (Ocean, OR).tzx`) |
+| 🟢 | Marsport | `.tzx` | Ends in both modes and the entry option opens the first corridor with responsive keyboard actions (`Marsport.tzx`) |
 | 🟢 | MASK II (Gremlin original) | `.tzx` | In 48K and 128K, the tape stops at its explicit marker and the controls menu accepts input into the mission briefings. Mission gameplay was not checked (`Mask II (Gremlin, OR).tzx`) |
 | 🟢 | Match Day II (original and Hit Squad releases) | `.tzx` | Both releases reach their stable joystick-selection menus |
+| 🟢 | Mikie (Hit Squad) | `.tzx` | Ends in both modes; keyboard selection reaches the start transition in 48K and active classroom gameplay in original 128K (`Mikie (Hit Squad).tzx`) |
+| 🟠 | Mikie (Imagine original) | `.tzx` | 48K completes loading and reaches the start transition after control selection. Original 128K drops into BASIC before gameplay (`Mikie (Imagine, OR).tzx`) |
+| 🟢 | Milk Race (Mastertronic original) | `.tzx` | Ends in both modes. Keyboard input advances past the route map into the timed cyclist race (`Milk Race (Mastertronic, OR).tzx`) |
 | 🟢 | Movie | `.tzx` | Tape ends in stock 48K. The intro advances into the opening isometric room with the player and action HUD (`Movie.tzx`) |
 | 🟢 | Mugsy | `.tzx` | Both recordings end in stock 48K and advance through the interactive comic to the financial report. Revenge Side B is the original Mugsy, included as a bonus (`Mugsy.tzx`, `Mugsy's Revenge - Side B.tzx`) |
 | 🟢 | Mugsy's Revenge (Side A) | `.tzx` | Tape ends in stock 48K. Declining joystick input advances through the opening contract to the in-game command box (`Mugsy's Revenge - Side A.tzx`) |
@@ -138,6 +152,8 @@ that every level, control path, or hardware edge case has been tested.
 | 🟢 | Roller Coaster (Elite) | `.tzx` | End-of-load transition starts the game correctly |
 | 🟢 | Rotozlow | `.tap` | Loading reaches the demo-generation sequence and continues executing without an error |
 | 🟢 | Scuba Dive (Durell) | `.tzx` | Nonstandard leading tape structure mounts and loads correctly |
+| 🟢 | Shao Lin's Road (Hit Squad and The Edge original) | `.tzx` | Tape ends in both modes. Select keyboard with `1`, then `5` to start. Opening arena gameplay checked on Hit Squad in stock 48K and The Edge original in original 128K (`Shao Lin's Road (Hit Squad).tzx`, `Shao Lin's Road (The Edge, OR).tzx`) |
+| 🔴 | Sherlock (Melbourne House original and v2.0) | `.tzx` | Both tapes read through the final record and return to a BASIC input prompt in 48K and original 128K. The two SNA copies reach the case instead (`Sherlock (Melbourne House, OR).tzx`, `Sherlock (Melbourne House) v2.0.tzx`) |
 | 🟢 | Skool Daze (Microsphere original) | `.tzx` | Native ROM loading completes, ends the tape cleanly, and reaches the active demonstration screen |
 | 🟢 | Space Harrier (Elite original and Encore) | `.tzx` | Both releases reach the start/control menu and remain stable |
 | 🟢 | Spy Hunter (original, Erbe, Erbe Serie Leyenda, Kixx, and TAP) | `.tap`, `.tzx` | In 48K, all five copies end the tape cleanly. The original `Spy Hunter.tzx` and `SPYHUNTE.TAP` accept custom keys and reach Novice road gameplay, with driving and scoring verified without pokes. The Erbe, Erbe Serie Leyenda, and Kixx copies were checked to the title or control menu only |
@@ -148,6 +164,7 @@ that every level, control path, or hardware edge case has been tested.
 | 🟢 | Star Trek (Mikro-Gen original) | `.tzx` | Loads through the native 48 BASIC tape path, stops tape playback automatically, and enters gameplay in both 48K and 128K |
 | 🟢 | Star Wars (Hit Squad) | `.tzx` | Loading reaches the complete X-Wing control menu and remains stable |
 | 🟢 | Star Wars (Domark original, sides 1 and 2) | `.tzx` | The explicit stop/key/resume sequence reaches the complete title screen from both sides; side 2 requires 48K mode |
+| 🟠 | Starbike (The Edge) | `.tzx` | Tape ends in both modes. Input opens the control options, but gameplay not confirmed (`Starbike (Edge).tzx`) |
 | 🟢 | Starglider (48K original) | `.tzx` | Loading reaches the in-game control menu and automatically stops at the handoff boundary |
 | 🟢 | Starglider (Rainbird original releases 1 and 2, 128K) | `.tzx` | Both releases reach the complete Starglider title screen; release 1 automatically stops at its final handoff with one trailing signal block retained, while release 2 loads through native 128 BASIC and ends cleanly |
 | 🟢 | Starglider 2 (48K original) | `.tzx` | Loading reaches the complete title screen and ends cleanly |
@@ -171,6 +188,23 @@ that every level, control path, or hardware edge case has been tested.
 | 🟢 | The Growing Pains of Adrian Mole (Ricochet) | `.tzx` | Loading reaches the illustrated opening story screen and remains stable |
 | 🟢 | The New Zealand Story (Hit Squad) | `.tzx` | On the original 128K, native ROM loading reaches the menu. Starting the game automatically resumes the tape and loads the first group of levels. The 1-1 to 1-2 transition plays from RAM with the tape cursor unchanged. The next actual tape request resumes automatically and loads the next group. At both stops the following record's pilot is still unread. Level transitions were exercised with the game's built-in level skip |
 | 🟢 | The Oracle's Cave (Doric Computer) | `.tzx` | ROM-driven multi-stage loading completes; maze generation and level selection lead into the playable cave |
+| 🟢 | Terrormolinos (Melbourne House original) | `.tzx` | Ends in both modes. A key advances past the introduction to the hallway, where the adventure accepts command input (`Terrormolinos (Melbourne House, OR).tzx`) |
+| 🟢 | Through the Trapdoor (Alternative and Piranha original) | `.tzx` | Both editions end in 48K and original 128K. `S` opens the first room and keyboard controls change the scene (`Through The Trap Door (Alternative).tzx`, `Through The Trapdoor (Piranha, OR).tzx`) |
+| 🟢 | Thrust (Firebird original) | `.tzx` | Ends cleanly in both modes. Starting with the defined keys reaches the flight HUD and the high-score screen after a run (`Thrust (Firebird, OR).tzx`) |
+| 🟠 | Thrust II (Firebird original) | `.tzx` | 48K reaches the attract demo and start menu after tape end. Original 128K showed a tape-search screen after input; player-controlled flight was not confirmed on this tape (`Thrust II (Firebird, OR).tzx`) |
+| 🟢 | Thunder Blade (Erbe, sides 1 and 2) | `.tzx` | Side 1 ends at the side 2 prompt in 48K and original 128K. Replacing the tape without resetting and pressing Play reaches first-stage flight and stops at a side 2 marker (`Thunder Blade (Erbe, MC, 1988) s1.tzx`, `Thunder Blade (Erbe, MC, 1988) s2.tzx`) |
+| 🟢 | Thunder Blade (Kixx) | `.tzx` | The combined tape reaches first-stage flight after a longer run and keyboard selection in 48K and original 128K. Later stage handoffs not checked (`Thunder Blade (Kixx).tzx`) |
+| 🟢 | Thunder Blade (US Gold original, sides 1 and 2) | `.tzx` | Side 1 ends at the side 2 prompt in both modes. A stopped swap and Play reach first-stage flight; side 2 stops at a record marker (`Thunder Blade (US Gold, OR) s1.tzx`, `Thunder Blade (US Gold, OR) s2.tzx`) |
+| 🔴 | Thunderbirds (Granslam original, parts 1–4) | `.tzx` | Each part was tried independently in stock 48K and original 128K. Playback ends at the ROM/BASIC screen without a playable mission (`Thunderbirds (Granslam, OR) Part 1.tzx`, `Thunderbirds (Granslam, OR) Part 2.tzx`, `Thunderbirds (Granslam, OR) Part 3.tzx`, `Thunderbirds (Granslam, OR) Part 4.tzx`) |
+| 🟠 | Thundercats (Elite original, 128K tape) | `.tzx` | In original 128K the tape ends and keyboard selection responds, but starting the first stage was not confirmed (`Thundercats (Elite, OR) 128k.tzx`) |
+| 🟠 | Thundercats (Elite original, 48K tape) | `.tzx` | Stock 48K reaches the joystick/keyboard prompt and stops at a tape marker. Original 128K remains at the loading picture across the tested marker resume (`Thundercats (Elite, OR) 48k.tzx`) |
+| 🟠 | Thundercats (Encore) | `.tzx` | Reaches the joystick/keyboard prompt in both models, with marker stop in 48K and tape end in original 128K. Gameplay not confirmed (`Thundercats (Encore).tzx`) |
+| 🟢 | Tokyo Gang (Spanish TAP) | `.tap` | Both modes finish loading. `1` starts the first street scene with the character and countdown HUD (`Tokyo Gang (Spanish).tap`) |
+| 🔴 | Toobin' (Hit Squad tape) | `.tzx` | In both modes playback ends at the ROM/BASIC screen without the game menu; forced ROM playback did not change the outcome (`Toobin' (Hit Squad).tzx`) |
+| 🟢 | Top Gun (Hit Squad and Ocean original) | `.tzx` | Both tapes end. Enter from the options advances to the cockpit in stock 48K and original 128K (`Top Gun (Hit Squad).tzx`, `Top Gun (Ocean, OR).tzx`) |
+| 🟠 | Trantor (Go! original) | `.tzx` | Tape ends in both modes and menu input opens key definition and selects the Play icon, but sustained gameplay not confirmed (`Trantor (Go!, OR).tzx`) |
+| 🟠 | Trashman (New Generation original) | `.tzx` | Ends in both models and responds to keyboard selection with the opening briefing. Completing the first collection round not verified (`Trashman (New Generation, OR).tzx`) |
+| 🟠 | Travel with Trashman (New Generation original) | `.tzx` | Tape ends in both modes; cursor-control selection advances to the visa application in 48K. The first destination was not verified (`Travel with Trashman (New Generation, OR).tzx`) |
 | 🟢 | The Way of the Exploding Fist (Melbourne House original and Ricochet) | `.tzx` | Both releases complete their multi-file load and reach the animated title screen; explicit BASIC CODE destinations override conflicting header addresses |
 | 🟢 | Turbo Esprit (Durell original, side 2) | `.tzx` | ROM-driven loading and the explicit copyright prompts advance to the city-selection menu |
 | 🟢 | Turbo Out Run | `.tap` | In 128K, native ROM loading reaches the start screen and stops automatically. A timer-assisted gameplay run advances from New York to Washington: the tape resumes automatically, then stops again during Washington gameplay without consuming the following Pittsburgh record |
@@ -205,6 +239,9 @@ that every level, control path, or hardware edge case has been tested.
 | 🟢 | Back to Skool | `.sna` | Snapshot reaches the active demonstration screen and remains stable for 2,000 frames |
 | 🟢 | Barbarian / Barbarian II | `.sna` | Both snapshots reach their complete title or demonstration-selection screens and remain stable for 2,000 frames |
 | 🟢 | Barry Burger | `.z80` | Snapshot reaches active gameplay and remains stable for 2,000 frames with sustained audio output (`hamburge.z80`) |
+| 🟠 | Blue Thunder (48K snapshots) | `.sna` | Both restore to the mission and control screen; keyboard selection did not establish gameplay (`Blue Thunder-2.sna`, `Blue Thunder.sna`) |
+| 🟠 | Bobby Bearing | `.sna` | Restores to the control selection screen in stock 48K; starting play not confirmed (`bobby.sna`) |
+| 🟢 | Bobsleigh | `.sna` | Stock 48K accepts event selection and reaches the first-person sled view and timed race results (`bobslgh.sna`) |
 | 🟢 | Candy | `.z80` | Snapshot reaches the illustrated title screen and remains stable (`CANDY.Z80`) |
 | 🟢 | Captain America Defies the Doom Tube | `.z80` | Snapshot reaches the complete title screen and remains stable |
 | 🟢 | Captain Blood | `.z80` | Snapshot reaches the controller-selection menu and remains stable for 2,000 frames (`Captain Blood.z80`) |
@@ -215,6 +252,7 @@ that every level, control path, or hardware edge case has been tested.
 | 🟢 | Chuckie Egg | `.sna` | The snapshot restores in 48K and enters timed Level 1 gameplay with keyboard input (`Chuckie Egg.sna`) |
 | 🟢 | Cliff Hanger | `.sna` | Snapshot reaches the control-selection menu and waits for deliberate input; an unassigned Kempston interface remains neutral |
 | 🟢 | Contact Sam Cruise | `.sna` | Snapshot reaches active gameplay and remains stable |
+| 🟢 | Contact Sam Cruise (Z80) | `.z80` | Restores to the street and keyboard movement enters a building (`samcrui.z80`) |
 | 🟢 | Cybernoid: The Fighting Machine | `.sna`, `.z80` | Both snapshots reach the title/control screen; the 128K Z80 remains responsive with good AY audio (`Cybernoid_The_Fighting_Machine_1988_Hewson_Consultants_a_128K.z80`) |
 | 🟢 | Dan Dare | `.sna` | Snapshot reaches the title screen and remains stable for 2,000 frames (`dandare.sna`) |
 | 🟢 | Dan Dare III | `.sna` | Snapshot reaches the controller-selection menu and remains stable for 2,000 frames (`dandare3.sna`) |
@@ -257,10 +295,30 @@ that every level, control path, or hardware edge case has been tested.
 | 🟢 | Jet Set Willy | `.z80`, `.sna` | All three variants reach active title/game screens and remain stable (`JETSETW1.Z80`, `jsw013 (2016 edition, bugfixed).sna`, `jswx.sna`) |
 | 🟢 | Jet Set Willy April | `.z80` | Snapshot loads and executes (`JSWAPRIL.Z80`) |
 | 🟢 | Jet Set Willy II | `.sna` | Snapshot restores to BASIC with `RANDOMIZE USR 25762`; submitting the restored line and running it reaches the Jet Set Willy II title screen (`jsw2.sna`) |
+| 🟢 | Knight Lore | `.sna`, `.z80` | The SNA and Z80 both reach an active opening room after keyboard input (`Knight Lore.sna`, `Knight Lore.z80`) |
 | 🟢 | Knight Rider | `.sna` | Restores to the mission and control menu (`knightri.sna`) |
 | 🟢 | Joe Blade 3 | `.sna` | The standard snapshot reaches its control menu and the hacked snapshot reaches its cheat prompt; both remain stable for 2,000 frames (`joeblade3.sna`, `joblade3 (hacked).sna`) |
 | 🟢 | Kokotoni Wilf | `.sna` | Snapshot reaches the complete Elite/Kokotoni Wilf title screen and remains stable for 2,000 frames (`kokotoni_wilf.sna`) |
 | 🟢 | Lunar Jetman | `.z80` | Snapshot reaches the game-selection menu and remains stable for 2,000 frames (`Lunar Jetman (1983)(Ultimate).z80`) |
+| 🟠 | Mario Bros | `.sna` | Stock 48K advances from the Ocean splash to the one-/two-player menu. The first playable stage was not confirmed for this snapshot (`Mario Bros.sna`) |
+| 🟢 | Marsport | `.sna` | Choosing `1` opens the first corridor and keyboard actions update the viewport (`marsport.sna`) |
+| 🟠 | Mikie | `.sna` | Stock 48K advances to the keyboard/joystick selector; the classroom was not confirmed for this snapshot (`Mikie.sna`) |
+| 🟢 | Milk Race | `.z80` | Advances from the route map into the timed cycle race (`Milk Race.z80`) |
+| 🟢 | Shao Lin's Road | `.sna` | In stock 48K, `1` selects keyboard and `5` starts the first arena (`shaolinr.sna`) |
+| 🟢 | Sherlock | `.sna` | Both 48K snapshots enter the opening sitting-room scene and accept command input (`sherloc.sna`, `sherlock.sna`) |
+| 🟠 | Starbike | `.sna` | Stock 48K opens the control options; starting a flight not confirmed (`starbike.sna`) |
+| 🟢 | Terrormolinos | `.sna` | In stock 48K, input advances past the introduction to the hallway and reaches the command prompt (`termolin.sna`) |
+| 🟢 | Through the Trapdoor | `.sna` | In stock 48K, `S` starts the first room and keyboard input changes the scene (`tttdoor.sna`) |
+| 🟠 | Thrust | `.z80` | Restores to the key setup and reaches the in-game HUD or high-score screen. Sustained flight was not confirmed for the snapshot (`thrust.z80`) |
+| 🟠 | Thrust II (thrust2 snapshot) | `.sna` | Stock 48K resumes the attract demo and returns to the start menu; player-controlled flight was not confirmed on this snapshot (`thrust2.sna`) |
+| 🟢 | Thrust II (thrustii snapshot) | `.sna` | In stock 48K, starts from the title and reaches the first field with the ship and live HUD (`thrustii.sna`) |
+| 🟠 | Thundercats (128K snapshot) | `.z80` | Both filenames contain the same SHA-256 content. The original 128K snapshot reaches the title/control menu, but first-stage gameplay was not confirmed (`Thundercats 128.z80`, `TCATS128.Z80`) |
+| 🟠 | Thundercats (48K snapshots) | `.sna` | Both 48K copies reach the control menu; the first also opens keyboard redefinition. Starting gameplay not confirmed (`thuncats.sna`, `thunderc.sna`) |
+| 🟢 | Tokyo Gang (Spanish snapshot) | `.sna` | Stock 48K accepts `1` and reaches the first street scene with the running countdown (`Tokyo Gang (Spanish).sna`) |
+| 🟢 | Top Gun | `.sna` | Stock 48K reaches the cockpit after selecting the players and controls (`topgun.sna`) |
+| 🟢 | Total Eclipse II: The Sphinx Jinx | `.sna` | Select keyboard and press Enter in stock 48K to enter the 3D opening area (`totalec2.sna`) |
+| 🟠 | Trantor | `.sna` | Stock 48K advances from the ship title into the opening animation; sustained play not confirmed (`Trantor.sna`) |
+| 🟠 | Trashman | `.sna` | Stock 48K reaches the control menu and opening job briefing, but the first collection round was not verified (`Trashman.sna`) |
 | 🟢 | WEC Le Mans | `.sna` | Snapshot reaches the control-selection menu and remains stable (`lemans.sna`) |
 | 🟢 | Match Day II | `.sna` | Snapshot reaches the options screen and remains stable for 2,000 frames (`matchda2.sna`) |
 | 🟢 | Mayhem | `.sna` | Snapshot reaches the title screen and remains stable (`MAYHEM.SNA`) |
@@ -350,6 +408,8 @@ that every level, control path, or hardware edge case has been tested.
 | 🟢 | The Artist II (Softechnics, +3) | `.dsk` | Boots through the +3 Loader; AMX pointer movement and left-button drawing are verified. Answer `Y` at the AMX prompt, select **Mouse → AMX Mouse** in DERBY, then activate **Extras → AMX MOUSE** in the editor with `M`. Kempston was not tested on this disk (`The Artist 2.dsk`) |
 | 🟢 | The Ninja Warriors (Dro Soft, +3) | `.dsk` | Boots through the +3 Loader from read-only drive A: and enters first-mission gameplay with responsive keyboard controls (`The Ninja Warriors (Dro Soft).dsk`) |
 | 🟠 | The Secret of Monkey Island (discs 1–3) | `.mgt` | On original 128K with +D, Disc 1 boots through `128 BASIC` and G+DOS `RUN` into playable Part One. Guybrush can enter the SCUMM Bar and continue through LeChuck's cutscene into town. Separately, booting Disc 2 prompts for Disc 3; replacing it with F8 and pressing Enter continues to the title without resetting. Disc 3 also boots independently. The gameplay-triggered swap is still unverified; no compatible checkpoint near the prompt was available |
+| 🟠 | Toobin' (+3) | `.dsk` | Boots through the +3 Loader. Pressing `0` twice confirms the controls and advances to the river title with start prompts; player-controlled paddling was not confirmed (`Toobin'.dsk`) |
+| 🟢 | Total Eclipse (Incentive original) | `.dsk` | Boots through the +3 Loader from read-only drive A:. Keyboard selection and Enter start the 3D mission. The separate manual PDF is reference material, not emulator media (`Total Eclipse (Incentive, OR).dsk`) |
 
 ## Replay Images
 

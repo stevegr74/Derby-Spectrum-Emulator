@@ -351,6 +351,30 @@ namespace Derby.Tests
         }
 
         [Theory]
+        [InlineData(SpectrumMachineModel.Spectrum48K, 0x4000, 0x1C01, true)]
+        [InlineData(SpectrumMachineModel.Spectrum128K, 0x4000, 0x1C01, true)]
+        [InlineData(SpectrumMachineModel.Spectrum48K, 0x4000, 0x1C00, false)]
+        [InlineData(SpectrumMachineModel.Spectrum128K, 0x8000, 0x0100, false)]
+        public void HeaderAddressCodeLoadOnlyRequiresNativeRomWhenItOverwritesWorkspace(
+            SpectrumMachineModel model, int startAddress, int length, bool overlapsWorkspace)
+        {
+            var machine = new SpectrumMachine(Path.Combine(AppContext.BaseDirectory, "ROMs"));
+            machine.Reset(model);
+            byte[] program = BuildBasicProgram(BuildBasicLine(10, Token(239), QuoteQuote(), Token(175)));
+            IReadOnlyList<TapeBlock> blocks = TapLoader.ParseBlocks(BuildTap(
+                BuildHeaderBlock(0, "BOOT", (ushort)program.Length, 10, (ushort)program.Length),
+                BuildDataBlock(program),
+                BuildHeaderBlock(3, "CODE", (ushort)length, (ushort)startAddress, 0),
+                BuildDataBlock(new byte[length])));
+
+            TapeLoadPlan plan = TapeLoadPlanner.Create(machine, blocks);
+
+            Assert.Equal(overlapsWorkspace ? TapeLoadStrategy.RomBootstrapMounted : TapeLoadStrategy.FullFakeLoad, plan.Strategy);
+            Assert.Equal(overlapsWorkspace ? TapeLoadPlanReason.CodeLoadReplacesRomWorkspace :
+                TapeLoadPlanReason.StandardTapeFullyAccelerated, plan.ReasonCode);
+        }
+
+        [Theory]
         [InlineData(SpectrumMachineModel.Spectrum48K, 23552, TapeLoadPlanReason.CodeLoadReplacesRomWorkspace)]
         [InlineData(SpectrumMachineModel.Spectrum128K, 23552, TapeLoadPlanReason.CodeLoadReplacesRomWorkspace)]
         [InlineData(SpectrumMachineModel.Spectrum48K, 32768, TapeLoadPlanReason.StandardTapeRequiresMountedSemantics)]
