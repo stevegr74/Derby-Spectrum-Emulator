@@ -1,6 +1,7 @@
 using System.Runtime.InteropServices.JavaScript;
 using System.Runtime.Versioning;
 using Derby.Audio;
+using Derby.Input;
 using Derby.Tape;
 
 [assembly: SupportedOSPlatform("browser")]
@@ -136,6 +137,22 @@ public static partial class Player
     {
         if (machine.CaptureTapeDeck() is { CanSeek: true } deck)
             machine.TrySeekTape(deck.Timeline, 0);
+    }
+
+    [JSExport]
+    public static void SetTouchJoystick(string mapping, int buttons)
+    {
+        machine.ClearJoystick();
+        SpectrumJoystickInterface joystick = mapping switch
+        {
+            "kempston" => SpectrumJoystickInterface.Kempston,
+            "cursor" => SpectrumJoystickInterface.Cursor,
+            "sinclair1" => SpectrumJoystickInterface.SinclairKeys1To5,
+            "sinclair2" => SpectrumJoystickInterface.SinclairKeys6To0,
+            _ => SpectrumJoystickInterface.None
+        };
+        if (buttons != 0 && joystick != SpectrumJoystickInterface.None)
+            machine.SetJoystickState(joystick, (SpectrumJoystickState)buttons);
     }
 
     [JSExport]

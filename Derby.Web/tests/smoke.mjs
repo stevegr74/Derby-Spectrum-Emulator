@@ -28,6 +28,17 @@ ayProgram.push(0x76);
 Buffer.from(ayProgram).copy(aySnapshot, 27 + 0x4000);
 const tape = Buffer.from([3, 0, 255, 1, 254]);
 const fixture = (name, buffer) => ({ name, mimeType: "application/octet-stream", buffer });
+const joystickSnapshot = Buffer.from(snapshot);
+const joystickProgram = [];
+for (const [index, port] of [0x001f, 0xf7fe, 0xeffe].entries()) {
+    // Report each port's low five bits as two adjacent Spectrum paper colours.
+    const attr = 2 * index;
+    joystickProgram.push(
+        0x01, port & 255, port >> 8, 0xed, 0x78, 0x57,
+        0xe6, 7, 0x07, 0x07, 0x07, 0x32, attr, 0x58,
+        0x7a, 0x0f, 0x0f, 0x0f, 0xe6, 3, 0x07, 0x07, 0x07, 0x32, attr + 1, 0x58);
+}
+Buffer.from([...joystickProgram, 0xc3, 0x00, 0x80]).copy(joystickSnapshot, 27 + 0x4000);
 const rom = readFileSync(new URL("../../ROMs/48.rom", import.meta.url));
 // Line 10: PRINT "WEB"
 const basic = Buffer.from([0, 10, 7, 0, 0xf5, 0x22, 0x57, 0x45, 0x42, 0x22, 0x0d]);
@@ -104,7 +115,7 @@ try {
         await page.waitForTimeout(100);
     }
     await basicPrinted("1", 0);
-    await page.locator("summary").click();
+    await page.locator("#show-keyboard").click();
     for (const key of ["P", "2", "Enter"]) {
         await page.getByRole("button", { name: key, exact: true }).click({ delay: 120 });
         await page.waitForTimeout(100);
@@ -185,10 +196,10 @@ try {
         try {
             await touch.goto(url);
             await touch.waitForFunction(() => document.querySelector("#state").textContent === "Running / 128K");
-            const summary = touch.locator(".keyboard-panel summary");
-            const opener = await summary.boundingBox();
+            const toggle = touch.locator("#show-keyboard");
+            const opener = await toggle.boundingBox();
             assert(opener && opener.y + opener.height <= height, `Keyboard opener off-screen at ${width}x${height}`);
-            await summary.tap();
+            await toggle.tap();
             const display = await touch.locator(screen).boundingBox();
             const keys = await touch.locator("#keyboard").boundingBox();
             assert(display && keys && display.y >= 0 && display.y + display.height <= height &&
@@ -211,11 +222,68 @@ try {
                 await basicPrinted("3", 0, 0, touch);
                 assert.equal(await touch.evaluate(() => scrollY), 0);
             }
+
+            await touch.locator("#show-joystick").tap();
+            assert(await touch.locator("#keyboard").isHidden(), "Joystick should replace the expanded keyboard.");
+            const liveScreen = await touch.locator(screen).boundingBox();
+            const pad = await touch.locator("#direction-pad").boundingBox();
+            const fire = await touch.locator("#joystick-fire").boundingBox();
+            assert([liveScreen, pad, fire].every(box => box && box.x >= 0 && box.y >= 0 &&
+                box.x + box.width <= width && box.y + box.height <= height) &&
+                await touch.evaluate(() => scrollY === 0), `Joystick or display off-screen at ${width}x${height}`);
+            if (width === 320) await testTouchJoystick(touch);
         } finally {
             await touch.close();
         }
     }
     console.log("Display and touch keyboard fit without scrolling in phone and tablet portrait and landscape.");
+    console.log("Touch joystick: all four mappings, diagonals, two-finger Fire, cancellation and blur verified through Z80 port reads.");
 } finally {
     await browser.close();
+}
+
+async function testTouchJoystick(page) {
+    await page.locator("#file").setInputFiles(fixture("joy-probe.sna", joystickSnapshot));
+    await page.waitForFunction(() => document.querySelector("#media").textContent === "joy-probe.sna");
+    await page.evaluate(() => scrollTo(0, 0));
+    async function waitForPorts(ports) {
+        await page.waitForFunction(ports => {
+            const ctx = document.querySelector("#display").getContext("2d");
+            function colour(cell) {
+                const [r, g, b] = ctx.getImageData(32 + 8 * cell, 24, 1, 1).data;
+                return Number(b > 100) | (Number(r > 100) << 1) | (Number(g > 100) << 2);
+            }
+            return ports.every((port, i) => (colour(2 * i) | (colour(2 * i + 1) << 3)) === port);
+        }, ports, { timeout: 5000 });
+    }
+    const neutral = [0, 31, 31];
+    const mapping = page.locator("#joystick-mapping");
+    const cdp = await page.context().newCDPSession(page);
+    const send = (type, ...touchPoints) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints });
+    for (const [value, diagonal, withFire, moved] of [
+        ["kempston", [10, 31, 31], [26, 31, 31], [21, 31, 31]],
+        ["sinclair1", [0, 22, 31], [0, 6, 31], [0, 9, 31]],
+        ["sinclair2", [0, 31, 13], [0, 31, 12], [0, 31, 18]],
+        ["cursor", [0, 15, 23], [0, 15, 22], [0, 31, 10]]
+    ]) {
+        await mapping.selectOption(value);
+        const pad = await page.locator("#direction-pad").boundingBox();
+        const fire = await page.locator("#joystick-fire").boundingBox();
+        const upLeft = { x: pad.x + pad.width * .18, y: pad.y + pad.height * .18, id: 1 };
+        const downRight = { x: pad.x + pad.width * .82, y: pad.y + pad.height * .82, id: 1 };
+        const firePoint = { x: fire.x + fire.width / 2, y: fire.y + fire.height / 2, id: 2 };
+        await waitForPorts(neutral);
+        await send("touchStart", upLeft);
+        await waitForPorts(diagonal);
+        await send("touchStart", upLeft, firePoint);
+        await waitForPorts(withFire);
+        await send("touchMove", downRight, firePoint);
+        await waitForPorts(moved);
+        if (value === "sinclair1") await mapping.selectOption("kempston");
+        if (value === "cursor") await page.evaluate(() => window.dispatchEvent(new Event("blur")));
+        if (value === "cursor" || value === "sinclair1") await waitForPorts(neutral);
+        await send(value === "kempston" ? "touchCancel" : "touchEnd");
+        await waitForPorts(neutral);
+    }
+    await cdp.detach();
 }
