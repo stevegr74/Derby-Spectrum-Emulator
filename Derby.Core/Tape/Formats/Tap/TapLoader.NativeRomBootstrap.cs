@@ -76,18 +76,29 @@ namespace Derby.Tape
                 return false;
 
             TapHeaderInfo basic = ParseHeaderInfo(blocks[index]);
-            if (basic.Type != ProgramType || basic.AutoStartLine >= 32768 ||
-                !BasicBootstrapExecutor.TryGetRamTopBeforeHeaderAddressCodeLoad(
-                    program, basic.ProgramLength, basic.AutoStartLine, out int ramTop))
+            if (basic.Type != ProgramType || basic.AutoStartLine >= 32768)
                 return false;
 
-            for (index += 2; index + 1 < blocks.Count; index++)
+            index += 2;
+            int recordIndex = 0;
+            foreach ((int requestedIndex, int ramTop) in BasicBootstrapExecutor.EnumerateHeaderAddressCodeLoadsWithRamTop(
+                         program, basic.ProgramLength, basic.AutoStartLine))
             {
-                if (!IsStandardHeaderBlock(blocks[index]))
-                    continue;
-                TapHeaderInfo header = ParseHeaderInfo(blocks[index]);
-                if (header.Type == CodeType)
-                    return header.StartAddress <= ramTop && header.StartAddress + header.DataLength > ramTop;
+                for (; index + 1 < blocks.Count; index++)
+                {
+                    if (!IsStandardHeaderBlock(blocks[index]))
+                        continue;
+                    TapHeaderInfo header = ParseHeaderInfo(blocks[index]);
+                    if (header.Type != CodeType)
+                        continue;
+                    if (recordIndex++ != requestedIndex)
+                        continue;
+
+                    if (header.StartAddress <= ramTop && header.StartAddress + header.DataLength > ramTop)
+                        return true;
+                    index++;
+                    break;
+                }
             }
 
             return false;

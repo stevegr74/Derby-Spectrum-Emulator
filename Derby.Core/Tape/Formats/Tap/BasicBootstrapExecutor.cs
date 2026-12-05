@@ -1420,10 +1420,11 @@ namespace Derby.Tape
                 return false;
             }
 
-            internal static bool TryGetRamTopBeforeHeaderAddressCodeLoad(
-                byte[] program, ushort programLength, ushort autoStartLine, out int ramTop)
+            internal static IEnumerable<(int RecordIndex, int RamTop)> EnumerateHeaderAddressCodeLoadsWithRamTop(
+                byte[] program, ushort programLength, ushort autoStartLine)
             {
-                ramTop = 0;
+                int ramTop = 0;
+                int recordIndex = 0;
                 foreach (BasicLine line in ParseLinesFromData(program, programLength))
                 {
                     if (line.Number < autoStartLine)
@@ -1443,14 +1444,24 @@ namespace Derby.Tape
                             continue;
                         }
                         if (statement[0] == "LOAD")
-                            return ramTop != 0 && statement is ["LOAD", "", "CODE"];
-                        if (statement[0] is "IF" or "RUN" or "RETURN" or "FOR" or "NEXT" ||
+                        {
+                            if (statement is ["LOAD", "", "CODE"])
+                            {
+                                if (ramTop != 0)
+                                    yield return (recordIndex, ramTop);
+                            }
+                            else if (statement is not ["LOAD", "", "SCREEN$"])
+                                yield break;
+
+                            // SCREEN$ and implicit CODE both consume a CODE header and its data.
+                            recordIndex++;
+                            continue;
+                        }
+                        if (statement[0] is not ("BORDER" or "INK" or "PAPER" or "BRIGHT" or "CLS" or "PRINT") ||
                             statement.Contains("USR"))
-                            return false;
+                            yield break;
                     }
                 }
-
-                return false;
             }
 
             public static bool HasExplicitCodeLoadIntoRomWorkspace(byte[] program, ushort programLength, ushort autoStartLine)
@@ -2149,6 +2160,7 @@ namespace Derby.Tape
                     192 => "USR",
                     217 => "INK",
                     218 => "PAPER",
+                    220 => "BRIGHT",
                     227 => "READ",
                     229 => "RESTORE",
                     231 => "BORDER",
