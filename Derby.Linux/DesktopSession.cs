@@ -9,6 +9,7 @@ internal sealed class DesktopSession
     private readonly string romDirectory;
     private readonly LinuxKeyboard keyboard = new();
     private readonly SpectrumFrameBuffer video = new();
+    private readonly Lazy<GameLibrary> library;
     private MixedSampleGenerator audio = new(AudioRate);
 
     internal const int AudioRate = 44100;
@@ -16,6 +17,7 @@ internal sealed class DesktopSession
     internal DesktopMachineProfile Profile { get; private set; }
     internal string? MediaName { get; private set; }
     internal string? TapePath { get; private set; }
+    internal GameLibrary Library => library.Value;
     internal string? DiskName => Machine.HasPlusD ? Machine.MountedPlusDDiskName : Machine.MountedDiskName;
     internal string DriveLabel => Machine.HasPlusD ? "+D Drive 1" : Machine.HasPlus3DiskDrive ? "+3 Drive A:" : "Disk Drive";
     internal double FrameSeconds => Machine.FrameTStates / (double)Machine.CurrentCpuClockHz;
@@ -28,6 +30,7 @@ internal sealed class DesktopSession
     internal DesktopSession(string romDirectory, DesktopMachineProfile profile)
     {
         this.romDirectory = romDirectory;
+        library = new(() => new GameLibrary());
         Machine = CreateMachine(profile);
         Profile = profile;
         Machine.SetAudioFrameCaptureEnabled(true);
@@ -104,6 +107,7 @@ internal sealed class DesktopSession
             TzxLoader.LoadWithPolicy(replacement, path);
         ReplaceMachine(replacement, Profile, Path.GetFileName(path));
         TapePath = path;
+        Library.Remember(path);
     }
 
     internal bool TrySwitchTapeSide(TapeTimeline expected, TapeSideImage image, string pairedIdentity)
@@ -144,6 +148,7 @@ internal sealed class DesktopSession
             load(replacement);
         }
         ReplaceMachine(replacement, profile, Path.GetFileName(path));
+        Library.Remember(path);
     }
 
     internal void InsertDisk(string path, Func<string, bool> confirmReset, Func<string?>? browseFirmware = null)
@@ -155,28 +160,32 @@ internal sealed class DesktopSession
                 DskImage dsk = DskImage.Load(path);
                 if (Machine.HasPlus3DiskDrive)
                     Machine.InsertDisk(dsk, name);
-                else if (confirmReset("Switch to ZX Spectrum +3 and reset the current machine?"))
+                else
                 {
+                    if (!confirmReset("Switch to ZX Spectrum +3 and reset the current machine?"))
+                        return;
                     var replacement = CreateMachine(DesktopMachineProfile.Plus3);
                     replacement.InsertDisk(dsk, name);
                     ReplaceMachine(replacement, DesktopMachineProfile.Plus3, null);
                 }
                 break;
             case ".mgt":
-                InsertPlusDDisk(path, name, confirmReset, browseFirmware);
+                if (!InsertPlusDDisk(path, name, confirmReset, browseFirmware))
+                    return;
                 break;
             default:
                 throw new InvalidDataException("Choose a +3 DSK or +D MGT disk image.");
         }
+        Library.Remember(path);
     }
 
-    private void InsertPlusDDisk(string path, string name, Func<string, bool> confirmReset, Func<string?>? browseFirmware)
+    private bool InsertPlusDDisk(string path, string name, Func<string, bool> confirmReset, Func<string?>? browseFirmware)
     {
         MgtImage mgt = MgtImage.Load(path);
         if (Machine.HasPlusD)
         {
             Machine.InsertPlusDDisk(mgt, name);
-            return;
+            return true;
         }
 
         string? firmware = Path.Combine(romDirectory, "plusd.rom");
@@ -186,7 +195,7 @@ internal sealed class DesktopSession
                 throw new InvalidDataException("An MGT disk needs an 8 KB +D G+DOS ROM in ROMs/plusd.rom.");
             firmware = browseFirmware();
             if (firmware == null)
-                return;
+                return false;
         }
         if (new FileInfo(firmware).Length != 8192)
             throw new InvalidDataException("The +D G+DOS ROM must be exactly 8 KB.");
@@ -194,13 +203,14 @@ internal sealed class DesktopSession
         bool incompatible = Machine.MemoryPagingModel == SpectrumMemoryPagingModel.Plus2APlus3;
         if (!confirmReset(incompatible ? "Switch to ZX Spectrum 128K, attach +D, and reset the current machine?"
                                      : "Attach the +D interface and reset the current machine?"))
-            return;
+            return false;
 
         var profile = incompatible ? DesktopMachineProfile.Spectrum128K : Profile;
         var replacement = CreateMachine(profile);
         replacement.AttachPlusD(File.ReadAllBytes(firmware));
         replacement.InsertPlusDDisk(mgt, name);
         ReplaceMachine(replacement, profile, null);
+        return true;
     }
 
     internal void EjectDisk()

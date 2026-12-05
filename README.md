@@ -122,9 +122,9 @@ input and UI adapters rather than porting WinForms.
   drives; and RZX playback are available. Tape Transport has a timeline,
   named sections, stopped-only seeking, persistent bookmarks, and saved side
   pairing. Tape audio preview is still planned.
-- **Player tools:** The eight-slot F10 Quick State Manager is available on
-  Linux with the same disk restrictions as Windows. Game Library, Poke
-  Manager, on-screen keyboard, and display filters remain planned.
+- **Player tools:** Linux has the eight-slot F10 Quick State Manager and a
+  right-click Game Library with folder search and persistent recent games.
+  Poke Manager, on-screen keyboard, and display filters remain planned.
 - **Input and diagnostics:** Controller mapping, Kempston and AMX mouse,
   and the debugger and diagnostic tools.
 

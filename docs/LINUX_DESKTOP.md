@@ -3,7 +3,7 @@
 The SDL2 frontend shares the emulator core with Windows. It supports stock
 48K, original 128K, grey +2, +2A, and +3, with keyboard input and beeper and
 AY audio. It opens tapes, snapshots, RZX recordings, and read-only disks.
-The debugger, Game Library, and joystick and mouse adapters
+The debugger and joystick and mouse adapters
 are not included. The remaining work is tracked in the
 [Linux feature parity roadmap](../README.md#roadmap).
 
@@ -15,7 +15,7 @@ requires the .NET 10 SDK specified by [global.json](../global.json).
 
 Either way, install SDL2 (for example, `libsdl2-2.0-0` on Debian 12).
 Install Zenity for the file pickers, Disk Drive, Tape
-Transport and Quick State dialogs. Without Zenity, you can still drop files
+Transport, Quick State and Game Library dialogs. Without Zenity, you can still drop files
 onto the window or open them from the command line. Dropping a disk that
 needs different hardware still requires a reset confirmation.
 
@@ -44,12 +44,31 @@ Media is opened locally.
 | F8 | Open Disk Drive to insert, replace, or eject a disk |
 | F9 | Load an SNA, Z80, or SZX snapshot, or play an RZX recording |
 | F10 | Open the paused eight-slot Quick State Manager (unavailable on +3 or with +D attached) |
+| Right-click the display | Open Game Library (source builds after 0.1.0) |
 | Shift | Caps Shift |
 | Ctrl or Alt | Symbol Shift |
 | Esc | Break |
 
 The window title shows the current model and media. The Spectrum display scales
 with the window and retains its aspect ratio.
+
+## Game Library
+
+In source builds after 0.1.0, right-click the display and choose
+**Change folder...** to point DERBY at your games. The library lists
+supported tapes, snapshots, RZX recordings and disks in that folder, but
+does not scan subfolders. Use **All games** to browse or **Search...** to
+match words in filenames regardless of case or order.
+
+Select a tape, snapshot or recording to open it. Selecting a disk opens
+Disk Drive with that image selected, so you can confirm the insertion
+and any required machine reset. The existing file pickers and hotkeys
+remain available. **Recent games** lists the last 12 distinct files
+successfully opened, most recent first, including those opened outside
+the library. Inserting a stopped tape or swapping a side does not add a
+recent entry. The folder and recents are saved in
+`$XDG_DATA_HOME/derby/game-library.json` (normally
+`~/.local/share/derby/game-library.json`).
 
 ## Tape Transport
 
@@ -60,8 +79,7 @@ The percentage follows the tape structure, not elapsed minutes. The
 position can snap to the next playable signal if it falls on metadata.
 
 Seeking leaves the tape stopped. Use **Play or resume tape** or `F5` when
-the game asks for tape input. While playback is active, stop it before
-position unchanged.
+the game asks for tape input. Stop or pause playback before seeking.
 
 While stopped, open **Bookmarks...** and choose **Add bookmark...** to name
 the current position, or select a saved bookmark to jump to it without
@@ -125,7 +143,8 @@ The smoke project exercises SDL events, BASIC input, the five ROM profiles,
 queued audio, F6-F10 routing, and read-only disks. Its scripted dialog responses
 test named sections, stopped-only seeking and cancellation, file selection,
 reset cancellation, firmware browsing, and disk swap. Separate smoke
-processes check bookmarks, side pairing, and Quick State slot persistence
+processes check bookmarks, side pairing, Game Library folder and recents,
+and Quick State slot persistence
 across restarts. The Quick State smoke test also resumes a native ROM tape
 load in the same session after switching models. These checks run
 without requiring Zenity in CI. Supply a snapshot and tape path after `--`

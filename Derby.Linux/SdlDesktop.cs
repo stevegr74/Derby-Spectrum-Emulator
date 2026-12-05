@@ -95,6 +95,9 @@ internal sealed class SdlDesktop : IDisposable
                 case Sdl.WindowEvent when input.WindowAction == Sdl.FocusLost:
                     session.ClearKeys();
                     break;
+                case Sdl.MouseButtonUp when input.MouseButton == Sdl.RightMouseButton:
+                    WithDialogs(ShowGameLibrary);
+                    break;
                 case Sdl.DropFile:
                     try
                     {
@@ -116,7 +119,7 @@ internal sealed class SdlDesktop : IDisposable
                         case 62: session.ToggleTape(); break; // F5
                         case 63: ChooseFile("Load Tape", TapeFilter, path => session.LoadTape(path, insertOnly: false)); break; // F6
                         case 64: ChooseFile("Insert or Change Tape", TapeFilter, path => session.LoadTape(path, insertOnly: true)); break; // F7
-                        case 65: WithDialogs(ShowDiskDrive); break; // F8
+                        case 65: WithDialogs(() => ShowDiskDrive()); break; // F8
                         case 66: ChooseFile("Load Snapshot or Play Recording", SnapshotFilter, session.LoadSnapshotOrRecording); break; // F9
                         case 67: WithDialogs(quickStates.Show); break; // F10
                         default: session.KeyDown(input.ScanCode, input.KeyCode); break;
@@ -136,12 +139,27 @@ internal sealed class SdlDesktop : IDisposable
             open(path);
     });
 
-    private void ShowDiskDrive()
+    private void ShowGameLibrary() => new DesktopGameLibrary(session.Library, dialogs, entry =>
+    {
+        if (entry.Kind == GameMediaKind.Disk)
+            ShowDiskDrive(entry.Path);
+        else
+            session.Load(entry.Path, ConfirmDriveReset, BrowsePlusDFirmware);
+    }).Show();
+
+    private void ShowDiskDrive(string? selectedPath = null)
     {
         const string insert = "Insert disk...", replace = "Replace disk...", eject = "Eject disk";
         string title = session.DriveLabel;
         string? disk = session.DiskName;
         string message = $"Read-only disk images.\n{(disk == null ? "No disk inserted." : disk)}";
+        if (selectedPath != null)
+        {
+            string actionLabel = disk == null ? "Insert selected disk" : "Replace with selected disk";
+            if (dialogs.ChooseAction(title, $"{message}\nSelected: {Path.GetFileName(selectedPath)}", actionLabel) == actionLabel)
+                session.InsertDisk(selectedPath, ConfirmDriveReset, BrowsePlusDFirmware);
+            return;
+        }
         string? action = disk == null ? dialogs.ChooseAction(title, message, insert)
             : dialogs.ChooseAction(title, message, replace, eject);
         if (action == eject)
@@ -169,7 +187,7 @@ internal sealed class SdlDesktop : IDisposable
         }
         catch (System.ComponentModel.Win32Exception)
         {
-            Message("Install Zenity to use the file pickers, Disk Drive, Tape Transport, and Quick State Manager.");
+            Message("Install Zenity to use the Game Library and desktop dialogs.");
         }
         catch (Exception exception) when (MediaError(exception))
         {
@@ -182,6 +200,7 @@ internal sealed class SdlDesktop : IDisposable
             or InvalidOperationException or NotSupportedException or OverflowException;
 
     private void ShowHelp() => Message(
+        "Right-click the Spectrum display to open Game Library.\n" +
         "F3 cycles 128K, 48K, +2 (Grey), +2A and +3 (resets the machine).\n" +
         "F5 plays, stops or resumes tape. Shift+F5 opens Tape Transport: timeline, named sections, bookmarks and tape sides.\n" +
         "F6 loads tape. F7 inserts or changes tape without starting it.\n" +
