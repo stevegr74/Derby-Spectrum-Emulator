@@ -90,7 +90,8 @@ namespace Derby.Tape
         ScreenLoadOverridesHeaderAddress,
         BasicContinuationAfterUsrRequiresRom,
         EmbeddedLoaderWithHeaderlessDataRequiresRom,
-        PrintUsrRequiresRom
+        PrintUsrRequiresRom,
+        BasicChannelBootstrapRequires48Basic
     }
 
     public sealed class TapeLoadPlan

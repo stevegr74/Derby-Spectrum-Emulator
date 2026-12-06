@@ -1039,6 +1039,40 @@ namespace Derby.Tests
             }
         }
 
+        [Theory]
+        [InlineData(true, true, true)]
+        [InlineData(true, false, false)]
+        [InlineData(false, true, false)]
+        public void ProtectedLineZeroChannelWrite_Uses48BasicWithoutChanging128kHardware(
+            bool pokesChannel, bool protectedStream, bool uses48Basic)
+        {
+            string romFolder = Path.Combine(AppContext.BaseDirectory, "ROMs");
+            var machine = new SpectrumMachine(SpectrumRomSet.Bundled128K(romFolder));
+            machine.Reset(SpectrumMachineModel.Spectrum128K);
+            byte[] channelPointer = [..Ascii("(("), ..Token(190), ..Ascii("23633"), ..NumberMarker(23633),
+                ..Ascii(")+256"), ..NumberMarker(256), ..Ascii("*("), ..Token(190), ..Ascii("23634"),
+                ..NumberMarker(23634), ..Ascii("))")];
+            byte[] literal = [..Ascii("32768"), ..NumberMarker(32768)];
+            byte[] program = BuildBasicProgram(
+                BuildBasicLine(0, Token(234), Ascii("BOOT")),
+                BuildBasicLine(0, Token(244), pokesChannel ? channelPointer : literal, Comma(),
+                    pokesChannel ? literal : channelPointer));
+            var blocks = new List<TapeBlock>(TapLoader.ParseBlocks(BuildTap(
+                BuildHeaderBlock(0, "BOOT", (ushort)program.Length, 0, (ushort)program.Length),
+                BuildDataBlock(program))));
+            if (protectedStream)
+                blocks.Add(TapeBlock.CreateByteStreamData([0xCA], 500, 1000, 8, 0));
+
+            TapeLoadPlan plan = TapeLoadPlanner.Create(machine, blocks);
+            Assert.Equal(uses48Basic ? TapeLoadPlanReason.BasicChannelBootstrapRequires48Basic
+                : TapeLoadPlanReason.NonCanonicalBasicProgram, plan.ReasonCode);
+            Assert.Equal(0, TapLoader.ExecutePlan(machine, "channel-loader.tap", blocks, plan).ConsumedBlockCount);
+            Assert.Equal(uses48Basic ? (byte)0x3F : (byte)0, machine.Cpu.Regs.I);
+            Assert.Equal(SpectrumMachineModel.Spectrum128K, machine.MachineModel);
+            Assert.Equal(SpectrumMachine.FrameTStates128, machine.FrameTStates);
+            Assert.False(machine.PagingLocked);
+        }
+
         [Fact]
         public void TryExecuteLoadedMountedBasicProgram_RejectsMalformedExpressionBeforeExecution()
         {

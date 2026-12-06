@@ -44,6 +44,16 @@ namespace Derby.Tape
 
             if (TapLoader.HasNonCanonicalLeadingBasicProgram(blocks, checkAutoStartLine: canStartNativeRom))
             {
+                if (canStartNativeRom && TapLoader.Use128kTapeLoadMode(machine) &&
+                    TapeExecutionEngine.ContainsElectricallyDecodedProtectedStream(blocks) &&
+                    TapLoader.LeadingLineZeroPokesCurrentChannel(blocks))
+                {
+                    return new TapeLoadPlan(
+                        TapeLoadStrategy.RomBootstrapMounted,
+                        TapeLoadPlanReason.BasicChannelBootstrapRequires48Basic,
+                        "The protected BASIC bootstrap redirects the active channel callback; start it in 48 BASIC without changing the selected hardware.");
+                }
+
                 return new TapeLoadPlan(
                     TapeLoadStrategy.RomBootstrapMounted,
                     TapeLoadPlanReason.NonCanonicalBasicProgram,
