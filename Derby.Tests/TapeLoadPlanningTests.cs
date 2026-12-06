@@ -696,17 +696,26 @@ namespace Derby.Tests
         }
 
         [Theory]
-        [InlineData(SpectrumMachineModel.Spectrum48K)]
-        [InlineData(SpectrumMachineModel.Spectrum128K)]
-        public void EmbeddedLoaderWithHeaderlessData_RetainsRomUsrContext(SpectrumMachineModel model)
+        [InlineData(SpectrumMachineModel.Spectrum48K, false)]
+        [InlineData(SpectrumMachineModel.Spectrum128K, false)]
+        [InlineData(SpectrumMachineModel.Spectrum48K, true)]
+        [InlineData(SpectrumMachineModel.Spectrum128K, true)]
+        public void EmbeddedLoaderWithHeaderlessData_RetainsRomUsrContext(SpectrumMachineModel model, bool variableRelative)
         {
-            var machine = new SpectrumMachine(Path.Combine(AppContext.BaseDirectory, "ROMs"));
+            string romFolder = Path.Combine(AppContext.BaseDirectory, "ROMs");
+            var machine = new SpectrumMachine(model == SpectrumMachineModel.Spectrum48K
+                ? SpectrumRomSet.Bundled48K(romFolder)
+                : SpectrumRomSet.Bundled128K(romFolder));
             machine.Reset(model);
 
             byte[] UsrLine(ushort address) => BuildBasicLine(10,
                 Token(249), Token(192), Ascii(address.ToString()), NumberMarker(address));
 
-            byte[] program = UsrLine((ushort)(SpectrumRomWorkspace.BasicProgramStart + UsrLine(24000).Length + 3));
+            byte[] program = variableRelative
+                ? BuildBasicLine(10, Token(249), Token(192), Ascii("(3"), NumberMarker(3), Ascii("+("),
+                    Token(190), Ascii("23627"), NumberMarker(23627), Ascii(")+256"), NumberMarker(256),
+                    Ascii("*("), Token(190), Ascii("23628"), NumberMarker(23628), Ascii("))"))
+                : UsrLine((ushort)(SpectrumRomWorkspace.BasicProgramStart + UsrLine(24000).Length + 3));
             byte[] loader =
             [
                 0x3A, 0x45, 0x5C, // LD A,(PPC): observe the current BASIC line set by the ROM.
@@ -724,10 +733,11 @@ namespace Derby.Tests
                 BuildDataBlock([0x5A])));
 
             TapeLoadPlan plan = TapeLoadPlanner.Create(machine, blocks);
-            Assert.Equal(TapeLoadPlanReason.EmbeddedLoaderWithHeaderlessDataRequiresRom, plan.ReasonCode);
+            Assert.Equal(variableRelative ? TapeLoadPlanReason.HeaderlessContinuationRequiresNativeLoad
+                : TapeLoadPlanReason.EmbeddedLoaderWithHeaderlessDataRequiresRom, plan.ReasonCode);
             TapeExecutionResult result = TapLoader.ExecutePlan(machine, "embedded-loader.tap", blocks, plan);
-            Assert.Equal(2, result.ConsumedBlockCount);
-            for (int frame = 0; frame < 1000 && machine.TapeTransportState != TapeTransportState.Ended; frame++)
+            Assert.Equal(variableRelative ? 0 : 2, result.ConsumedBlockCount);
+            for (int frame = 0; frame < 3000 && machine.TapeTransportState != TapeTransportState.Ended; frame++)
                 machine.ExecuteFrame();
 
             Assert.Equal(TapeTransportState.Ended, machine.TapeTransportState);
