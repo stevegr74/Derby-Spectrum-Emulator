@@ -192,12 +192,15 @@ namespace Derby.Tape
                         "Headerless ROM-speed data follows multiple standard files; preserve the handoff through the native ROM loader.");
                 }
 
-                if (canStartNativeRom && TapLoader.HasEmbeddedLoaderWithHeaderlessData(blocks))
+                if (canStartNativeRom && TapLoader.HasEmbeddedLoaderWithHeaderlessData(blocks, out bool usesLiveVariableAddress))
                 {
                     return new TapeLoadPlan(
                         TapeLoadStrategy.RomBootstrapMounted,
-                        TapeLoadPlanReason.EmbeddedLoaderWithHeaderlessDataRequiresRom,
-                        "BASIC calls code embedded in its own record to load headerless data; preserve the ROM USR context.");
+                        usesLiveVariableAddress ? TapeLoadPlanReason.HeaderlessContinuationRequiresNativeLoad
+                                                : TapeLoadPlanReason.EmbeddedLoaderWithHeaderlessDataRequiresRom,
+                        usesLiveVariableAddress
+                            ? "BASIC calculates an embedded loader address from the live variable area; load the program and its saved variables through the native ROM."
+                            : "BASIC calls code embedded in its own record to load headerless data; preserve the ROM USR context.");
                 }
 
                 if (!TapLoader.CanExecuteLeadingBasicProgramWithBootstrap(machine, blocks, use128kMode))

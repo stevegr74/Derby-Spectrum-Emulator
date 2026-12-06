@@ -1874,6 +1874,42 @@ namespace Derby.Tape
                 return false;
             }
 
+            internal static bool CallsUsrRelativeToVariables(byte[] data, ushort programLength, ushort autoStartLine)
+            {
+                if (programLength >= data.Length)
+                    return false;
+
+                foreach (BasicLine line in ParseLinesFromData(data, programLength))
+                {
+                    if (line.Number < autoStartLine)
+                        continue;
+                    foreach (List<string> statement in line.Statements)
+                    {
+                        if (!TryGetRandomizeUsrExpressionTokens(statement, out List<string> expression))
+                            continue;
+
+                        bool readsVarsLow = false;
+                        bool readsVarsHigh = false;
+                        for (int i = 0; i + 1 < expression.Count; i++)
+                        {
+                            if (expression[i] != "PEEK")
+                                continue;
+                            int operand = i + 1;
+                            if (expression[operand] == "(" && ++operand >= expression.Count)
+                                continue;
+                            if (!ushort.TryParse(expression[operand], out ushort address))
+                                continue;
+                            readsVarsLow |= address == VarsAddress;
+                            readsVarsHigh |= address == VarsAddress + 1;
+                            if (readsVarsLow && readsVarsHigh)
+                                return true;
+                        }
+                    }
+                }
+
+                return false;
+            }
+
             public static bool HasMachineCodeHandoffData(
                 byte[] programData,
                 ushort programLength,
