@@ -1885,26 +1885,51 @@ namespace Derby.Tape
                         continue;
                     foreach (List<string> statement in line.Statements)
                     {
-                        if (!TryGetRandomizeUsrExpressionTokens(statement, out List<string> expression))
-                            continue;
-
-                        bool readsVarsLow = false;
-                        bool readsVarsHigh = false;
-                        for (int i = 0; i + 1 < expression.Count; i++)
-                        {
-                            if (expression[i] != "PEEK")
-                                continue;
-                            int operand = i + 1;
-                            if (expression[operand] == "(" && ++operand >= expression.Count)
-                                continue;
-                            if (!ushort.TryParse(expression[operand], out ushort address))
-                                continue;
-                            readsVarsLow |= address == VarsAddress;
-                            readsVarsHigh |= address == VarsAddress + 1;
-                            if (readsVarsLow && readsVarsHigh)
-                                return true;
-                        }
+                        if (TryGetRandomizeUsrExpressionTokens(statement, out List<string> expression) &&
+                            ReadsWorkspacePointer(expression, 0, expression.Count, VarsAddress))
+                            return true;
                     }
+                }
+
+                return false;
+            }
+
+            internal static bool LineZeroPokesCurrentChannel(byte[] data, ushort programLength)
+            {
+                foreach (BasicLine line in ParseLinesFromData(data, programLength))
+                {
+                    if (line.Number != 0)
+                        break;
+                    foreach (List<string> statement in line.Statements)
+                    {
+                        if (statement.Count == 0 || statement[0] != "POKE")
+                            continue;
+                        int comma = statement.IndexOf(",");
+                        if (comma > 1 && ReadsWorkspacePointer(statement, 1, comma, CurChlAddress))
+                            return true;
+                    }
+                }
+
+                return false;
+            }
+
+            private static bool ReadsWorkspacePointer(List<string> expression, int start, int end, ushort pointer)
+            {
+                bool readsLow = false;
+                bool readsHigh = false;
+                for (int i = start; i + 1 < end; i++)
+                {
+                    if (expression[i] != "PEEK")
+                        continue;
+                    int operand = i + 1;
+                    if (expression[operand] == "(" && ++operand >= end)
+                        continue;
+                    if (!ushort.TryParse(expression[operand], out ushort address))
+                        continue;
+                    readsLow |= address == pointer;
+                    readsHigh |= address == pointer + 1;
+                    if (readsLow && readsHigh)
+                        return true;
                 }
 
                 return false;
