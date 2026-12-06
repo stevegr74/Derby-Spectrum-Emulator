@@ -200,7 +200,7 @@ that every level, control path, or hardware edge case has been tested.
 | 🟠 | Thundercats (Elite original, 48K tape) | `.tzx` | Stock 48K reaches the joystick/keyboard prompt and stops at a tape marker. Original 128K remains at the loading picture across the tested marker resume (`Thundercats (Elite, OR) 48k.tzx`) |
 | 🟠 | Thundercats (Encore) | `.tzx` | Reaches the joystick/keyboard prompt in both models, with marker stop in 48K and tape end in original 128K. Gameplay not confirmed (`Thundercats (Encore).tzx`) |
 | 🟢 | Tokyo Gang (Spanish TAP) | `.tap` | Both modes finish loading. `1` starts the first street scene with the character and countdown HUD (`Tokyo Gang (Spanish).tap`) |
-| 🔴 | Toobin' (Hit Squad tape) | `.tzx` | In both modes playback ends at the ROM/BASIC screen without the game menu; forced ROM playback did not change the outcome (`Toobin' (Hit Squad).tzx`) |
+| 🟢 | Toobin' (Hit Squad tape) | `.tzx` | The tape reaches End and starts a one-player river run in stock 48K and original 128K. Keyboard paddling changes the player's position and score compared with an idle run (`Toobin' (Hit Squad).tzx`) |
 | 🟢 | Top Gun (Hit Squad and Ocean original) | `.tzx` | Both tapes end. Enter from the options advances to the cockpit in stock 48K and original 128K (`Top Gun (Hit Squad).tzx`, `Top Gun (Ocean, OR).tzx`) |
 | 🟠 | Trantor (Go! original) | `.tzx` | Tape ends in both modes and menu input opens key definition and selects the Play icon, but sustained gameplay not confirmed (`Trantor (Go!, OR).tzx`) |
 | 🟠 | Trashman (New Generation original) | `.tzx` | Ends in both models and responds to keyboard selection with the opening briefing. Completing the first collection round not verified (`Trashman (New Generation, OR).tzx`) |
