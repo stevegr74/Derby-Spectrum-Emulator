@@ -197,8 +197,10 @@ namespace Derby.Tape
                    NextSignal() is { Kind: TapeBlockKind.Data, CanUseRomLoadTrap: false };
         }
 
-        internal static bool HasEmbeddedLoaderWithHeaderlessData(IReadOnlyList<TapeBlock> blocks)
+        internal static bool HasEmbeddedLoaderWithHeaderlessData(
+            IReadOnlyList<TapeBlock> blocks, out bool usesLiveVariableAddress)
         {
+            usesLiveVariableAddress = false;
             int index = 0;
             while (index < blocks.Count && blocks[index].Kind == TapeBlockKind.Metadata)
                 index++;
@@ -209,9 +211,7 @@ namespace Derby.Tape
                 return false;
 
             TapHeaderInfo header = ParseHeaderInfo(blocks[index]);
-            if (header.Type != ProgramType || header.AutoStartLine >= 32768 ||
-                !BasicBootstrapExecutor.CallsFixedAddressWithinProgram(
-                    program, header.ProgramLength, header.AutoStartLine))
+            if (header.Type != ProgramType || header.AutoStartLine >= 32768)
                 return false;
 
             // Only the BASIC record is headered. Its embedded code owns the
@@ -225,7 +225,10 @@ namespace Derby.Tape
                     return false;
             }
 
-            return true;
+            usesLiveVariableAddress = BasicBootstrapExecutor.CallsUsrRelativeToVariables(
+                program, header.ProgramLength, header.AutoStartLine);
+            return usesLiveVariableAddress || BasicBootstrapExecutor.CallsFixedAddressWithinProgram(
+                program, header.ProgramLength, header.AutoStartLine);
         }
 
         internal static bool LineZeroContinuationCallsFixedBasicWorkspace(IReadOnlyList<TapeBlock> blocks)
