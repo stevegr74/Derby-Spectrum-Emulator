@@ -253,6 +253,20 @@ namespace Derby.Tape
             return false;
         }
 
+        internal static bool LeadingLineZeroPokesCurrentChannel(IReadOnlyList<TapeBlock> blocks)
+        {
+            int index = 0;
+            while (index < blocks.Count && blocks[index].Kind == TapeBlockKind.Metadata)
+                index++;
+            if (index + 1 >= blocks.Count || !IsStandardHeaderBlock(blocks[index]) ||
+                blocks[index + 1].Payload is not byte[] program)
+                return false;
+
+            TapHeaderInfo header = ParseHeaderInfo(blocks[index]);
+            return header.Type == ProgramType && header.AutoStartLine == 0 &&
+                   BasicBootstrapExecutor.LineZeroPokesCurrentChannel(program, header.ProgramLength);
+        }
+
         internal static TapBootstrapResult StartNativeRomTapeLoader(
             SpectrumMachine machine,
             string displayName,

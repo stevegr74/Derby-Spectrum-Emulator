@@ -114,8 +114,8 @@ that every level, control path, or hardware edge case has been tested.
 | 🟢 | Marsport | `.tzx` | Ends in both modes and the entry option opens the first corridor with responsive keyboard actions (`Marsport.tzx`) |
 | 🟢 | MASK II (Gremlin original) | `.tzx` | In 48K and 128K, the tape stops at its explicit marker and the controls menu accepts input into the mission briefings. Mission gameplay was not checked (`Mask II (Gremlin, OR).tzx`) |
 | 🟢 | Match Day II (original and Hit Squad releases) | `.tzx` | Both releases reach their stable joystick-selection menus |
-| 🟢 | Mikie (Hit Squad) | `.tzx` | Ends in both modes; keyboard selection reaches the start transition in 48K and active classroom gameplay in original 128K (`Mikie (Hit Squad).tzx`) |
-| 🟠 | Mikie (Imagine original) | `.tzx` | 48K completes loading and reaches the start transition after control selection. Original 128K drops into BASIC before gameplay (`Mikie (Imagine, OR).tzx`) |
+| 🟢 | Mikie (Hit Squad) | `.tzx` | Tape reaches End and Interface II movement works in the first classroom in stock 48K and original 128K (`Mikie (Hit Squad).tzx`) |
+| 🟢 | Mikie (Imagine original) | `.tzx` | Tape reaches End and Interface II movement works in the first classroom in stock 48K and original 128K. On 128K, the loader starts in 48 BASIC without changing 128K timing or paging (`Mikie (Imagine, OR).tzx`) |
 | 🟢 | Milk Race (Mastertronic original) | `.tzx` | Ends in both modes. Keyboard input advances past the route map into the timed cyclist race (`Milk Race (Mastertronic, OR).tzx`) |
 | 🟢 | Movie | `.tzx` | Tape ends in stock 48K. The intro advances into the opening isometric room with the player and action HUD (`Movie.tzx`) |
 | 🟢 | Mugsy | `.tzx` | Both recordings end in stock 48K and advance through the interactive comic to the financial report. Revenge Side B is the original Mugsy, included as a bonus (`Mugsy.tzx`, `Mugsy's Revenge - Side B.tzx`) |

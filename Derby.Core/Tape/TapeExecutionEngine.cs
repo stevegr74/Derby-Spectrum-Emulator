@@ -57,6 +57,7 @@ namespace Derby.Tape
                     bool requiresNativeRomLoader =
                         plan.ReasonCode is TapeLoadPlanReason.InconsistentStandardBasicPair or
                             TapeLoadPlanReason.NonCanonicalBasicProgram or
+                            TapeLoadPlanReason.BasicChannelBootstrapRequires48Basic or
                             TapeLoadPlanReason.CodeLoadReplacesRomWorkspace or
                             TapeLoadPlanReason.LeadingCodeRequiresNativeLoad or
                             TapeLoadPlanReason.CodeLoadOverlapsBootstrapStack or
@@ -80,7 +81,8 @@ namespace Derby.Tape
                             nonRomTimingDivisor,
                             loadableTimingDivisor,
                             initialEarLevelHigh,
-                            use48Basic: plan.ReasonCode == TapeLoadPlanReason.CodeLoadReplacesRomWorkspace ||
+                            use48Basic: plan.ReasonCode is TapeLoadPlanReason.CodeLoadReplacesRomWorkspace or
+                                TapeLoadPlanReason.BasicChannelBootstrapRequires48Basic ||
                                 (plan.ReasonCode == TapeLoadPlanReason.LineZeroContinuationRequiresNativeLoad &&
                                  TapLoader.LineZeroContinuationCallsFixedBasicWorkspace(blocks)),
                             loadCode: plan.ReasonCode == TapeLoadPlanReason.LeadingCodeRequiresNativeLoad)
