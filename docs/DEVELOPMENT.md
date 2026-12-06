@@ -133,13 +133,16 @@ dotnet test Derby.sln
 ```
 
 [CI](../.github/workflows/ci.yml) builds the Windows solution, runs both test
-projects, runs ZEXDOC and ZEXALL, and retains TRX test results. Core regressions
+projects, and retains TRX test results. Core regressions
 cover CPU instructions and bus cycles, paging, ULA timing and raster output,
 audio, snapshots, and tape state transitions. Windows tests cover host
 lifecycle, input, and dialog workflows.
 
 The Windows job always runs for pushes to `master` and pull requests targeting
 it. The `build-test-and-cpu-compliance` check is required on `master`.
+ZEXDOC and ZEXALL run when the diff touches `Derby.Core/Z80/`, excluding the
+disassembler and its instruction listing type. Manual runs check the selected
+commit against its parent; if Git cannot establish the diff, compliance runs.
 CI also runs the [Linux smoke checks](LINUX_DESKTOP.md#smoke-check) when the
 Linux frontend, the shared core, bundled ROMs, or build/CI configuration
 changes. Manual workflow runs include both platforms.
