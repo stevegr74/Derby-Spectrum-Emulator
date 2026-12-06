@@ -107,7 +107,7 @@ reached on tested releases, including games, raster demos, and audio demos.
 | [Derby.ManualHarness](Derby.ManualHarness/) and [Derby.Z80Compliance](Derby.Z80Compliance/) | Headless diagnostics and CPU compliance |
 
 Run `dotnet test` on Windows. CI builds the solution, runs both test projects,
-and checks ZEXDOC and ZEXALL. Those suites test CPU behaviour, not full
+and runs ZEXDOC and ZEXALL when the CPU core changes. Those suites test CPU behaviour, not full
 machine timing. See the [solution tree](docs/DEVELOPMENT.md#solution-tree)
 and [developer workflow](docs/DEVELOPMENT.md#build-and-run) for build commands,
 diagnostic examples, and timing validation.
