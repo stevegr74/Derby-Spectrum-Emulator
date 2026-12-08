@@ -143,6 +143,12 @@ Right-click the emulator and choose **Game Library**, just above the tape contro
 
 With **Digital**, the enhanced modes use pixel-art scaling rather than smoothing the image as a photograph.
 
+### Display Palette
+
+On Windows, choose **F4 - Display > Palette > Soft Colour** for softer, less
+saturated colours. The palette is separate from the display filter and works
+with Digital or CRT filters. **Original** is the startup default.
+
 ### Display Filter
 
 Press `Shift+F4` to cycle the filters, or choose one directly from
@@ -161,6 +167,20 @@ PAL TV's colour spread and cyan highlight were tuned using the composite photo
 of the original 128K ROM menu in [Paul Farrow's video lead guide, page 11](https://mts.speccy.cz/doc/128_rgb.pdf#page=11).
 The photograph is a reference for relative contrast and edge softness, not a
 calibrated capture of every Spectrum colour. Digital does not use this tuning.
+
+### Windows Frame Pacing
+
+The Windows frontend redraws as emulated frames complete. During normal-speed
+emulation on the primary monitor, DERBY can align redraws to the Windows
+compositor when it reports a suitable refresh rate, roughly 72 Hz or higher.
+This works with every Spectrum model, display size, filter and palette. It does
+not change the Spectrum's frame rate or blend successive frames.
+
+On a secondary monitor, at 60 Hz, or when compositor timing is unavailable,
+DERBY still redraws on completed frames without aligning them to the compositor.
+Turbo tape loading also bypasses compositor pacing and limits display updates.
+Windows refresh timing can still make individual frames stay visible for
+different lengths of time, even when the Spectrum runs at its expected rate.
 
 ### Status Overlay
 
