@@ -51,7 +51,8 @@ from the desktop downloads.
 These features and shortcuts describe the Windows frontend.
 
 - Beam-aware video, including timed border and screen-bank changes; Digital,
-  Soft CRT, and PAL TV display filters.
+  Soft CRT, and PAL TV display filters; an optional Soft Colour palette; and
+  [Windows compositor pacing](docs/USER_GUIDE.md#windows-frame-pacing) on supported displays.
 - Clock-driven beeper and AY audio.
 - Searchable local Game Library with persistent recents. Tape Transport adds
   named sections, bookmarks, saved side pairing, and stopped scrubbing with

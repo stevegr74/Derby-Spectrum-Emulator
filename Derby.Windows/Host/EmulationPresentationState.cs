@@ -9,18 +9,19 @@ namespace Derby
         private UlaFrame? ulaFrame;
         private bool flashPhase;
         private bool isDiskAccessActive;
-        private bool hasValue;
+        private long version;
+        private long notBefore;
 
         public bool HasValue
         {
             get
             {
                 lock (sync)
-                    return hasValue;
+                    return version != 0;
             }
         }
 
-        public void Publish(SpectrumMachine machine)
+        public void Publish(SpectrumMachine machine, long notBefore = 0)
         {
             if (machine == null)
                 throw new ArgumentNullException(nameof(machine));
@@ -34,15 +35,18 @@ namespace Derby
                 ulaFrame = machine.LastCompletedUlaFrame;
                 flashPhase = machine.FlashPhase;
                 isDiskAccessActive = machine.IsDiskAccessActive;
-                hasValue = true;
+                this.notBefore = notBefore;
+                version++;
             }
         }
 
-        public bool TryCapture(out EmulationPresentationSnapshot snapshot)
+        public bool TryCapture(out EmulationPresentationSnapshot snapshot) => TryCaptureAfter(0, out snapshot);
+
+        public bool TryCaptureAfter(long lastVersion, out EmulationPresentationSnapshot snapshot, long now = long.MaxValue)
         {
             lock (sync)
             {
-                if (!hasValue)
+                if (version <= lastVersion || notBefore > now)
                 {
                     snapshot = default;
                     return false;
@@ -54,7 +58,9 @@ namespace Derby
                     borderFrame,
                     ulaFrame,
                     flashPhase,
-                    isDiskAccessActive);
+                    isDiskAccessActive,
+                    version,
+                    notBefore);
                 return true;
             }
         }
@@ -66,5 +72,7 @@ namespace Derby
         BorderFrame? BorderFrame,
         UlaFrame? UlaFrame,
         bool FlashPhase,
-        bool IsDiskAccessActive = false);
+        bool IsDiskAccessActive = false,
+        long Version = 0,
+        long NotBefore = 0);
 }

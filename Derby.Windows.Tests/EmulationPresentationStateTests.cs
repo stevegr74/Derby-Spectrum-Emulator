@@ -38,6 +38,39 @@ namespace Derby.Tests
             Assert.False(state.TryCapture(out _));
         }
 
+        [Fact]
+        public void CaptureAfter_ReturnsEachNewPublicationWithoutRepeatingThePreviousOne()
+        {
+            string romFolder = CreateRomFolder();
+            try
+            {
+                var machine = new SpectrumMachine(romFolder);
+                var state = new EmulationPresentationState();
+                long lastVersion = 0;
+
+                foreach (byte phase in new byte[] { 0x55, 0xAA, 0x55, 0xAA })
+                {
+                    machine.PokeMemory(0x4000, phase);
+                    state.Publish(machine, notBefore: 100);
+
+                    Assert.False(state.TryCaptureAfter(lastVersion, out _, now: 99));
+                    Assert.True(state.TryCaptureAfter(lastVersion, out var frame, now: 100));
+                    Assert.Equal(phase, frame.ScreenBankData[0]);
+                    Assert.True(frame.Version > lastVersion);
+                    Assert.False(state.TryCaptureAfter(frame.Version, out _));
+                    lastVersion = frame.Version;
+                }
+
+                // A forced redraw may still use the latest published image.
+                Assert.True(state.TryCapture(out var forcedRedraw));
+                Assert.Equal(lastVersion, forcedRedraw.Version);
+            }
+            finally
+            {
+                Directory.Delete(romFolder, true);
+            }
+        }
+
         private static string CreateRomFolder()
         {
             string folder = Path.Combine(Path.GetTempPath(), "SpectrumPresentation-" + Guid.NewGuid());

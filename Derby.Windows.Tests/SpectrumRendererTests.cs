@@ -6,6 +6,25 @@ namespace Derby.Tests
     public class SpectrumRendererTests
     {
         [Fact]
+        public void SoftColour_ChangesNormalAndBrightColoursWithoutChangingOriginal()
+        {
+            var original = new SpectrumFrameBuffer();
+            var soft = SpectrumDisplayPalettes.CreateSoftColourFrameBuffer();
+            var screen = new byte[0x1B00];
+            screen[0] = 0xFF;
+            screen[0x1800] = 0x42;
+            int firstPixel = SpectrumMachine.BorderTopHeight * SpectrumFrameBuffer.Width + SpectrumMachine.BorderLeftWidth;
+
+            original.Render(screen, borderColor: 1, flashPhase: false);
+            soft.Render(screen, borderColor: 1, flashPhase: false);
+
+            Assert.Equal(0xFF0000D7u, original.Pixels.Span[0]);
+            Assert.Equal(0xFFFF0000u, original.Pixels.Span[firstPixel]);
+            Assert.Equal(0xFF2838C8u, soft.Pixels.Span[0]);
+            Assert.Equal(0xFFFF4938u, soft.Pixels.Span[firstPixel]);
+        }
+
+        [Fact]
         public void FrameBuffer_RendersBorderAndFlashWithoutSystemDrawing()
         {
             byte[] screenRam = new byte[0x1B00];
