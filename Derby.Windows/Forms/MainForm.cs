@@ -34,17 +34,24 @@ namespace Derby
         private long lastStatsTicks;
         private readonly System.Diagnostics.Stopwatch frameClock = System.Diagnostics.Stopwatch.StartNew();
         private long lastSchedulerTicks;
-        private long lastPresentationTicks;
+        private long lastTurboPresentationTicks;
+        private long lastPresentedVersion;
+        private long presentationNotBefore;
+        private bool notificationPending;
+        private volatile bool useCompositionPacing;
+        private int presentationQueued;
         private double accumulatedEmulationTStates;
         private int currentTurboTapeLoadFactor = TurboTapeLoadFactor;
         private const int MaxCatchUpFramesPerTick = 2;
-        private const int PresentationFramesPerSecond = 50;
-        private static readonly long PresentationIntervalTicks =
-            System.Diagnostics.Stopwatch.Frequency / PresentationFramesPerSecond;
+        private static readonly long TurboPresentationIntervalTicks =
+            System.Diagnostics.Stopwatch.Frequency / 50;
         private readonly Bitmap screenBitmap = new Bitmap(SpectrumMachine.ScreenWidth, SpectrumMachine.ScreenHeight, PixelFormat.Format32bppArgb);
         private readonly Bitmap enhanced2xBitmap = new Bitmap(SpectrumMachine.ScreenWidth * 2, SpectrumMachine.ScreenHeight * 2, PixelFormat.Format32bppArgb);
         private readonly Bitmap enhanced3xBitmap = new Bitmap(SpectrumMachine.ScreenWidth * 3, SpectrumMachine.ScreenHeight * 3, PixelFormat.Format32bppArgb);
         private readonly SpectrumFrameBuffer presentationFrameBuffer = new SpectrumFrameBuffer();
+        private readonly SpectrumFrameBuffer softColourFrameBuffer = SpectrumDisplayPalettes.CreateSoftColourFrameBuffer();
+        private readonly ToolStripMenuItem originalPaletteMenuItem = new("Original") { Checked = true };
+        private readonly ToolStripMenuItem softColourPaletteMenuItem = new("Soft Colour");
         private readonly System.Windows.Forms.Timer frameTimer = new System.Windows.Forms.Timer { Interval = 1 };
         private readonly PictureBox screenBox = new PictureBox
         {
@@ -154,6 +161,8 @@ namespace Derby
             MaximizeBox = false;
             Controls.Add(screenBox);
             Shown += (_, _) => LoadQuickStateArchive();
+            Shown += (_, _) => UpdateCompositionOutput();
+            LocationChanged += (_, _) => UpdateCompositionOutput();
 
             romFolder = Path.Combine(AppContext.BaseDirectory, "ROMs");
             bundled128RomSet = SpectrumRomSet.Bundled128K(romFolder);
@@ -173,7 +182,6 @@ namespace Derby
             InitializePerformanceDiagnostics();
             long now = frameClock.ElapsedTicks;
             lastSchedulerTicks = now;
-            lastPresentationTicks = now;
             accumulatedEmulationTStates = 0;
             PublishPresentationState();
             emulationLoop.Start(EmulationLoop);
@@ -226,6 +234,11 @@ namespace Derby
             AddDisplayFilter("Soft CRT with Mask", SpectrumDisplayFilter.SoftCrtWithMask);
             AddDisplayFilter("PAL TV", SpectrumDisplayFilter.PalTv);
             displayMenuItem.DropDownItems.Add(filterMenu);
+            var paletteMenu = new ToolStripMenuItem("Palette");
+            originalPaletteMenuItem.Click += (_, _) => SelectDisplayPalette(softColour: false);
+            softColourPaletteMenuItem.Click += (_, _) => SelectDisplayPalette(softColour: true);
+            paletteMenu.DropDownItems.AddRange([originalPaletteMenuItem, softColourPaletteMenuItem]);
+            displayMenuItem.DropDownItems.Add(paletteMenu);
             displayContextMenu.Items.Add(new ToolStripSeparator());
             displayContextMenu.Items.Add("Game Library", null, (_, _) => OpenGameLibrary());
             displayContextMenu.Items.Add(new ToolStripSeparator());
@@ -288,7 +301,7 @@ namespace Derby
             }
 
             ApplyDisplayMode(mode);
-            PresentCurrentMachineFrame(frameClock.ElapsedTicks + PresentationIntervalTicks);
+            PresentCurrentMachineFrame(frameClock.ElapsedTicks, force: true);
             screenBox.Focus();
         }
 
@@ -305,6 +318,14 @@ namespace Derby
             displayFilter = filter;
             foreach (var (value, item) in displayFilterItems)
                 item.Checked = value == filter;
+            PresentCurrentMachineFrame(frameClock.ElapsedTicks, force: true);
+            screenBox.Focus();
+        }
+
+        private void SelectDisplayPalette(bool softColour)
+        {
+            originalPaletteMenuItem.Checked = !softColour;
+            softColourPaletteMenuItem.Checked = softColour;
             PresentCurrentMachineFrame(frameClock.ElapsedTicks, force: true);
             screenBox.Focus();
         }
@@ -363,7 +384,7 @@ namespace Derby
                 tapeTransportOverlay.Show(state, markerStop, frameClock.ElapsedTicks);
 
             UpdateTapeTransportMenuItem();
-            PresentCurrentMachineFrame(frameClock.ElapsedTicks + PresentationIntervalTicks);
+            PresentCurrentMachineFrame(frameClock.ElapsedTicks, force: true);
             screenBox.Focus();
         }
 
@@ -715,10 +736,16 @@ namespace Derby
         {
             try
             {
+                using var idleWait = new EmulationIdleWait();
+                var pacer = new WindowsCompositionPacer();
                 while (!cancellationToken.IsCancellationRequested)
                 {
                     if (emulationLoop.WaitWhilePaused(cancellationToken))
+                    {
+                        pacer.Reset();
+                        notificationPending = false;
                         continue;
+                    }
                     long tickStartTicks = frameClock.ElapsedTicks;
                     List<AudioFrame>? completedFramesToSubmit = null;
                     int completedFrames = 0;
@@ -763,20 +790,25 @@ namespace Derby
                                 PollJoystick(activeMachine);
                                 bool executeWholeFrame = activeMachine.HasMountedTape && tStatesBudget >= activeMachine.FrameTStates;
                                 int executedSliceTStates;
+                                int framesThisSlice;
                                 if (executeWholeFrame)
                                 {
                                     int frameBudget = activeMachine.FrameTStates;
                                     int frameCountBefore = activeMachine.FrameCount;
                                     activeMachine.ExecuteFrame();
-                                    completedFrames += activeMachine.FrameCount - frameCountBefore;
+                                    framesThisSlice = activeMachine.FrameCount - frameCountBefore;
                                     executedSliceTStates = frameBudget;
                                 }
                                 else
                                 {
                                     int tStatesPerSlice = Math.Max(1, activeMachine.CurrentCpuClockHz / 1000 * InputPollingSliceMilliseconds);
                                     int sliceBudget = Math.Min(tStatesBudget, tStatesPerSlice);
-                                    completedFrames += activeMachine.ExecuteTimeSlice(sliceBudget, out executedSliceTStates);
+                                    framesThisSlice = activeMachine.ExecuteTimeSlice(sliceBudget, out executedSliceTStates);
                                 }
+
+                                completedFrames += framesThisSlice;
+                                if (framesThisSlice > 0)
+                                    PublishCompletedFrame(activeMachine, speedMultiplier, pacer);
 
                                 actualExecutedTStates += executedSliceTStates;
                                 inputEmulatedTStates += (ulong)Math.Max(0, executedSliceTStates);
@@ -819,9 +851,7 @@ namespace Derby
                         executeSliceMilliseconds = (frameClock.ElapsedTicks - executeStartTicks) * 1000.0 / System.Diagnostics.Stopwatch.Frequency;
                     }
 
-                    if (completedFrames > 0 || !presentationState.HasValue)
-                        PublishPresentationState(activeMachine);
-
+                    TryQueuePresentation();
                     UpdateTurboTapeLoadFactor(activeMachine, tickStartTicks, frameClock.ElapsedTicks);
                     RecordPerformanceSample(frameClock.ElapsedTicks, completedFrames, presentedFrame, executeSliceMilliseconds, audioSubmitMilliseconds, 0, 0);
 
@@ -837,7 +867,7 @@ namespace Derby
                         RecordPerformanceSample(frameClock.ElapsedTicks, 0, false, 0, audioSubmitMilliseconds, 0, 0);
                     }
 
-                    Thread.Sleep(1);
+                    idleWait.Wait();
                 }
             }
             catch (Exception ex)
@@ -907,7 +937,7 @@ namespace Derby
                 {
                     long now = frameClock.ElapsedTicks;
                     lastSchedulerTicks = now;
-                    lastPresentationTicks = now;
+                    Volatile.Write(ref presentationNotBefore, 0);
                     if (!IsDisposed)
                         frameTimer.Start();
                 });
@@ -938,14 +968,63 @@ namespace Derby
             presentationState.Publish(sourceMachine);
         }
 
-        private void PresentCurrentMachineFrame(long now, bool force = false)
+        private void UpdateCompositionOutput()
         {
-            if (force)
-                lastPresentationTicks = now;
-            else if (!ShouldPresentFrame(now))
+            // DWM's clock is for the primary display, not necessarily the monitor containing this window.
+            useCompositionPacing = IsHandleCreated && Screen.FromControl(this).Primary;
+        }
+
+        private void PublishCompletedFrame(SpectrumMachine sourceMachine, int speedMultiplier, WindowsCompositionPacer pacer)
+        {
+            if (speedMultiplier > 1)
+            {
+                long now = frameClock.ElapsedTicks;
+                if (now - lastTurboPresentationTicks < TurboPresentationIntervalTicks)
+                    return;
+                lastTurboPresentationTicks = now;
+            }
+
+            long deadline = 0;
+            if (speedMultiplier == 1 && useCompositionPacing)
+                deadline = pacer.Schedule(sourceMachine.FrameCount,
+                    (double)sourceMachine.FrameTStates * System.Diagnostics.Stopwatch.Frequency / sourceMachine.CurrentCpuClockHz,
+                    System.Diagnostics.Stopwatch.GetTimestamp());
+            else
+                pacer.Reset();
+
+            Volatile.Write(ref presentationNotBefore, deadline);
+            presentationState.Publish(sourceMachine, deadline);
+            notificationPending = true;
+        }
+
+        private void TryQueuePresentation()
+        {
+            if (!notificationPending || System.Diagnostics.Stopwatch.GetTimestamp() < Volatile.Read(ref presentationNotBefore))
+                return;
+            notificationPending = false;
+            if (!IsHandleCreated || Interlocked.Exchange(ref presentationQueued, 1) != 0)
                 return;
 
-            if (!presentationState.TryCapture(out EmulationPresentationSnapshot snapshot))
+            // Keep at most one redraw posted if the UI falls behind.
+            try
+            {
+                BeginInvoke((Action)(() =>
+                {
+                    Interlocked.Exchange(ref presentationQueued, 0);
+                    if (frameTimer.Enabled)
+                        FrameTimer_Tick(this, EventArgs.Empty);
+                }));
+            }
+            catch (InvalidOperationException) when (!IsHandleCreated || IsDisposed || Disposing)
+            {
+                Interlocked.Exchange(ref presentationQueued, 0);
+            }
+        }
+
+        private void PresentCurrentMachineFrame(long now, bool force = false)
+        {
+            if (!presentationState.TryCaptureAfter(force ? 0 : lastPresentedVersion, out EmulationPresentationSnapshot snapshot,
+                    force ? long.MaxValue : System.Diagnostics.Stopwatch.GetTimestamp()))
                 return;
 
             byte[] screenBankCopy = snapshot.ScreenBankData;
@@ -953,20 +1032,21 @@ namespace Derby
             BorderFrame? borderFrame = snapshot.BorderFrame;
             UlaFrame? ulaFrame = snapshot.UlaFrame;
             bool flashPhase = snapshot.FlashPhase;
+            SpectrumFrameBuffer frameBuffer = softColourPaletteMenuItem.Checked ? softColourFrameBuffer : presentationFrameBuffer;
 
             long renderStartTicks = frameClock.ElapsedTicks;
             if (borderFrame == null)
-                presentationFrameBuffer.Render(screenBankCopy, borderColor, flashPhase);
+                frameBuffer.Render(screenBankCopy, borderColor, flashPhase);
             else if (ulaFrame != null)
-                presentationFrameBuffer.Render(ulaFrame, flashPhase);
+                frameBuffer.Render(ulaFrame, flashPhase);
             else
-                presentationFrameBuffer.Render(screenBankCopy, borderFrame, flashPhase);
+                frameBuffer.Render(screenBankCopy, borderFrame, flashPhase);
             SpectrumDisplayLayout layout = SpectrumDisplayModes.GetLayout(displayMode);
             Bitmap presentationBitmap = GetPresentationBitmap(displayMode);
             if (layout.Scale == 1 && displayFilter == SpectrumDisplayFilter.Digital)
-                SpectrumRenderer.RenderToBitmap(presentationBitmap, presentationFrameBuffer);
+                SpectrumRenderer.RenderToBitmap(presentationBitmap, frameBuffer);
             else
-                SpectrumRenderer.RenderScaledToBitmap(presentationBitmap, presentationFrameBuffer, layout.Scale, displayFilter);
+                SpectrumRenderer.RenderScaledToBitmap(presentationBitmap, frameBuffer, layout.Scale, displayFilter);
             tapeTransportOverlay.Draw(presentationBitmap, layout.Scale, now);
             if (snapshot.IsDiskAccessActive)
                 DrawDiskActivity(presentationBitmap, layout.Scale);
@@ -982,7 +1062,10 @@ namespace Derby
             debugDumpSavedOverlay.Draw(presentationBitmap, layout.Scale, now, mouseCaptured);
             long renderEndTicks = frameClock.ElapsedTicks;
 
+            lastPresentedVersion = snapshot.Version;
             screenBox.Image = presentationBitmap;
+            if (!force && snapshot.NotBefore != 0)
+                screenBox.Update();
             framesRenderedThisSecond++;
 
             RecordPerformanceSample(
@@ -1002,7 +1085,8 @@ namespace Derby
             {
                 selectedMachineModel = machine.MachineModel;
                 lastSchedulerTicks = now;
-                lastPresentationTicks = now;
+                lastTurboPresentationTicks = 0;
+                Volatile.Write(ref presentationNotBefore, 0);
                 accumulatedEmulationTStates = 0;
                 currentTurboTapeLoadFactor = TurboTapeLoadFactor;
                 tapeTurboPlaybackPolicy.Reset();
@@ -1020,17 +1104,6 @@ namespace Derby
             UpdateMachineModelMenuItems();
             UpdateWindowTitle();
             UpdateTapeTransportMenuItem();
-        }
-
-        private bool ShouldPresentFrame(long nowTicks)
-        {
-            if (nowTicks - lastPresentationTicks < PresentationIntervalTicks)
-                return false;
-
-            long elapsed = nowTicks - lastPresentationTicks;
-            long intervals = Math.Max(1, elapsed / PresentationIntervalTicks);
-            lastPresentationTicks += intervals * PresentationIntervalTicks;
-            return true;
         }
 
         private void RecreateAudioPipeline()
