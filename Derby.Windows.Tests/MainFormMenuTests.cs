@@ -113,8 +113,19 @@ namespace Derby.Tests
                     var filters = filter.DropDownItems.OfType<ToolStripMenuItem>().ToArray();
                     Assert.Equal(["Digital", "Soft CRT", "Soft CRT with Mask", "PAL TV"], filters.Select(item => item.Text));
                     Assert.True(filters[0].Checked);
+                    var palettes = sizes.DropDownItems.OfType<ToolStripMenuItem>().Single(item => item.Text == "Palette")
+                        .DropDownItems.OfType<ToolStripMenuItem>().ToArray();
+                    Assert.Equal(["Original", "Soft Colour"], palettes.Select(item => item.Text));
+                    Assert.True(palettes[0].Checked);
+                    palettes[1].PerformClick();
+                    Assert.Same(palettes[1], Assert.Single(palettes, item => item.Checked));
+                    Assert.True(filters[0].Checked);
                     var sizeBefore = form.ClientSize;
                     filters[3].PerformClick();
+                    Assert.True(filters[3].Checked);
+                    Assert.True(palettes[1].Checked);
+                    palettes[0].PerformClick();
+                    Assert.Same(palettes[0], Assert.Single(palettes, item => item.Checked));
                     Assert.True(filters[3].Checked);
                     Assert.False(filters[0].Checked);
                     Assert.Equal(sizeBefore, form.ClientSize);

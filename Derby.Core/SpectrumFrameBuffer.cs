@@ -20,6 +20,20 @@ namespace Derby
         public const int Height = SpectrumMachine.ScreenHeight;
 
         private readonly uint[] pixels = new uint[Width * Height];
+        private readonly uint[] normalPalette = NormalPalette;
+        private readonly uint[] brightPalette = BrightPalette;
+
+        public SpectrumFrameBuffer()
+        {
+        }
+
+        public SpectrumFrameBuffer(ReadOnlySpan<uint> normalColors, ReadOnlySpan<uint> brightColors)
+        {
+            if (normalColors.Length != 8 || brightColors.Length != 8)
+                throw new ArgumentException("Each palette must contain eight colours.");
+            normalPalette = normalColors.ToArray();
+            brightPalette = brightColors.ToArray();
+        }
 
         public ReadOnlyMemory<uint> Pixels => pixels;
 
@@ -89,8 +103,9 @@ namespace Derby
             if ((attr & 0x80) != 0 && flashPhase)
                 (ink, paper) = (paper, ink);
 
-            uint inkArgb = GetSpectrumColorArgb(ink, (attr & 0x40) != 0);
-            uint paperArgb = GetSpectrumColorArgb(paper, (attr & 0x40) != 0);
+            uint[] palette = (attr & 0x40) != 0 ? brightPalette : normalPalette;
+            uint inkArgb = palette[ink];
+            uint paperArgb = palette[paper];
 
             pixels[pixelIndex + 0] = (pixelByte & 0x80) != 0 ? inkArgb : paperArgb;
             pixels[pixelIndex + 1] = (pixelByte & 0x40) != 0 ? inkArgb : paperArgb;
@@ -104,33 +119,33 @@ namespace Derby
 
         private void RenderBorder(BorderFrame borderFrame)
         {
+            IReadOnlyList<BorderEvent> events = borderFrame.Events;
+            if (events.Count == 0)
+            {
+                pixels.AsSpan().Fill(normalPalette[borderFrame.InitialColor & 7]);
+                return;
+            }
+
             UlaTimingProfile timing = UlaTimingProfile.ForFrameLength(borderFrame.FrameTStates);
             int firstVisibleTState = timing.VisibleDisplayStartTState -
                                      (SpectrumMachine.BorderTopHeight * timing.LineTStates) -
                                      (SpectrumMachine.BorderLeftWidth / 2);
             int eventIndex = 0;
             int color = borderFrame.InitialColor;
-            IReadOnlyList<BorderEvent> events = borderFrame.Events;
-
             for (int y = 0; y < Height; y++)
             {
                 int rowOffset = y * Width;
-                for (int x = 0; x < Width; x++)
+                int borderLatchTState = firstVisibleTState + y * timing.LineTStates + timing.BorderLatchLeadTStates;
+                // One colour latch covers eight pixels at two pixels per T-state.
+                for (int x = 0; x < Width; x += 8, borderLatchTState += 4)
                 {
-                    // The visible raster advances at two pixels per T-state. Border
-                    // colour is latched for each eight-pixel output group, while the
-                    // horizontal flyback remains outside the cropped host image.
-                    int outputGroupTState = firstVisibleTState +
-                                            (y * timing.LineTStates) +
-                                            ((x / 8) * 4);
-                    int borderLatchTState = outputGroupTState + timing.BorderLatchLeadTStates;
                     while (eventIndex < events.Count && events[eventIndex].TStateOffset <= borderLatchTState)
                     {
                         color = events[eventIndex].Color;
                         eventIndex++;
                     }
 
-                    pixels[rowOffset + x] = GetSpectrumColorArgb(color, bright: false);
+                    pixels.AsSpan(rowOffset + x, 8).Fill(normalPalette[color & 7]);
                 }
             }
         }

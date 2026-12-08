@@ -27,6 +27,12 @@ namespace Derby
                 ("Shift+F12", "Open Debug Dumps to view saved files or locate them in Explorer"),
                 ("Shift+F10", "Open the emulator menu. Right-click or press the Menu key to open it too.")
             ]),
+            new("Display",
+            [
+                ("Display Filter", "Choose Digital, Soft CRT, Soft CRT with Mask, or PAL TV from F4 - Display."),
+                ("Palette", "Choose Original or Soft Colour from F4 - Display. It works with any filter."),
+                ("Frame pacing", "Uses the Windows compositor at normal speed on supported high-refresh primary displays.")
+            ]),
             new("Game Library",
             [
                 ("Game Library", "Open from the right-click menu. Emulation pauses."),

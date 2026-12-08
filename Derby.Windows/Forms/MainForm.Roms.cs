@@ -79,7 +79,7 @@ namespace Derby
 
             UpdateMachineModelMenuItems();
             SuppressSpectrumHostInputForMilliseconds(PostLoadInputSuppressionMilliseconds);
-            PresentCurrentMachineFrame(frameClock.ElapsedTicks + PresentationIntervalTicks);
+            PresentCurrentMachineFrame(frameClock.ElapsedTicks, force: true);
             screenBox.Focus();
         }
     }
