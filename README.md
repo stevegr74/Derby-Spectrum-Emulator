@@ -133,6 +133,14 @@ input and UI adapters rather than porting WinForms.
 single touch joystick with Fire. Select Kempston, Cursor or one of the two
 Sinclair mappings. See the [Web Player guide](docs/WEB_PLAYER.md#touch-joystick).
 
+| Milestone | Planned work |
+| --- | --- |
+| 38 | [Documentation corrections from the audit](docs/ROADMAP.md#milestone-38---documentation-corrections) |
+| 39 | [Independent ULA, ASIC, and raster diagnostics](docs/ROADMAP.md#milestone-39---ula-asic-and-raster-validation) |
+| 40 | [Tape waveform and EAR timing validation](docs/ROADMAP.md#milestone-40---tape-waveform-and-ear-validation) |
+| 41 | [AY and beeper validation](docs/ROADMAP.md#milestone-41---ay-and-beeper-validation) |
+| 42 | [Read-only disk controller validation](docs/ROADMAP.md#milestone-42---read-only-disk-controller-validation) |
+
 Other planned work includes broader +D compatibility, more game and demo
 validation, PAL TV calibration across the full colour range, and an optional
 artwork grid alongside the searchable Game Library.
