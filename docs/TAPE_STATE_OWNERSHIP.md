@@ -53,11 +53,11 @@ retain mutable tape objects for direct cross-thread control.
 9. Physical tape ownership and loader continuation are separate. Loader policy
    decides when a continuation is created or cleared; a full machine reset
    clears both.
-10. Quick State captures the deck media, exact tape cursor, public
+10. A same-session Quick State captures the deck media, exact tape cursor, public
     transport state, automatic-handoff counters, and loader continuation as one
     aggregate. Restore keeps completed media in the deck without reattaching it
-    to active playback. Persistent slots save the corresponding tape and
-    continuation state so it can be restored after restarting DERBY.
+    to active playback. After restarting DERBY, the persisted slot restores
+    machine state, not the tape cursor, continuation, or RZX replay state.
 11. Load strategy and continuation decisions are independent of media names and
     game hashes. A preloaded custom-loader handoff is accepted only when BASIC
     execution changed one unique loader wait loop in live RAM; unchanged or
@@ -79,7 +79,8 @@ retain mutable tape objects for direct cross-thread control.
 | Protected synchronization preamble reached before its loader begins reading | Pulse cursor held internally until sustained EAR-sensitive reads; public state remains `Playing` |
 | Playback completion | Active tape detached and retained in the deck, `Ended` |
 | Eject | Tape released, `NoTape` |
-| Quick State restore | All captured transport and continuation state restored consistently |
+| Quick State restore in the same session | Captured transport and continuation state restored |
+| Persistent Quick State restore after restart | Machine state restored without reopening an active tape or RZX stream |
 
 Scrub preview is host-only audio. Previewing does not move the live cursor or
 feed EAR; committing a scrub uses the same stopped seek path as a section jump.
@@ -91,7 +92,9 @@ feed EAR; committing a scrub uses the same stopped seek path as a section jump.
 3. Isolated strategy selection in `TapeLoadPlanner`, leaving plan execution and continuation as separate responsibilities.
 4. Isolated TAP parsing, block timing, format-neutral plan execution, BASIC bootstrap execution, ROM workspace definitions, and mounted continuation without changing public loading contracts.
 5. Added structured transport transitions plus stable load-plan reason codes, while preserving readable diagnostic explanations.
-6. Split the tape regression suite by responsibility and retained the complete automated suite, ZEXDOC/ZEXALL, and representative difficult media as acceptance gates.
+6. Split the tape regression suite by responsibility. The original acceptance
+   pass included ZEXDOC and ZEXALL. Current CI only runs those suites for CPU
+   changes under the [compliance gate](DEVELOPMENT.md#tests).
 
 ## Regression Guards
 
