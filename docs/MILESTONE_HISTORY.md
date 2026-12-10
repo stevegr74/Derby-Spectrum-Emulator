@@ -68,6 +68,7 @@ and their SHA-256 files.
 | 34 | Searchable local Game Library with persistent recents and the existing tape, snapshot, recording, and disk workflows |
 | 35 | Separate Linux desktop frontend with original 48K/128K, keyboard input, audio, snapshots, and tape controls |
 | 36 | Standalone WebAssembly player with original 48K/128K, local tapes and snapshots, tape controls, and keyboard and audio support |
+| 38 | Documentation audit corrections: Quick State restart behaviour, release versus source features, hardware validation scope, and guide navigation |
 
 ## Implementation And Validation Notes
 
