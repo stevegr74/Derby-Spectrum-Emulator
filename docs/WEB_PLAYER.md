@@ -47,7 +47,7 @@ apply it to the next key, or hold an ordinary key to repeat.
 
 | Area | Web player v1 |
 | --- | --- |
-| Models and disks | Original 48K and 128K only. No grey +2, +2A, +3, +3 DSK drive, or +D MGT drive. Use Windows for those models and read-only disk support. |
+| Models and disks | Original 48K and 128K only. Use the Windows or Linux desktop app for grey +2, +2A, +3, and read-only +3 DSK or +D MGT drives. |
 | Media | Local TAP, TZX, SNA, Z80, and SZX, up to 16 MiB per file. Snapshots are limited to supported 48K/128K state. No RZX replay. |
 | Tape | Insert/change sides, play/pause, and rewind. No bookmarks, saved side pairing, or scrubbing and audio preview. |
 | Input and display | Physical and on-screen keyboard and one touch joystick. No USB gamepad mapping or emulated mouse. Digital display only. |

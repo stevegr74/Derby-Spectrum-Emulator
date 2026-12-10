@@ -20,9 +20,10 @@ include read-only +3 and +D disks and eight Quick State slots.
 - **Linux preview:** SDL2 tarball with stopped tape seeking, persistent
   bookmarks, saved side pairing, and Quick States. The extracted package
   booted on Debian 12 with no system .NET, loaded a TAP, and opened Quick States.
-- **Still open:** Milestone 37 (Linux desktop feature parity), including the
-  Linux Game Library. Known compatibility gaps remain in the verified media
-  list. The Web player is separate from this release.
+- **At 0.1.0:** Milestone 37 (Linux desktop feature parity) was in progress,
+  and the Linux package did not include Game Library. The Web player is separate
+  from this release. See the [Linux guide](LINUX_DESKTOP.md#game-library) for
+  current source builds.
 
 The [desktop download guide](DESKTOP_DOWNLOADS.md) links to both archives
 and their SHA-256 files.
@@ -46,8 +47,8 @@ and their SHA-256 files.
 | 13 | Paused read-only mapped-64K disassembler window |
 | 14 | Deterministic temporary in-memory Quick State |
 | 15 | Disassembler history, search, navigation, persistence, copy, and export |
-| 16 | Central ULA profiles, contention conformance, 128K floating bus, exact port events, border-latch mapping, timed CPU bus cycles, and published diagnostic validation |
-| 17 | Event-driven beam capture for bitmap, per-line attributes, border timing, and 128K shadow-screen changes, validated against Arkanoid and published diagnostics |
+| 16 | Central ULA profiles, timed CPU bus and port events, and published timing and floating-bus checks for 48K and original 128K |
+| 17 | Event-driven beam capture for bitmap, per-line attributes, border timing, and 128K shadow-screen changes, checked with deterministic raster tests and Arkanoid |
 | 18 | Instruction-boundary Run/Pause, Step Into/Over/Out, run to cursor, CPU context, and persistent breakpoints |
 | 19 | Bank-aware inspection, labels, conservative control/data cross-references, persistent code/data marking, and hexadecimal memory navigation |
 | 20 | Tape state ownership, transition coverage, structured diagnostics, and behavior-preserving subsystem decomposition |
@@ -67,6 +68,7 @@ and their SHA-256 files.
 | 34 | Searchable local Game Library with persistent recents and the existing tape, snapshot, recording, and disk workflows |
 | 35 | Separate Linux desktop frontend with original 48K/128K, keyboard input, audio, snapshots, and tape controls |
 | 36 | Standalone WebAssembly player with original 48K/128K, local tapes and snapshots, tape controls, and keyboard and audio support |
+| 38 | Documentation audit corrections: Quick State restart behaviour, release versus source features, hardware validation scope, and guide navigation |
 
 ## Implementation And Validation Notes
 
@@ -110,24 +112,26 @@ and their SHA-256 files.
 - Unified timestamped 48K beeper and 128K AY tone, noise, and envelope events in
   one clock-driven sample pipeline.
 - Added fractional T-state sampling without cumulative drift, continuous AY
-  state across frames and Quick State, clipping diagnostics, and transition
-  regressions.
+  state across frames and same-session Quick State restores, clipping
+  diagnostics, and transition regressions.
 - Suppressed host audio during turbo loading and resumed only from a complete
   captured frame, preserving that transition state in Quick State.
-- Validated active, unclipped output across representative 48K/128K snapshots
-  and tapes, including Exolon, Target Renegade, Cybernoid, and Arkanoid.
+- Checked active, unclipped emulator output across representative 48K/128K
+  snapshots and tapes, including Exolon, Target Renegade, Cybernoid, and Arkanoid.
+  These checks did not measure the analogue output of real hardware.
 
 ### Milestone 16 - ULA Timing And Port Accuracy
 
 - Centralised model-specific frame, scanline, contention, display-fetch, and
-  raster timing profiles for 48K and original 128K-family hardware.
-- Added complete contention phase and I/O-case coverage, timestamped CPU bus
-  cycles, 128K floating-bus and shadow-screen behaviour, AY reads, and exact
+  raster timing profiles for 48K and original 128K.
+- Added contention phase and I/O tests, timestamped CPU bus cycles,
+  128K floating-bus and shadow-screen behaviour, AY reads, and timestamped
   border/beeper/AY event timing.
 - Preserved interrupt phase across instruction-boundary overshoot and matched
   the documented 69,888-T-state 48K and 70,908-T-state 128K frames.
-- Matched Patrik Rak timing-test captures and Mark Woodmass floating-bus
-  reference sequences using the procedure in `test-assets/ula`.
+- Matched Patrik Rak's Timing Test 0.3 reference captures and Mark Woodmass's
+  Float48K/Float128K sequences for those two models. See the
+  [recorded ULA baseline](../test-assets/ula/README.md#recorded-baseline).
 
 ### Milestone 17 - Beam-Aware Video
 
@@ -140,6 +144,9 @@ and their SHA-256 files.
   adding deterministic fetch, shadow-screen, border, and rendering tests.
 - Removed the observed Arkanoid ship flicker without regressing representative
   snapshot and protected-tape playback.
+- The raster regressions and the published timing and floating-bus checks above
+  do not establish hardware accuracy for every raster effect or desktop model.
+  See the [planned hardware diagnostics](ROADMAP.md#milestone-39---ula-asic-and-raster-validation).
 
 ### Milestone 18 - Debug Execution Controls
 
