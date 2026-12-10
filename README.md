@@ -140,7 +140,6 @@ Sinclair mappings. See the [Web Player guide](docs/WEB_PLAYER.md#touch-joystick)
 
 | Milestone | Planned work |
 | --- | --- |
-| 38 | [Documentation corrections from the audit](docs/ROADMAP.md#milestone-38---documentation-corrections) |
 | 39 | [Independent ULA, ASIC, and raster diagnostics](docs/ROADMAP.md#milestone-39---ula-asic-and-raster-validation) |
 | 40 | [Tape waveform and EAR timing validation](docs/ROADMAP.md#milestone-40---tape-waveform-and-ear-validation) |
 | 41 | [AY and beeper validation](docs/ROADMAP.md#milestone-41---ay-and-beeper-validation) |
