@@ -110,7 +110,7 @@ that every level, control path, or hardware edge case has been tested.
 | 🟢 | Lunar Jetman (Ultimate) | `.tap`, `.tzx` | Both tape formats reach the stable game-selection menu |
 | 🟢 | Magician | `.tap` | Loading reaches the illustrated adventure opening and remains stable |
 | 🟢 | Manic Miner | `.tzx` | Standard header/data loading completes in 48K mode and reaches the stable animated game/attract screen |
-| 🟢 | Mario Bros (Hit Squad and Ocean original) | `.tzx` | Both editions reach the first pipe-platform stage after selecting one player, in stock 48K and original 128K. The Ocean tape ends and the Hit Squad tape stops at the handoff (`Mario Bros (Hit Squad (_)).tzx`, `Mario Bros (Ocean, OR).tzx`) |
+| 🟢 | Mario Bros (Hit Squad and Ocean original) | `.tzx` | Both editions reach the first pipe-platform stage after selecting one player, in stock 48K and original 128K. The Ocean tape ends and the Hit Squad tape stops at the handoff. The Ocean original also cleared Phase 1 in stock 48K using the default movement and jump keys (`Mario Bros (Hit Squad (_)).tzx`, `Mario Bros (Ocean, OR).tzx`) |
 | 🟢 | Marsport | `.tzx` | Ends in both modes and the entry option opens the first corridor with responsive keyboard actions (`Marsport.tzx`) |
 | 🟢 | MASK II (Gremlin original) | `.tzx` | In 48K and 128K, the tape stops at its explicit marker and the controls menu accepts input into the mission briefings. Mission gameplay was not checked (`Mask II (Gremlin, OR).tzx`) |
 | 🟢 | Match Day II (original and Hit Squad releases) | `.tzx` | Both releases reach their stable joystick-selection menus |
@@ -300,7 +300,7 @@ that every level, control path, or hardware edge case has been tested.
 | 🟢 | Joe Blade 3 | `.sna` | The standard snapshot reaches its control menu and the hacked snapshot reaches its cheat prompt; both remain stable for 2,000 frames (`joeblade3.sna`, `joblade3 (hacked).sna`) |
 | 🟢 | Kokotoni Wilf | `.sna` | Snapshot reaches the complete Elite/Kokotoni Wilf title screen and remains stable for 2,000 frames (`kokotoni_wilf.sna`) |
 | 🟢 | Lunar Jetman | `.z80` | Snapshot reaches the game-selection menu and remains stable for 2,000 frames (`Lunar Jetman (1983)(Ultimate).z80`) |
-| 🟠 | Mario Bros | `.sna` | Stock 48K advances from the Ocean splash to the one-/two-player menu. The first playable stage was not confirmed for this snapshot (`Mario Bros.sna`) |
+| 🟢 | Mario Bros | `.sna` | Stock 48K starts a one-player game from the Ocean splash. Default movement and jumping work, and clearing Phase 1 advances to `PHASE 2`, as on the Ocean tape (`Mario Bros.sna`) |
 | 🟢 | Marsport | `.sna` | Choosing `1` opens the first corridor and keyboard actions update the viewport (`marsport.sna`) |
 | 🟠 | Mikie | `.sna` | Stock 48K advances to the keyboard/joystick selector; the classroom was not confirmed for this snapshot (`Mikie.sna`) |
 | 🟢 | Milk Race | `.z80` | Advances from the route map into the timed cycle race (`Milk Race.z80`) |
