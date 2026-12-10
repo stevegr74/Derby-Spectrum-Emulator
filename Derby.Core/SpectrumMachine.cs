@@ -308,6 +308,7 @@ namespace Derby
             ay.Reset();
             lastAyRegister = 0;
             cpu.Reset();
+            plus3BusLatch = default;
             frameStartTStates = cpu.TStates;
             frameStartBorderColor = BorderColor;
             frameStartSpeakerHigh = speakerHigh;
@@ -611,7 +612,7 @@ namespace Derby
         private byte ReadMemoryWithContention(ushort addr)
         {
             ApplyMemoryContention(addr);
-            return ReadMemory(addr);
+            return ReadCpuMemory(addr, cpu.TStates + 2);
         }
 
         private byte ReadMemoryWithContentionAtOffset(ushort addr, int offsetTStates)
@@ -624,7 +625,14 @@ namespace Derby
                     cpu.AddTStates(delay);
             }
 
-            return ReadMemory(addr);
+            return ReadCpuMemory(addr, cpu.TStates + (ulong)Math.Max(0, offsetTStates) + 2);
+        }
+
+        private byte ReadCpuMemory(ushort addr, ulong sampleTStates)
+        {
+            byte value = ReadMemory(addr);
+            RecordPlus3MemoryBus(addr, value, sampleTStates);
+            return value;
         }
 
         private void ApplyInternalMemoryContention(ushort addr, int offsetTStates, int cycles)
@@ -641,6 +649,7 @@ namespace Derby
             ApplyMemoryContention(addr);
             const ulong memoryWriteCycleTStates = 3;
             AdvanceUlaBeforeScreenWrite(addr, cpu.TStates + memoryWriteCycleTStates);
+            RecordPlus3MemoryBus(addr, value, cpu.TStates + memoryWriteCycleTStates);
             WriteMemory(addr, value);
         }
 
@@ -659,6 +668,7 @@ namespace Derby
             AdvanceUlaBeforeScreenWrite(
                 addr,
                 cpu.TStates + (ulong)safeOffsetTStates + memoryWriteCycleTStates);
+            RecordPlus3MemoryBus(addr, value, cpu.TStates + (ulong)safeOffsetTStates + memoryWriteCycleTStates);
             WriteMemory(addr, value);
         }
 
@@ -855,7 +865,15 @@ namespace Derby
 
         public byte PeekMemory(ushort addr) => ReadMemory(addr);
 
-        public void PokeMemory(ushort addr, byte value) => WriteMemory(addr, value);
+        public void PokeMemory(ushort addr, byte value)
+        {
+            if (MemoryPagingModel == SpectrumMemoryPagingModel.Plus2APlus3 &&
+                (addr & 0x3FFF) < 0x1B00 && !IsMappedSlotRom(addr >> 14) &&
+                GetMappedRamBankForSlot(addr >> 14) == ScreenBank)
+                UpdatePlus3DisplayBus(cpu.TStates);
+
+            WriteMemory(addr, value);
+        }
 
         public byte DebugReadPort(ushort port) => ReadPort(port);
         public string GetMountedTapeDebugState() => mountedTape?.DebugPlaybackState ?? "(none)";
@@ -1202,7 +1220,7 @@ namespace Derby
             else if (IsAyRegisterReadPort(port))
                 value = ay.ReadRegister(ay.CurrentRegister);
             else
-                value = ReadFloatingBus(cpu.TStates);
+                value = ReadFloatingBus(port, cpu.TStates);
 
             if (debugEventCaptureEnabled)
                 RecordPortEvent($"T={cpu.TStates,10} IN  {port:X4}={value:X2} PC={cpu.Regs.PC:X4} SP={cpu.Regs.SP:X4}");
@@ -1263,7 +1281,7 @@ namespace Derby
             {
                 long adjustedSampleTStates = (long)sampleTStates + floatingBusSampleAdjustTStates;
                 ulong floatingBusSampleTStates = adjustedSampleTStates > 0 ? (ulong)adjustedSampleTStates : 0UL;
-                value = ReadFloatingBus(floatingBusSampleTStates);
+                value = ReadFloatingBus(port, floatingBusSampleTStates);
             }
 
             if (debugEventCaptureEnabled)
@@ -1483,8 +1501,11 @@ namespace Derby
             tapeActivity.Reset();
         }
 
-        private byte ReadFloatingBus(ulong sampleTStates)
+        private byte ReadFloatingBus(ushort port, ulong sampleTStates)
         {
+            if (MemoryPagingModel == SpectrumMemoryPagingModel.Plus2APlus3)
+                return ReadPlus3FloatingBus(port, sampleTStates);
+
             UlaTimingProfile timing = TimingProfile;
             long adjustedFrameOffset = (long)(sampleTStates % (ulong)timing.FrameTStates) - floatingBusDisplayStartAdjustTStates;
             if (adjustedFrameOffset < 0)
@@ -1505,27 +1526,11 @@ namespace Derby
                 return 0xFF;
 
             int fetchPhase = lineTState & 0x07;
-            int column = (lineTState >> 3) << 1;
-            int charRow = line >> 3;
-            int charLine = line & 0x07;
-            int pixelOffset = ((charRow & 0x18) << 8) |
-                              ((charRow & 0x07) << 5) |
-                              (charLine << 8) |
-                              column;
-            int attrOffset = 0x1800 + (charRow * 32) + column;
 
             // The ULA drives two pixel/attribute pairs every 8 T-states. Outside
             // those fetches, odd-port reads see the undriven bus rather than a
             // sticky copy of the final attribute byte.
-            if (fetchPhase < 4)
-            {
-                int pairOffset = fetchPhase >= 2 ? 1 : 0;
-                return (fetchPhase & 0x01) == 0
-                    ? ramBanks[ScreenBank][pixelOffset + pairOffset]
-                    : ramBanks[ScreenBank][attrOffset + pairOffset];
-            }
-
-            return 0xFF;
+            return fetchPhase < 4 ? ReadFloatingDisplayByte(line, lineTState) : (byte)0xFF;
         }
 
         public void ConfigureFor48kSnapshot(int borderColor)
@@ -1557,6 +1562,7 @@ namespace Derby
 
         public void ConfigureFor128kTapeLoad(int borderColor)
         {
+            plus3BusLatch = default;
             MachineModel = SpectrumMachineModel.Spectrum128K;
             PagedRamBank = 0;
             ScreenBank = 5;
@@ -1579,6 +1585,7 @@ namespace Derby
 
         private void Configure48kSnapshotCore(int borderColor, SpectrumMachineModel hardwareModel, int targetFrameTStates)
         {
+            plus3BusLatch = default;
             // A 48K-format snapshot has no paging state, so preserve its 48K
             // timing and memory map. AY availability is configured separately.
             MachineModel = hardwareModel;
@@ -1670,6 +1677,7 @@ namespace Derby
 
         public void ConfigureFor128kSnapshot(byte last7ffdValue, int borderColor)
         {
+            plus3BusLatch = default;
             MachineModel = SpectrumMachineModel.Spectrum128K;
             PagedRamBank = last7ffdValue & 0x07;
             ScreenBank = ((last7ffdValue & 0x08) != 0) ? 7 : 5;
@@ -1751,6 +1759,9 @@ namespace Derby
                     return;
 
                 ulaRaster.AdvanceTo(writeTStates);
+                int newScreen = (value & 0x08) != 0 ? 7 : 5;
+                if (MemoryPagingModel == SpectrumMemoryPagingModel.Plus2APlus3 && ScreenBank != newScreen)
+                    UpdatePlus3DisplayBus(writeTStates);
 
                 int oldRam = PagedRamBank;
                 int oldScreen = ScreenBank;
@@ -1758,7 +1769,7 @@ namespace Derby
                 byte oldPaging = memoryPaging.Last7ffdValue;
 
                 PagedRamBank = value & 0x07;
-                ScreenBank = ((value & 0x08) != 0) ? 7 : 5;
+                ScreenBank = newScreen;
                 memoryPaging.Last7ffdValue = (byte)(value & 0x3F);
                 UpdateCurrentRomBank();
 

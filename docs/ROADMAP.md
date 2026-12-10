@@ -1,7 +1,8 @@
 # Planned Milestones
 
-Milestones 39 to 42 have not started. [Milestone 37](../README.md#roadmap)
-remains in progress. [Milestone 38](MILESTONE_HISTORY.md#completed-milestones)
+Milestone 39 is in progress; milestones 40 to 42 have not started.
+[Milestone 37](../README.md#roadmap) remains in progress.
+[Milestone 38](MILESTONE_HISTORY.md#completed-milestones)
 closed the documentation audit. Milestones 7, 16, and 17 stay closed: they
 delivered the audio, ULA timing, and beam-aware video baselines. The work below
 extends the evidence for those implementations rather than reopening them.
