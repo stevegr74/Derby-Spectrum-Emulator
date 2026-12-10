@@ -124,6 +124,36 @@ validates the sampled bus sequence, not interrupt phase, ASIC contention, or
 the full memory-operation scan. The +3 comparison uses a published capture,
 not locally connected hardware.
 
+## +2A and +3 Contention and Interrupt Timing
+
+Run [Patrik Rak's Timing Test 0.3](https://github.com/redcode/ZXSpectrum/wiki/Timing-Test#results-on-real-hardware)
+through the native tape path with `model=+2a` and `model=+3`. Select case 0
+(`contended NOP`) or case 4 (`IN #7FFE IO`), then press Enter. For example:
+
+```text
+dotnet run --project Derby.ManualHarness -c Release --no-build -- <timing.tap> model=+2a frames=8500 quiet=1 "3000:0:down,3008:0:up,3030:enter:down,3038:enter:up"
+```
+
+Both models matched all 160 values in each case against the published hardware
+captures, and the diagnostic reported 70,908 T-states per frame. The first
+contended NOP is labelled 14362 in the diagnostic: the access begins at phase
+14361. The core uses the [ASIC wait pattern and bank decoding](https://sinclair.wiki.zxnet.co.uk/wiki/Contended_memory#Spectrum_+2A,_+3,_+2B,_and_+3B),
+not the earlier ULA pattern. The automated sweep also covers the final display
+line, physical bank selection in normal and all-RAM paging, data reads/writes,
+and the absence of waits on internal cycles and port I/O. Stock 48K and
+original 128K still match the early HALT2INT reference tables.
+
+On these models the nominal 32-T-state interrupt pulse ends relative to its
+scheduled frame edge, not when the first CPU instruction boundary is reached.
+The regression crosses that edge with a NOP and checks acceptance at phase 31
+and expiry at phase 32; a HALT regression checks wake-up and the return PC.
+Woodmass's [INT Tester](https://github.com/redcode/ZXSpectrum/wiki/INT-Tester)
+still displays 31 on both Derby models, versus the [published real-machine
+reports of 32](https://worldofspectrum.org/forums/discussion/comment/67163/).
+The hardware pulse reports and that guest program's count are not assumed to
+be interchangeable. This difference remains open; no pulse-width adjustment
+was made to force a match.
+
 ## Overscan Machine Detection
 
 Busy's unmodified Overscan TAP identifies the ULA by counting a loop in
