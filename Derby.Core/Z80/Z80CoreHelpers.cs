@@ -165,6 +165,12 @@ namespace Derby.Z80
             instructionFetchOffsetTStates += tStates;
         }
 
+        private void ContendBlockTransferEnd(bool repeating)
+        {
+            // The destination address stays on the bus for the internal cycles after the write.
+            ContendInternalMemoryCycles?.Invoke(Regs.DE, instructionFetchOffsetTStates, repeating ? 7 : 2);
+        }
+
         private ushort FetchWord()
         {
             byte low = FetchByte();

@@ -207,6 +207,7 @@ namespace Derby.Z80
             {
                 byte value = ReadDataMemory(Regs.HL);
                 WriteDataMemory(Regs.DE, value);
+                ContendBlockTransferEnd(repeating: false);
                 Regs.HL++;
                 Regs.DE++;
                 Regs.BC--;
@@ -224,6 +225,7 @@ namespace Derby.Z80
             {
                 byte value = ReadDataMemory(Regs.HL);
                 WriteDataMemory(Regs.DE, value);
+                ContendBlockTransferEnd(repeating: Regs.BC != 1);
                 Regs.HL++;
                 Regs.DE++;
                 Regs.BC--;
@@ -250,6 +252,7 @@ namespace Derby.Z80
             {
                 byte value = ReadDataMemory(Regs.HL);
                 WriteDataMemory(Regs.DE, value);
+                ContendBlockTransferEnd(repeating: false);
                 Regs.HL--;
                 Regs.DE--;
                 Regs.BC--;
@@ -267,6 +270,7 @@ namespace Derby.Z80
             {
                 byte value = ReadDataMemory(Regs.HL);
                 WriteDataMemory(Regs.DE, value);
+                ContendBlockTransferEnd(repeating: Regs.BC != 1);
                 Regs.HL--;
                 Regs.DE--;
                 Regs.BC--;
