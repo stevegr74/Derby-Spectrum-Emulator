@@ -207,6 +207,55 @@ That comparison isolates CPU timing; it does not verify the usual tape
 startup. The native 128K load remains partial. Aligning the pilot in a
 diagnostic reached tape end but did not produce playable flight.
 
+## Raw Raster Diagnostics
+
+Use the Manual Harness frame image, which renders the completed ULA frame
+without host scaling, CRT filters, or compositor timing. The coordinates
+below are zero-based in the 320 by 240 image. The first paper pixel is
+`(32, 24)`.
+
+- **Stock 48K:** Run Jan Bobrowski's 2011
+  [Border Time](https://github.com/redcode/ZXSpectrum/wiki/Border-Time) and
+  [Screen Time](https://github.com/redcode/ZXSpectrum/wiki/Screen-Time)
+  with `model=48 strategy=rom frames=2200`. Use Q/A to step the displayed
+  timing. Border Time's red stripe starts at `(32, 23)` at the default setting
+  and moves in eight-pixel groups. In Screen Time, the first paper cell
+  catches the red write at displayed 14335 and misses it at 14336. These
+  agree with the [published 48K timing reference](https://worldofspectrum.org/faq/reference/48kreference.htm)
+  using the [diagnostics' timing convention](https://kliveide.net/en/under-the-hood/emulator-internals/spectrum-accuracy/#border-time-screen-time-and-timing-test).
+  This is not a direct photo comparison for stock 48K or late ULAs; the
+  archived Border Time recording is from a grey +2.
+- **Original 128K:** Run Weiv's
+  [2017-11-17 screen switching test](https://github.com/redcode/ZXSpectrum/wiki/Test-of-Screen-Switching-Timings)
+  (`ptime-128m.tap`, `model=128 strategy=rom`). On a Q sweep, the trace
+  shows `OUT $00FD,$18` switching to bank 7 at frame T-state 14373 and
+  `OUT $00FD,$10` returning to bank 5 at 14385. Both move one T-state
+  later per step in the sampled range. The focused raster test confirms
+  that a switch between bitmap and attribute fetches appears in the
+  rendered pixels. This does not establish the switch boundary on an
+  original 128K board; the labelled grey +2 recording is a different
+  machine and an earlier release of the test.
+- **+2A/+3:** Both editions of Weiv's
+  [screen switch test](https://github.com/redcode/ZXSpectrum/wiki/2A-3-Screen-Switch-Test)
+  draw diagonal stripes on both Derby models. The archived BASIC hardware
+  runs also show diagonal stripes; the +2A binary run loaded via DivMMC
+  is not a like-for-like comparison. The visible screen contents depend
+  on the startup state of the two banks.
+- **+2A/+3 border:** Use the October 7 edition of
+  [ULA 128E/+3 Test](https://github.com/redcode/ZXSpectrum/wiki/ULA-128E-3-Test),
+  run each model through frame 7000, then capture the next two frames as
+  well. The raw frames reproduce the major pattern features in the +2A and
+  +3 hardware photos: the coloured title, rainbow band, and stepped
+  divider. The +3 frames were identical; the +2A frames alternated in
+  the border only. The +2A photo cannot settle whether this alternation
+  is correct. A [real +3 run of the October 7 edition](https://turbo80.com/fidelidad.html)
+  was reported stable. The archived +3 photo is from the October 10
+  edition and is useful for pattern comparison, not pixel parity.
+
+The 48K border-cell boundary and the 128K paging-to-raster check run in
+`UlaRasterCaptureTests`. No timing adjustment is inferred from the
+unmatched ASIC captures.
+
 ## 128K EAR Sync Probe
 
 ```text
