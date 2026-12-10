@@ -21,7 +21,7 @@ For Linux-specific controls and setup, see [DERBY for Linux](LINUX_DESKTOP.md).
 - [Chapter 3 - Display And Status](#chapter-3---display-and-status)
 - [Chapter 4 - Keyboard Input](#chapter-4---keyboard-input)
 - [Chapter 5 - Snapshots And Recordings](#chapter-5---snapshots-and-recordings)
-- [Chapter 6 - Tape Images And Multi-load Games](#chapter-6---tape-images-and-multi-load-games)
+- [Chapter 6 - Tapes and Disks](#chapter-6---tapes-and-disks)
 - [Chapter 7 - Quick State](#chapter-7---quick-state)
 - [Chapter 8 - USB Joysticks](#chapter-8---usb-joysticks)
 - [Chapter 9 - Poke Manager](#chapter-9---poke-manager)
@@ -305,7 +305,7 @@ loaded inaccurately.
 
 Press `F9` and choose an `.rzx` recording. The same picker shows snapshots and recordings by default, with separate filters for each. Embedded SNA, Z80, and SZX start snapshots are supported; when a recording contains later checkpoint snapshots, the last snapshot before recorded input begins is used as the initial state. Recorded input has priority over live joystick port input so replay remains deterministic. Quick State also preserves the replay position.
 
-## Chapter 6 - Tape Images And Multi-load Games
+## Chapter 6 - Tapes and Disks
 
 Tape images reproduce a loading process rather than a finished machine state. The emulator accelerates only the loader paths it can represent safely and falls back to ROM/pulse loading for ambiguous or protected sequences.
 
@@ -456,17 +456,16 @@ All eight slots are stored together in
 and replaces it atomically after a successful save, so application updates and
 read-only installation folders do not endanger the slots.
 
-Quick State restores CPU state, all RAM banks, paging, ULA/video state, audio
-generation state, current media name, tape pulse/EAR and loader-continuation
-position, and RZX replay position. It can survive loading different media or
-switching machine profiles during the same emulator session, then reinstate the
-captured ROM set and paging family before returning to the captured state.
+Within the same session, a Quick State restores CPU state, all RAM banks,
+paging, ULA/video state, audio generation state, current media name, exact tape
+position and loader continuation, and RZX replay position. Loading different
+media or switching profiles does not invalidate the slot: restoring it
+reinstates the captured ROM set and paging family.
 
 After DERBY is restarted, a persisted slot restores CPU registers, RAM, paging,
 machine profile, border/video-visible state, AY registers, and interrupt timing.
-An in-flight external tape or RZX stream is not reopened automatically after a
-restart; within the original session, the richer live slot still restores its
-exact tape pulse/EAR, loader-continuation, and replay position.
+An active tape or RZX stream is not reopened after a restart. Its exact position
+and continuation are only available from the live slot in the original session.
 If the tape had ended when you saved, it remains in the deck after a same-session
 restore and can be rewound without resetting the Spectrum.
 

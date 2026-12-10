@@ -1,33 +1,14 @@
 # Planned Milestones
 
-Milestones 38 to 42 are planned, not started. [Milestone 37](../README.md#roadmap)
-remains in progress. Milestones 7, 16, and 17 stay closed: they delivered the
-audio, ULA timing, and beam-aware video baselines. The work below extends the
-evidence for those implementations rather than reopening them.
+Milestones 39 to 42 have not started. [Milestone 37](../README.md#roadmap)
+remains in progress. [Milestone 38](MILESTONE_HISTORY.md#completed-milestones)
+closed the documentation audit. Milestones 7, 16, and 17 stay closed: they
+delivered the audio, ULA timing, and beam-aware video baselines. The work below
+extends the evidence for those implementations rather than reopening them.
 
-Start with the documentation corrections, then the ULA diagnostics. Set up the
+Start with the ULA diagnostics. Set up the
 tape waveform checks independently of arranging a real 128K capture; audio and
 disk work need not wait if hardware access delays the EAR comparison.
-
-## Milestone 38 - Documentation Corrections
-
-- Correct [Tape State Ownership](TAPE_STATE_OWNERSHIP.md) and clarify the
-  [User Guide](USER_GUIDE.md): distinguish same-session tape continuation from
-  restart recovery, which restores machine state without reopening an active
-  tape or RZX stream. Label the former universal compliance gates as historical;
-  ZEXDOC/ZEXALL now run only when CPU code changes.
-- Name the covered models and checks in the [Milestone History](MILESTONE_HISTORY.md)
-  and link to the evidence. Do not equate the implemented timing model with
-  measured accuracy across all five desktop profiles.
-- Clarify which features are in the 0.1.0 Linux preview and which are in current
-  source, including Game Library. Keep the release checkpoint historical. In the
-  [Web guide](WEB_PLAYER.md), point to Windows and Linux for read-only disks;
-  include the browser player in the [security policy](../SECURITY.md) scope.
-- Update the [Developer Guide](DEVELOPMENT.md) tree for CI, workflow scripts, and
-  release automation. Rename the User Guide chapter covering both media types to
-  **Tapes and Disks** and update its contents links.
-- Done when the corrected claims agree with code and release scope, and changed
-  links and anchors resolve. No application behaviour changes.
 
 ## Milestone 39 - ULA, ASIC, and Raster Validation
 
@@ -76,7 +57,7 @@ disk work need not wait if hardware access delays the EAR comparison.
 ## Milestone 42 - Read-Only Disk Controller Validation
 
 - Adapt applicable read-only cases from the independent
-  [CPC FDC tests](https://cpcwiki.eu/index.php/Emulator_evaluation_tools) to the
+  [CPC FDC tests](https://oldwiki.cpcwiki.eu/index.php/Emulator_evaluation_tools) to the
   +3's uPD765 interface. Check sector IDs and reads, missing sectors, no-media
   handling, and result/status bytes. Verify +3-specific port and drive behaviour
   separately; a CPC result only covers shared controller behaviour.

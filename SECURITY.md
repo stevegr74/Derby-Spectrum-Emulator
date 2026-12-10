@@ -10,8 +10,10 @@ For this project, there is no separate private reporting channel.
 
 ## Scope
 
-DERBY is a local desktop emulator. Diagnostic dumps can include media filenames
-and emulated memory; review them before sharing publicly.
+This policy covers the Windows and Linux desktop apps and the browser player.
+The browser player reads selected media locally in the browser tab. Desktop
+diagnostic dumps can include media filenames and emulated memory; review them
+before sharing publicly.
 
 Security concerns are generally limited to:
 

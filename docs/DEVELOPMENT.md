@@ -58,7 +58,8 @@ are not part of the solution layout.
 |   `-- z80/                    CPU compliance fixtures
 |-- .github/
 |   |-- ISSUE_TEMPLATE/          Issue forms
-|   `-- workflows/              Windows build, tests, and compliance CI
+|   |-- scripts/                 CI selection, Linux smoke, and desktop packaging
+|   `-- workflows/              Windows CI, conditional Linux smoke, and manual releases
 |-- .vscode/                     Editor, build, and launch settings
 |-- .editorconfig                Formatting conventions
 |-- Derby.sln                    Solution entry point
