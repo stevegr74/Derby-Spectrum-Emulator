@@ -75,7 +75,12 @@ public sealed class KempstonMouseTests
         Assert.Equal(34, machine.DebugReadPort(0xFFDF));
         Assert.Equal(0xFF, machine.DebugReadPort(0xFADF));
 
-        byte[] legacy = persistent[..^17];
+        byte[] legacy = persistent[..^9]; // Version 4 adds the ASIC bus timestamp and byte.
+        System.Buffers.Binary.BinaryPrimitives.WriteInt32LittleEndian(legacy.AsSpan(6, 4), 3);
+        machine.RestorePersistentState(legacy);
+        Assert.Equal(34, machine.DebugReadPort(0xFFDF));
+
+        legacy = legacy[..^17];
         System.Buffers.Binary.BinaryPrimitives.WriteInt32LittleEndian(legacy.AsSpan(6, 4), 2);
         machine.RestorePersistentState(legacy);
         Assert.True(machine.IsKempstonMouseEnabled);

@@ -53,6 +53,36 @@ published Timing Test 0.3 reference captures pixel-for-pixel after excluding
 only their outer capture margins. Test 8 completed with a zero-delay matrix on
 the default uncontended 128K page.
 
+## +2A and +3 Floating Bus
+
+Use the 2017-09-15 v1.2 TAP from [Hikaru's test page](https://github.com/redcode/ZXSpectrum/wiki/2A-3-Floating-Bus-Test).
+The tested TAP has SHA-256 `48DD8EB1EB7B92E2FC7EE99B0065D7DD7DA7FE87D188447795DF0072E111A6B9`.
+Use the native Loader menu path selected automatically by the harness. Send
+Enter after loading, not Space, which can interrupt BASIC as BREAK. Repeat
+with `model=+3` for the second ASIC model.
+
+```text
+dotnet run --project Derby.ManualHarness -c Release --no-build -- <hikaru.tap> model=+2a frames=2965 quiet=1 debugcapture=1 "1700:enter:down,1704:enter:up"
+```
+
+The original Derby +2A run exposed the original 128K fetch pattern, including
+even bytes and `FF` between fetches. The ASIC path instead exposes its retained
+display or contended-RAM byte via the Centronics decode, with bit 0 set. Other
+unattached ports and reads with paging locked return `FF`. The original 48K and
+128K control tapes, Float48K and Float128K, still show the two fetch pairs and
+`FF` in the gaps.
+
+In the trace, compare `IN 0FFD` at `PC=C07B` modulo the 70,908 T-state frame.
+The +2A and +3 runs returned identical samples. In the part of the scan shown
+in Ricardo Martinez Cantero's real +2A photo, 156 of its 176 positions were
+captured on each Derby model. All 156 byte values match when aligned one T-state
+earlier than the photo's labels. Woodmass's [Float+3 test](https://github.com/redcode/ZXSpectrum/wiki/Float-3)
+on Derby's +2A reports the first display fetch at 14367, consistent with the
+published ASIC timing table. The one-T-state difference against Hikaru's
+photo remains open; do not offset fetch timing to match the photo alone.
+The comparison uses published +2A hardware evidence, not a physical +3 run;
+it does not validate the full memory-operation scan or ASIC contention timing.
+
 ## Overscan Machine Detection
 
 Busy's unmodified Overscan TAP identifies the ULA by counting a loop in
