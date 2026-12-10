@@ -68,6 +68,44 @@ After the change, Float48K, Float128K, and Timing Test cases 0, 2, and 4
 their reference output pixel for pixel, excluding the outer capture margins.
 Busy's Border Demo also produced the same frame before and after the change.
 
+## 128K Cold Boot and Block Transfers
+
+The original 128K ROM clears each paged RAM bank with `LDIR` before entering
+the menu. The [Spectrum contention reference](https://www.worldofspectrum.net/faq/reference/48kreference.htm)
+documents two internal cycles at the destination address after each block
+transfer, plus five on a repeating iteration. These cycles must see contention
+when the destination is in a contended bank.
+
+`Cold128kBoot_MatchesRamClearAndFirstInterruptTiming` checks two points from
+CPU reset: `$00EA` at 3,798,915 T-states and the first `$0038` at 3,829,045
+T-states. Both match the
+[SkoolKit contention-aware trace](https://skoolkit.ca/docs/skoolkit/commands.html#trace-py).
+The SkoolKit checkpoints can be reproduced with the bundled ROM:
+
+```text
+trace.py 128 -c --rom ROMs/128-0.rom -S 0x00EA --stats
+trace.py 128 -c --rom ROMs/128-0.rom -S 0x0038 --stats
+```
+
+These checkpoints precede tape input. The ULA timing suite also checks
+`LDI`, `LDD`, `LDIR`, and `LDDR` with contended and uncontended destinations,
+including the last iteration of each repeating instruction.
+
+## CB Memory Contention
+
+For unindexed CB operations on `(HL)`, the internal cycle after the operand
+read contends at the address in HL. Read-modify-write operations perform the
+write after that cycle. For indexed `BIT`, the two internal cycles before the
+operand read contend at the final opcode address, and the cycle after the read
+contends at the effective operand address. The ULA timing suite checks these
+cycles on original 128K, including cases that retain the uncontended timing.
+
+With the same EAR waveform and traps disabled, Derby and Fuse agree at the
+measured ROM print, next-read and interrupt-entry checkpoints in Thrust II.
+That comparison isolates CPU timing; it does not verify the usual tape
+startup. The native 128K load remains partial. Aligning the pilot in a
+diagnostic reached tape end but did not produce playable flight.
+
 ## 128K EAR Sync Probe
 
 ```text

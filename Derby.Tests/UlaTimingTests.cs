@@ -709,6 +709,114 @@ namespace Derby.Tests
             }
         }
 
+        [Theory]
+        [InlineData(0xA0, 2, 1, 22UL)] // LDI
+        [InlineData(0xA8, 2, 1, 22UL)] // LDD
+        [InlineData(0xB0, 1, 1, 22UL)] // Last LDIR iteration
+        [InlineData(0xB8, 1, 1, 22UL)] // Last LDDR iteration
+        [InlineData(0xB0, 2, 1, 45UL)]
+        [InlineData(0xB8, 2, 1, 45UL)]
+        [InlineData(0xB0, 2, 0, 21UL)]
+        public void BlockTransfer_InternalCyclesContendOnTheDestination(
+            byte opcode, ushort count, byte pagedBank, ulong expectedTStates)
+        {
+            string romFolder = CreateTempRoms();
+            try
+            {
+                var machine = new SpectrumMachine(romFolder);
+                machine.ConfigureFor128kSnapshot(last7ffdValue: pagedBank, borderColor: 0);
+                machine.PokeMemory(0x8000, 0xED);
+                machine.PokeMemory(0x8001, opcode);
+                machine.PokeMemory(0x9000, 0xA5);
+                machine.Cpu.Regs.PC = 0x8000;
+                machine.Cpu.Regs.HL = 0x9000;
+                machine.Cpu.Regs.DE = 0xC100;
+                machine.Cpu.Regs.BC = count;
+                machine.SetSnapshotResumeFramePhase(UlaTimingProfile.Spectrum128K.ContentionStartTState - 14);
+
+                ulong before = machine.Cpu.TStates;
+                machine.ExecuteTimeSlice(1, out _);
+
+                Assert.Equal(expectedTStates, machine.Cpu.TStates - before);
+                Assert.Equal((byte)0xA5, machine.PeekMemory(0xC100));
+            }
+            finally
+            {
+                Directory.Delete(romFolder, true);
+            }
+        }
+
+        [Theory]
+        [InlineData(0xDD, 0x8000, 0x4000, -18, 25UL)]
+        [InlineData(0xFD, 0x8000, 0x4000, -18, 25UL)]
+        [InlineData(0xFD, 0x4000, 0x9000, 0, 44UL)]
+        [InlineData(0xDD, 0x8000, 0x9000, 0, 20UL)]
+        public void IndexedBit_ContendsOnTheInternalOpcodeAndOperandCycles(
+            byte prefix, ushort pc, ushort operand, int phaseOffset, ulong expectedTStates)
+        {
+            string romFolder = CreateTempRoms();
+            try
+            {
+                var machine = new SpectrumMachine(romFolder);
+                machine.ConfigureFor128kSnapshot(last7ffdValue: 0, borderColor: 0);
+                machine.PokeMemory(pc, prefix);
+                machine.PokeMemory((ushort)(pc + 1), 0xCB);
+                machine.PokeMemory((ushort)(pc + 2), 0x01);
+                machine.PokeMemory((ushort)(pc + 3), 0x4E); // BIT 1,(IX/IY+1)
+                machine.PokeMemory(operand, 0x02);
+                machine.Cpu.Regs.PC = pc;
+                machine.Cpu.Regs.IX = prefix == 0xDD ? (ushort)(operand - 1) : (ushort)0xA000;
+                machine.Cpu.Regs.IY = prefix == 0xFD ? (ushort)(operand - 1) : (ushort)0xA000;
+                machine.Cpu.Regs.F = 0x40;
+                machine.SetSnapshotResumeFramePhase(UlaTimingProfile.Spectrum128K.ContentionStartTState + phaseOffset);
+
+                ulong before = machine.Cpu.TStates;
+                machine.ExecuteTimeSlice(1, out _);
+
+                Assert.Equal(expectedTStates, machine.Cpu.TStates - before);
+                Assert.Equal((ushort)(pc + 4), machine.Cpu.Regs.PC);
+                Assert.Equal((byte)0x10, machine.Cpu.Regs.F);
+            }
+            finally
+            {
+                Directory.Delete(romFolder, true);
+            }
+        }
+
+        [Theory]
+        [InlineData(0x46, 0x4000, 0x81, 17UL)] // BIT 0,(HL)
+        [InlineData(0xC6, 0x4000, 0x81, 20UL)] // SET 0,(HL)
+        [InlineData(0x86, 0x4000, 0x80, 20UL)] // RES 0,(HL)
+        [InlineData(0x06, 0x4000, 0x03, 20UL)] // RLC (HL)
+        [InlineData(0x46, 0x9000, 0x81, 12UL)]
+        [InlineData(0x06, 0x9000, 0x03, 15UL)]
+        public void CbMemoryOperand_ContendsOnTheInternalCycleAfterTheRead(
+            byte opcode, ushort operand, byte expectedValue, ulong expectedTStates)
+        {
+            string romFolder = CreateTempRoms();
+            try
+            {
+                var machine = new SpectrumMachine(romFolder);
+                machine.ConfigureFor128kSnapshot(last7ffdValue: 0, borderColor: 0);
+                machine.PokeMemory(0x8000, 0xCB);
+                machine.PokeMemory(0x8001, opcode);
+                machine.PokeMemory(operand, 0x81);
+                machine.Cpu.Regs.PC = 0x8000;
+                machine.Cpu.Regs.HL = operand;
+                machine.SetSnapshotResumeFramePhase(UlaTimingProfile.Spectrum128K.ContentionStartTState - 10);
+
+                ulong before = machine.Cpu.TStates;
+                machine.ExecuteTimeSlice(1, out _);
+
+                Assert.Equal(expectedTStates, machine.Cpu.TStates - before);
+                Assert.Equal(expectedValue, machine.PeekMemory(operand));
+            }
+            finally
+            {
+                Directory.Delete(romFolder, true);
+            }
+        }
+
         [Fact]
         public void InterruptCadence_CarriesInstructionBoundaryOvershoot()
         {
