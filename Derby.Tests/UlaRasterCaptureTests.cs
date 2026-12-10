@@ -66,6 +66,58 @@ namespace Derby.Tests
         }
 
         [Fact]
+        public void Timed128kPagingWrite_CanSplitBitmapAndAttributeFetches()
+        {
+            string romFolder = CreateTempRoms();
+            try
+            {
+                var machine = new SpectrumMachine(romFolder);
+                machine.ConfigureFor128kSnapshot(last7ffdValue: 0, borderColor: 0);
+                machine.DebugWritePort(0x7FFD, 7);
+                machine.PokeMemory(0xC000, 0x40);
+                machine.PokeMemory(0xD800, 0x02);
+                machine.DebugWritePort(0x7FFD, 0);
+                machine.PokeMemory(0x4000, 0x80);
+                machine.PokeMemory(0x5800, 0x01);
+                machine.Cpu.Regs.PC = 0x8000;
+
+                // Complete the paging write at the first bitmap fetch, before its attribute fetch.
+                machine.SetSnapshotResumeFramePhase(14364);
+                machine.DebugWritePort(0x7FFD, 0x08);
+                machine.ExecuteTimeSlice(machine.FrameTStates);
+
+                var frameBuffer = new SpectrumFrameBuffer();
+                frameBuffer.Render(Assert.IsType<UlaFrame>(machine.LastCompletedUlaFrame), flashPhase: false);
+                int firstPixel = SpectrumMachine.BorderTopHeight * SpectrumFrameBuffer.Width +
+                                 SpectrumMachine.BorderLeftWidth;
+                Assert.Equal(SpectrumFrameBuffer.GetSpectrumColorArgb(2, bright: false), frameBuffer.Pixels.Span[firstPixel]);
+                Assert.Equal(SpectrumFrameBuffer.GetSpectrumColorArgb(0, bright: false), frameBuffer.Pixels.Span[firstPixel + 1]);
+            }
+            finally
+            {
+                Directory.Delete(romFolder, recursive: true);
+            }
+        }
+
+        [Theory]
+        [InlineData(14338, 24)]
+        [InlineData(14339, 32)]
+        [InlineData(14342, 32)]
+        [InlineData(14343, 40)]
+        public void Stock48kBorder_LatchesPortWritesInEightPixelGroups(int outEnd, int expectedX)
+        {
+            // Sample the line immediately above the picture so the border is visible at every X.
+            var border = new BorderFrame(SpectrumMachine.FrameTStates48, initialColor: 0,
+                new[] { new BorderEvent(outEnd - 224, 2) });
+            var frameBuffer = new SpectrumFrameBuffer();
+            frameBuffer.Render(new byte[0x1B00], border, flashPhase: false);
+
+            int row = (SpectrumMachine.BorderTopHeight - 1) * SpectrumFrameBuffer.Width;
+            Assert.Equal(SpectrumFrameBuffer.GetSpectrumColorArgb(0, bright: false), frameBuffer.Pixels.Span[row + expectedX - 1]);
+            Assert.Equal(SpectrumFrameBuffer.GetSpectrumColorArgb(2, bright: false), frameBuffer.Pixels.Span[row + expectedX]);
+        }
+
+        [Fact]
         public void CompletedFrame_OwnsItsMatchingBorderTimeline()
         {
             byte[][] banks = CreateBanks();
