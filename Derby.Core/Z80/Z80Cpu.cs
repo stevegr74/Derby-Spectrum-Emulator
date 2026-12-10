@@ -222,14 +222,6 @@ namespace Derby.Z80
                     continue;
                 }
 
-                if (halted)
-                {
-                    IncrementRefreshRegister();
-                    TStates += 4;
-                    InstructionFetchCount++;
-                    continue;
-                }
-
                 Step();
             }
         }
@@ -254,14 +246,6 @@ namespace Derby.Z80
                     (InterruptPending || HasPeripheralInterrupt?.Invoke() == true))
                 {
                     AcceptMaskableInterrupt();
-                    continue;
-                }
-
-                if (halted)
-                {
-                    IncrementRefreshRegister();
-                    TStates += 4;
-                    InstructionFetchCount++;
                     continue;
                 }
 
@@ -331,6 +315,18 @@ namespace Derby.Z80
 
         public void Step()
         {
+            if (halted)
+            {
+                // HALT repeats M1 at the following address without executing
+                // the fetched byte or advancing PC.
+                BeforeOpcodeFetch?.Invoke(Regs.PC);
+                ReadMemoryAtInstructionOffset(Regs.PC, 0);
+                IncrementRefreshRegister();
+                InstructionFetchCount++;
+                TStates += 4;
+                return;
+            }
+
             ushort pcBefore = Regs.PC;
             flagsWrittenThisInstruction = false;
             instructionFetchOffsetTStates = 0;

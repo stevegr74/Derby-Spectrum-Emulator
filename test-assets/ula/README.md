@@ -53,6 +53,36 @@ published Timing Test 0.3 reference captures pixel-for-pixel after excluding
 only their outer capture margins. Test 8 completed with a zero-delay matrix on
 the default uncontended 128K page.
 
+## HALT2INT
+
+Obtain [Mark Woodmass's HALT2INT v3](https://github.com/redcode/Z80/wiki/HALT2INT)
+and extract it outside the working tree. The tested ZIP has SHA-256
+`C76C1FEF02315017B8AE9D64C6C339F49B20DAEC7931412416C5556C681ECEDF`.
+
+```text
+dotnet run --project Derby.ManualHarness -c Release --no-build -- <halt2int.tap> model=48 strategy=rom frames=2200 quiet=1 dumpmem=0xC61B:30
+dotnet run --project Derby.ManualHarness -c Release --no-build -- <halt2int128.tap> model=128 strategy=rom frames=2200 quiet=1 dumpmem=0x83E0:24
+```
+
+Compare the final memory dumps with `results_early` and `results_late` in
+the corresponding assembly source. The 48K references include the author's
+real-hardware photos. For original 128K, the reference is the distributed
+program's table, not a local hardware measurement. Its 24 bytes cover RAM
+banks 0 and 7 paged at `C000`.
+
+Before the CPU fix, halted cycles advanced time and R without issuing the
+repeated M1 bus read, so contended addresses could return the wrong R count.
+The repeated read now uses the address after HALT without incrementing PC or
+executing the byte read. Both execution budgets use this same bus path.
+
+Stock 48K matched 30/30 early bytes and original 128K matched 24/24. In a
+separate diagnostic build, advancing `ContentionStartTState` and
+`DisplayFetchStartTState` by one T-state for the 48K and original 128K profiles
+matched 30/30 and 24/24 late bytes respectively. The 48K screen identified
+both floating-bus and HALT timing correctly in each run. The diagnostic offset
+was not retained: this check does not add a selectable late profile or verify
+late raster and border output.
+
 ## +2A and +3 Floating Bus
 
 Use the 2017-09-15 v1.2 TAP from [Hikaru's test page](https://github.com/redcode/ZXSpectrum/wiki/2A-3-Floating-Bus-Test).

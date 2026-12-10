@@ -804,6 +804,41 @@ namespace Derby.Tests
             Assert.Equal((byte)0x81, cpu.Regs.R);
         }
 
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public void Halt_RepeatsContendedM1AtTheFollowingAddress(bool runByFetchCount)
+        {
+            const ushort haltAddress = 0x3FFF;
+            const ushort nextAddress = 0x4000;
+            var reads = new List<(ushort Address, int Offset)>();
+            var cpu = new Z80Cpu();
+            cpu.ReadMemoryTimed = (address, offset) =>
+            {
+                reads.Add((address, offset));
+                if (address == nextAddress)
+                    cpu.AddTStates(2);
+
+                // The next byte must be read but not executed.
+                return address == haltAddress ? (byte)0x76 : (byte)0x3C;
+            };
+            cpu.Reset();
+            cpu.Regs.PC = haltAddress;
+            cpu.Regs.A = 0x42;
+
+            if (runByFetchCount)
+                cpu.ExecuteInstructionFetches(3);
+            else
+                cpu.ExecuteCycles(16);
+
+            Assert.Equal([(haltAddress, 0), (nextAddress, 0), (nextAddress, 0)], reads);
+            Assert.Equal(nextAddress, cpu.Regs.PC);
+            Assert.Equal((byte)0x42, cpu.Regs.A);
+            Assert.Equal((byte)3, cpu.Regs.R);
+            Assert.Equal(3UL, cpu.InstructionFetchCount);
+            Assert.Equal(16UL, cpu.TStates);
+        }
+
         [Fact]
         public void PushIx_Uses15TStates_And_Writes_Stack_Frame()
         {
