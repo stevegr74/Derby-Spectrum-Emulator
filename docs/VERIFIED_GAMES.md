@@ -202,7 +202,7 @@ that every level, control path, or hardware edge case has been tested.
 | 🟢 | Tokyo Gang (Spanish TAP) | `.tap` | Both modes finish loading. `1` starts the first street scene with the character and countdown HUD (`Tokyo Gang (Spanish).tap`) |
 | 🟢 | Toobin' (Hit Squad tape) | `.tzx` | The tape reaches End and starts a one-player river run in stock 48K and original 128K. Keyboard paddling changes the player's position and score compared with an idle run (`Toobin' (Hit Squad).tzx`) |
 | 🟢 | Top Gun (Hit Squad and Ocean original) | `.tzx` | Both tapes end. Enter from the options advances to the cockpit in stock 48K and original 128K (`Top Gun (Hit Squad).tzx`, `Top Gun (Ocean, OR).tzx`) |
-| 🟠 | Trantor (Go! original) | `.tzx` | Tape ends in both modes and menu input opens key definition and selects the Play icon, but sustained gameplay not confirmed (`Trantor (Go!, OR).tzx`) |
+| 🟢 | Trantor (Go! original) | `.tzx` | Stock 48K and original 128K reach tape end and finish the opening animation. Space cycles the menu icons and Enter selects one. After redefining the keyboard controls and selecting Play, Trantor moves in both directions and fires the flamethrower against active enemies with the tape ended (`Trantor (Go!, OR).tzx`) |
 | 🟠 | Trashman (New Generation original) | `.tzx` | Ends in both models and responds to keyboard selection with the opening briefing. Completing the first collection round not verified (`Trashman (New Generation, OR).tzx`) |
 | 🟠 | Travel with Trashman (New Generation original) | `.tzx` | Tape ends in both modes; cursor-control selection advances to the visa application in 48K. The first destination was not verified (`Travel with Trashman (New Generation, OR).tzx`) |
 | 🟢 | The Way of the Exploding Fist (Melbourne House original and Ricochet) | `.tzx` | Both releases complete their multi-file load and reach the animated title screen; explicit BASIC CODE destinations override conflicting header addresses |
@@ -317,7 +317,7 @@ that every level, control path, or hardware edge case has been tested.
 | 🟢 | Tokyo Gang (Spanish snapshot) | `.sna` | Stock 48K accepts `1` and reaches the first street scene with the running countdown (`Tokyo Gang (Spanish).sna`) |
 | 🟢 | Top Gun | `.sna` | Stock 48K reaches the cockpit after selecting the players and controls (`topgun.sna`) |
 | 🟢 | Total Eclipse II: The Sphinx Jinx | `.sna` | Select keyboard and press Enter in stock 48K to enter the 3D opening area (`totalec2.sna`) |
-| 🟠 | Trantor | `.sna` | Stock 48K advances from the ship title into the opening animation; sustained play not confirmed (`Trantor.sna`) |
+| 🟢 | Trantor | `.sna` | Stock 48K finishes the opening animation and reaches the same menu as the tape. Redefining the keys and selecting Play gives responsive movement and flamethrower combat in the opening stage (`Trantor.sna`) |
 | 🟠 | Trashman | `.sna` | Stock 48K reaches the control menu and opening job briefing, but the first collection round was not verified (`Trashman.sna`) |
 | 🟢 | WEC Le Mans | `.sna` | Snapshot reaches the control-selection menu and remains stable (`lemans.sna`) |
 | 🟢 | Match Day II | `.sna` | Snapshot reaches the options screen and remains stable for 2,000 frames (`matchda2.sna`) |
