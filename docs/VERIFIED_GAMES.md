@@ -164,7 +164,7 @@ that every level, control path, or hardware edge case has been tested.
 | 🟢 | Star Trek (Mikro-Gen original) | `.tzx` | Loads through the native 48 BASIC tape path, stops tape playback automatically, and enters gameplay in both 48K and 128K |
 | 🟢 | Star Wars (Hit Squad) | `.tzx` | Loading reaches the complete X-Wing control menu and remains stable |
 | 🟢 | Star Wars (Domark original, sides 1 and 2) | `.tzx` | The explicit stop/key/resume sequence reaches the complete title screen from both sides; side 2 requires 48K mode |
-| 🟠 | Starbike (The Edge) | `.tzx` | Tape ends in both modes. Input opens the control options, but gameplay not confirmed (`Starbike (Edge).tzx`) |
+| 🟢 | Starbike (The Edge) | `.tzx` | Stock 48K and original 128K reach tape end and playable one-player flight. With keyboard controls, `Q` confirms the control, sound and speech options; `A` highlights One Player and `Q` starts it. Thrust, steering in both directions and combat scoring work with the tape ended (`Starbike (Edge).tzx`) |
 | 🟢 | Starglider (48K original) | `.tzx` | Loading reaches the in-game control menu and automatically stops at the handoff boundary |
 | 🟢 | Starglider (Rainbird original releases 1 and 2, 128K) | `.tzx` | Both releases reach the complete Starglider title screen; release 1 automatically stops at its final handoff with one trailing signal block retained, while release 2 loads through native 128 BASIC and ends cleanly |
 | 🟢 | Starglider 2 (48K original) | `.tzx` | Loading reaches the complete title screen and ends cleanly |
@@ -306,7 +306,7 @@ that every level, control path, or hardware edge case has been tested.
 | 🟢 | Milk Race | `.z80` | Advances from the route map into the timed cycle race (`Milk Race.z80`) |
 | 🟢 | Shao Lin's Road | `.sna` | In stock 48K, `1` selects keyboard and `5` starts the first arena (`shaolinr.sna`) |
 | 🟢 | Sherlock | `.sna` | Both 48K snapshots enter the opening sitting-room scene and accept command input (`sherloc.sna`, `sherlock.sna`) |
-| 🟠 | Starbike | `.sna` | Stock 48K opens the control options; starting a flight not confirmed (`starbike.sna`) |
+| 🟢 | Starbike | `.sna` | In stock 48K, the same control-options sequence as the tape starts one-player flight. The bike responds to thrust and steering in both directions, and combat increases the score (`starbike.sna`) |
 | 🟢 | Terrormolinos | `.sna` | In stock 48K, input advances past the introduction to the hallway and reaches the command prompt (`termolin.sna`) |
 | 🟢 | Through the Trapdoor | `.sna` | In stock 48K, `S` starts the first room and keyboard input changes the scene (`tttdoor.sna`) |
 | 🟠 | Thrust | `.z80` | Restores to the key setup and reaches the in-game HUD or high-score screen. Sustained flight was not confirmed for the snapshot (`thrust.z80`) |
