@@ -33,7 +33,7 @@ that every level, control path, or hardware edge case has been tested.
 | 🟠 | Blue Thunder (Encore) | `.tzx` | Ends cleanly at the mission and control screen in 48K and original 128K. Keyboard selection did not establish gameplay (`Blue Thunder (Encore).tzx`) |
 | 🟠 | Blue Thunder (Richard Wilcox original) | `.tzx` | Normal loading reaches the mission and control screen with the tape at End in stock 48K and original 128K. Player-controlled flight was not verified (`Blue Thunder (Richard Wilcox, OR).tzx`) |
 | 🟢 | BMX Racers (Mastertronic original) | `.tzx` | Normal loading uses the ROM for the CODE transfer that overlaps BASIC workspace. In stock 48K and original 128K the tape ends at the instructions, keyboard input starts the race, and the game records a score (`BMX Racers (Mastertronic, OR).tzx`) |
-| 🟠 | Bobby Bearing (Edge) | `.tzx` | Tape ends and the animated control selector appears in both modes; starting play not confirmed (`Bobby Bearing.tzx`) |
+| 🟢 | Bobby Bearing (Edge) | `.tzx` | In stock 48K and original 128K, the tape ends at the animated control selector. With Keyboard selected, press the digit `0` to start. Bobby responds to movement in the opening isometric room and the game timer counts down with the tape ended (`Bobby Bearing.tzx`) |
 | 🟠 | Bobsleigh (Byte Back) | `.tzx` | In stock 48K and original 128K, uninterrupted playback misses the final record's pilot while the game draws the control selector. With the selector visible and the final record still playing, stop the tape, seek back to the start of that record, and play again. Both modes then reach tape end and run a timed Breuil-Cervinia race through the in-game crash report (`Bobsleigh (Byte Back).tzx`) |
 | 🟠 | Bobsleigh (Digital Integration) | `.tzx` | 48K reaches the security-code screen at tape end. Original 128K stalls in the loader; racing not verified on this tape (`Bobsleigh (Digital Integration).tzx`) |
 | 🟢 | Booze Up | `.tzx` | Interactive BASIC loading remains under real-ROM control, reaches the loaded program, and detects the terminal tape state correctly |
@@ -240,7 +240,7 @@ that every level, control path, or hardware edge case has been tested.
 | 🟢 | Barbarian / Barbarian II | `.sna` | Both snapshots reach their complete title or demonstration-selection screens and remain stable for 2,000 frames |
 | 🟢 | Barry Burger | `.z80` | Snapshot reaches active gameplay and remains stable for 2,000 frames with sustained audio output (`hamburge.z80`) |
 | 🟠 | Blue Thunder (48K snapshots) | `.sna` | Both restore to the mission and control screen; keyboard selection did not establish gameplay (`Blue Thunder-2.sna`, `Blue Thunder.sna`) |
-| 🟠 | Bobby Bearing | `.sna` | Restores to the control selection screen in stock 48K; starting play not confirmed (`bobby.sna`) |
+| 🟠 | Bobby Bearing | `.sna` | In stock 48K, the snapshot advances to the `EXTRA KEYS` screen, rather than the animated selector reached from tape. Tested input, including the tape's `0` start key, did not reach gameplay. Fuse shows the same screen. Use the verified tape for gameplay (`bobby.sna`) |
 | 🟢 | Bobsleigh | `.sna` | Stock 48K accepts event selection and reaches the first-person sled view and timed race results (`bobslgh.sna`) |
 | 🟢 | Candy | `.z80` | Snapshot reaches the illustrated title screen and remains stable (`CANDY.Z80`) |
 | 🟢 | Captain America Defies the Doom Tube | `.z80` | Snapshot reaches the complete title screen and remains stable |
