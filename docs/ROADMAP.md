@@ -1,6 +1,6 @@
 # Planned Milestones
 
-Milestones 38 to 42 are planned, not started. [Milestone 37](../README.md#roadmap)
+Milestone 38 is in progress. Milestones 39 to 42 have not started. [Milestone 37](../README.md#roadmap)
 remains in progress. Milestones 7, 16, and 17 stay closed: they delivered the
 audio, ULA timing, and beam-aware video baselines. The work below extends the
 evidence for those implementations rather than reopening them.
@@ -76,7 +76,7 @@ disk work need not wait if hardware access delays the EAR comparison.
 ## Milestone 42 - Read-Only Disk Controller Validation
 
 - Adapt applicable read-only cases from the independent
-  [CPC FDC tests](https://cpcwiki.eu/index.php/Emulator_evaluation_tools) to the
+  [CPC FDC tests](https://oldwiki.cpcwiki.eu/index.php/Emulator_evaluation_tools) to the
   +3's uPD765 interface. Check sector IDs and reads, missing sectors, no-media
   handling, and result/status bytes. Verify +3-specific port and drive behaviour
   separately; a CPC result only covers shared controller behaviour.

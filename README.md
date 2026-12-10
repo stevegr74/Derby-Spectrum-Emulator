@@ -11,6 +11,8 @@ from Sinclair's development codename for the Spectrum 128.
 
 ## Getting Started
 
+### Desktop Downloads
+
 [DERBY 0.1.0](https://github.com/stevegr74/Derby-Spectrum-Emulator/releases/tag/v0.1.0)
 is the first public desktop pre-release, for people to try and give feedback.
 It is a tested checkpoint, not a 1.0 release or completion of the roadmap.
@@ -18,12 +20,15 @@ Choose the portable Windows x64 ZIP or the Linux x64 preview tarball in the
 [desktop download guide](docs/DESKTOP_DOWNLOADS.md). Both bundle .NET; Linux
 still needs SDL2 and Zenity for its dialogs.
 
-The desktop preview supports the five listed Spectrum models, tapes,
+The 0.1.0 desktop packages support the five listed Spectrum models, tapes,
 snapshots, recordings, read-only disk images and eight Quick State slots.
-Windows includes the Game Library, debugger and Poke Manager. The Linux
-preview does not yet include those tools; Milestone 37 remains in progress.
+The Windows package includes Game Library, debugger and Poke Manager; the Linux
+0.1.0 package does not. Game Library is available in current Linux source builds.
+See the [Linux guide](docs/LINUX_DESKTOP.md#game-library) for details.
 
-To build from source on Windows with the .NET 10 SDK, run:
+### Build From Source
+
+On Windows with the .NET 10 SDK, run:
 
 ```powershell
 dotnet run --project Derby.Windows
