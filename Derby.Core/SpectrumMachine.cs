@@ -432,7 +432,12 @@ namespace Derby
                 int remainingFrameTStates = frameTStates - currentFrameExecutedTStates;
                 if (tStatesUntilNextInterrupt <= 0)
                 {
-                    TriggerFrameInterrupt();
+                    // The ASIC pulse is timed from the frame edge, not the
+                    // instruction boundary at which the CPU first sees it.
+                    ulong overshoot = MemoryPagingModel == SpectrumMemoryPagingModel.Plus2APlus3
+                        ? (ulong)-(long)tStatesUntilNextInterrupt
+                        : 0;
+                    TriggerFrameInterrupt(overshoot);
                     if (realignInterruptPhaseAfterNextAccept)
                         tStatesUntilNextInterrupt = remainingFrameTStates;
                     else
@@ -524,6 +529,9 @@ namespace Derby
             UlaTimingProfile timing = TimingProfile;
 
             ulong frameOffset = tStates % (ulong)timing.FrameTStates;
+            if (MemoryPagingModel == SpectrumMemoryPagingModel.Plus2APlus3)
+                return GetAsicMemoryWait(timing, frameOffset);
+
             if (frameOffset < (ulong)timing.ContentionStartTState)
                 return 0;
 
@@ -537,6 +545,22 @@ namespace Derby
 
             int phase = lineTState & 0x07;
             return phase < 6 ? (ulong)(6 - phase) : 0;
+        }
+
+        private static ulong GetAsicMemoryWait(UlaTimingProfile timing, ulong frameOffset)
+        {
+            const int firstWaitTState = 14361;
+            const int lineWaitSpan = 129;
+            if (frameOffset < firstWaitTState)
+                return 0;
+
+            ulong displayOffset = frameOffset - firstWaitTState;
+            if (displayOffset >= (ulong)(timing.LineTStates * timing.DisplayLineCount))
+                return 0;
+
+            ulong lineOffset = displayOffset % (ulong)timing.LineTStates;
+            // One leading wait, then the gate array's repeating 7-to-0 pattern.
+            return lineOffset < lineWaitSpan ? 7 - ((lineOffset + 6) & 7) : 0;
         }
 
         private bool IsContendedMemoryAddress(ushort addr)
@@ -564,6 +588,9 @@ namespace Derby
 
         private ulong GetIoContentionDelay(ushort port, int ioCycleStartOffsetTStates = 0)
         {
+            if (MemoryPagingModel == SpectrumMemoryPagingModel.Plus2APlus3)
+                return 0;
+
             bool highContended = IsContendedMemoryAddress((ushort)(port & 0xFF00));
             bool lowBitClear = (port & 0x0001) == 0;
 
@@ -637,7 +664,8 @@ namespace Derby
 
         private void ApplyInternalMemoryContention(ushort addr, int offsetTStates, int cycles)
         {
-            if (!IsContendedMemoryAddress(addr))
+            // The Amstrad gate array only waits on actual memory requests.
+            if (MemoryPagingModel == SpectrumMemoryPagingModel.Plus2APlus3 || !IsContendedMemoryAddress(addr))
                 return;
 
             for (int cycle = 0; cycle < cycles; cycle++)
@@ -1796,10 +1824,10 @@ namespace Derby
             MemoryPagingModel == SpectrumMemoryPagingModel.Plus2APlus3 &&
             (port & 0xF002) == 0x1000;
 
-        private void TriggerFrameInterrupt()
+        private void TriggerFrameInterrupt(ulong overshoot = 0)
         {
             cpu.InterruptPending = true;
-            interruptPulseEndTStates = cpu.TStates + 32UL;
+            interruptPulseEndTStates = cpu.TStates - overshoot + 32UL;
         }
 
         private void BeginFrameAudioCapture()
