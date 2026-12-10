@@ -33,22 +33,33 @@ namespace Derby.Tests
             Assert.Equal((byte)0xFF, machine.DebugReadPort(0x0001));
         }
 
-        [Fact]
-        public void AsicBus_TimedInSamplesTheDisplayAtTheIoCycle()
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public void AsicBus_TimedInSweepsTheFirstFetchWindow(bool plus3)
         {
             using var fixture = new Plus2ARomFixture();
-            SpectrumMachine machine = fixture.CreateMachine();
-            machine.PokeMemory(0x4000, 0x82);
+            var machine = new SpectrumMachine(plus3
+                ? SpectrumRomSet.BundledPlus3(fixture.Folder)
+                : SpectrumRomSet.BundledPlus2A(fixture.Folder));
+            machine.PokeMemory(0x4000, 0x80);
             machine.PokeMemory(0x5800, 0x02);
+            machine.PokeMemory(0x4001, 0x82);
+            machine.PokeMemory(0x5801, 0x04);
             machine.PokeMemory(0x8000, 0xED); // IN A,(C)
             machine.PokeMemory(0x8001, 0x78);
-            machine.Cpu.Regs.PC = 0x8000;
             machine.Cpu.Regs.BC = 0x0FFD;
-            machine.SetSnapshotResumeFramePhase(14368 - 11);
 
-            machine.ExecuteTimeSlice(1, out _);
+            byte[] expected = [0xFF, 0x81, 0x03, 0x83, 0x05, 0x05, 0x05, 0x05, 0x05];
+            for (int index = 0; index < expected.Length; index++)
+            {
+                machine.Cpu.Regs.PC = 0x8000;
+                machine.SetSnapshotResumeFramePhase(14366 + index - 11);
 
-            Assert.Equal((byte)0x03, machine.Cpu.Regs.A);
+                machine.ExecuteTimeSlice(1, out _);
+
+                Assert.Equal(expected[index], machine.Cpu.Regs.A);
+            }
         }
 
         [Fact]

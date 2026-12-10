@@ -73,15 +73,26 @@ unattached ports and reads with paging locked return `FF`. The original 48K and
 `FF` in the gaps.
 
 In the trace, compare `IN 0FFD` at `PC=C07B` modulo the 70,908 T-state frame.
-The +2A and +3 runs returned identical samples. In the part of the scan shown
-in Ricardo Martinez Cantero's real +2A photo, 156 of its 176 positions were
-captured on each Derby model. All 156 byte values match when aligned one T-state
-earlier than the photo's labels. Woodmass's [Float+3 test](https://github.com/redcode/ZXSpectrum/wiki/Float-3)
-on Derby's +2A reports the first display fetch at 14367, consistent with the
-published ASIC timing table. The one-T-state difference against Hikaru's
-photo remains open; do not offset fetch timing to match the photo alone.
-The comparison uses published +2A hardware evidence, not a physical +3 run;
-it does not validate the full memory-operation scan or ASIC contention timing.
+Hikaru's 2017-09-13 revision uses `PC=C08F` and matches the header in the
+published hardware photo. It can be run with the same harness arguments.
+Its TAP has SHA-256 `F4BBED4328E124548448D0362A7E22D1B67A982468E6C6B518864455F055BF6B`.
+
+Hikaru's hardware table uses the following tick as the row label; for example,
+the first bitmap byte is available at phase 14367 and appears in the row marked
+14368. The [published +3 capture](https://foro.speccy.org/viewtopic.php?p=56338)
+agrees with the +2A photo, and the [timing discussion](https://foro.speccy.org/viewtopic.php?p=56343)
+explains the label convention. The Derby +2A and +3 traces matched all 155
+captured positions in the photo's window with the older revision and all 156
+with the newer revision when compared by sample time rather than photo labels.
+Woodmass's [Float+3 test](https://github.com/redcode/ZXSpectrum/wiki/Float-3)
+also identifies 14367 as the first fetch. No fetch or port timing offset is needed.
+
+Derby's `INTP_SET` and `INT_ACCEPT` events occurred at phase 3 in the traced
+HALT frames; `INTP_SET` logs when execution reaches an instruction boundary
+and sets the pending flag, not a separate physical `/INT` edge. This comparison
+validates the sampled bus sequence, not interrupt phase, ASIC contention, or
+the full memory-operation scan. The +3 comparison uses a published capture,
+not locally connected hardware.
 
 ## Overscan Machine Detection
 
