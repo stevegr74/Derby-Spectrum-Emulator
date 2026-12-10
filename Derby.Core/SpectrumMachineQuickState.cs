@@ -47,6 +47,7 @@ namespace Derby
             internal bool CurrentAudioFrameCaptureValid;
             internal int FloatingBusDisplayStartAdjustTStates;
             internal int FloatingBusSampleAdjustTStates;
+            internal AsicBusLatch Plus3BusLatch;
             internal int TStatesUntilNextInterrupt;
             internal bool RealignInterruptPhaseAfterNextAccept;
             internal ulong? InterruptPulseEndTStates;
@@ -121,6 +122,7 @@ namespace Derby
                 CurrentAudioFrameCaptureValid = currentAudioFrameCaptureValid,
                 FloatingBusDisplayStartAdjustTStates = floatingBusDisplayStartAdjustTStates,
                 FloatingBusSampleAdjustTStates = floatingBusSampleAdjustTStates,
+                Plus3BusLatch = plus3BusLatch,
                 TStatesUntilNextInterrupt = tStatesUntilNextInterrupt,
                 RealignInterruptPhaseAfterNextAccept = realignInterruptPhaseAfterNextAccept,
                 InterruptPulseEndTStates = interruptPulseEndTStates,
@@ -176,6 +178,7 @@ namespace Derby
             currentAudioFrameCaptureValid = state.CurrentAudioFrameCaptureValid;
             floatingBusDisplayStartAdjustTStates = state.FloatingBusDisplayStartAdjustTStates;
             floatingBusSampleAdjustTStates = state.FloatingBusSampleAdjustTStates;
+            plus3BusLatch = state.Plus3BusLatch;
             tStatesUntilNextInterrupt = state.TStatesUntilNextInterrupt;
             realignInterruptPhaseAfterNextAccept = state.RealignInterruptPhaseAfterNextAccept;
             interruptPulseEndTStates = state.InterruptPulseEndTStates;

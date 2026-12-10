@@ -6,7 +6,7 @@ namespace Derby
 {
     public sealed partial class SpectrumMachine
     {
-        private const int PersistentStateVersion = 3;
+        private const int PersistentStateVersion = 4;
         private static readonly byte[] PersistentStateMagic = Encoding.ASCII.GetBytes("DRBQST");
 
         public byte[] CapturePersistentState()
@@ -57,6 +57,8 @@ namespace Derby
             writer.Write((byte)state.MouseType);
             WriteAmxChannel(writer, state.AmxState.X);
             WriteAmxChannel(writer, state.AmxState.Y);
+            writer.Write(state.Plus3BusLatch.TStates);
+            writer.Write(state.Plus3BusLatch.Value);
             writer.Flush();
             return stream.ToArray();
         }
@@ -96,6 +98,7 @@ namespace Derby
             state.LastAudioFrameTStates = restored.LastAudioFrameTStates;
             state.FloatingBusDisplayStartAdjustTStates = restored.FloatingBusDisplayStartAdjustTStates;
             state.FloatingBusSampleAdjustTStates = restored.FloatingBusSampleAdjustTStates;
+            state.Plus3BusLatch = restored.Plus3BusLatch;
             state.TStatesUntilNextInterrupt = restored.TStatesUntilNextInterrupt;
             state.RealignInterruptPhaseAfterNextAccept = restored.RealignInterruptPhaseAfterNextAccept;
             state.InterruptPulseEndTStates = restored.InterruptPulseEndTStates;
@@ -160,6 +163,12 @@ namespace Derby
                     if (!Enum.IsDefined(restored.MouseType))
                         throw new InvalidDataException("The Quick State mouse type is invalid.");
                     restored.AmxState = new AmxMouse.State(ReadAmxChannel(reader), ReadAmxChannel(reader), SpectrumMouseButtons.None);
+                }
+                if (version >= 4)
+                {
+                    restored.Plus3BusLatch = new AsicBusLatch(reader.ReadUInt64(), reader.ReadByte());
+                    if (restored.Plus3BusLatch.TStates > restored.CpuState.TStates)
+                        throw new InvalidDataException("The Quick State ASIC bus timestamp is invalid.");
                 }
                 if (stream.Position != stream.Length)
                     throw new InvalidDataException("The Quick State payload contains unexpected trailing data.");
@@ -276,6 +285,7 @@ namespace Derby
             public int LastAudioFrameTStates;
             public int FloatingBusDisplayStartAdjustTStates;
             public int FloatingBusSampleAdjustTStates;
+            public AsicBusLatch Plus3BusLatch;
             public int TStatesUntilNextInterrupt;
             public bool RealignInterruptPhaseAfterNextAccept;
             public ulong? InterruptPulseEndTStates;
