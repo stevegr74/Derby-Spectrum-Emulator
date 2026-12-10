@@ -7,6 +7,29 @@ namespace Derby.Tests
     public class RomSmokeTests
     {
         [Fact]
+        public void Cold128kBoot_MatchesRamClearAndFirstInterruptTiming()
+        {
+            string romFolder = Path.Combine(AppContext.BaseDirectory, "ROMs");
+            var machine = new SpectrumMachine(SpectrumRomSet.Bundled128K(romFolder));
+            machine.Reset(SpectrumMachineModel.Spectrum128K);
+            ulong ramClear = 0;
+            machine.Cpu.StopBeforeInstruction = cpu =>
+            {
+                if (cpu.Regs.PC == 0x00EA)
+                    ramClear = cpu.TStates;
+                return cpu.Regs.PC == 0x0038;
+            };
+
+            for (int frame = 0; frame < 60 && !machine.Cpu.ExecutionStopped; frame++)
+                machine.ExecuteFrame();
+
+            // Cold-boot checkpoints agree with independent contention-enabled traces.
+            Assert.Equal(3_798_915UL, ramClear);
+            Assert.Equal((ushort)0x0038, machine.Cpu.Regs.PC);
+            Assert.Equal(3_829_045UL, machine.Cpu.TStates);
+        }
+
+        [Fact]
         public void Boots_For_Thirty_Frames_Without_Leaving_Valid_State()
         {
             string romFolder = Path.Combine(AppContext.BaseDirectory, "ROMs");

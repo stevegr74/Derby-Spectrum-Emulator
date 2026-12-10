@@ -49,6 +49,7 @@ namespace Derby.Z80
 
                     if (r == 6)
                     {
+                        ContendCbMemoryInternalCycle();
                         byte memptrHigh = (byte)(Memptr >> 8);
                         SetFlag(Flag.F3, (memptrHigh & 0x08) != 0);
                         SetFlag(Flag.F5, (memptrHigh & 0x20) != 0);
@@ -99,10 +100,17 @@ namespace Derby.Z80
         {
             ushort addr = (ushort)(indexReg + disp);
             Memptr = addr;
-            byte value = ReadDataMemory(addr, 2);
             int group = (cbOp >> 6) & 0x03;
             int y = (cbOp >> 3) & 0x07;
             int z = cbOp & 0x07;
+
+            if (group == 1)
+            {
+                // Indexed BIT holds the final opcode address during effective-address calculation.
+                ContendInternalMemoryCycles?.Invoke((ushort)(Regs.PC - 1), instructionFetchOffsetTStates, 2);
+            }
+
+            byte value = ReadDataMemory(addr, 2);
 
             switch (group)
             {
@@ -146,6 +154,7 @@ namespace Derby.Z80
 
                 case 1: // BIT
                 {
+                    ContendInternalMemoryCycles?.Invoke(addr, instructionFetchOffsetTStates, 1);
                     bool bitSet = (value & (1 << y)) != 0;
                     SetFlag(Flag.Z, !bitSet);
                     SetFlag(Flag.N, false);
@@ -194,7 +203,15 @@ namespace Derby.Z80
         private void PrepareCbMemoryWrite(int registerIndex)
         {
             if (registerIndex == 6)
+            {
+                ContendCbMemoryInternalCycle();
                 AdvanceMemoryAccessOffset(1);
+            }
+        }
+
+        private void ContendCbMemoryInternalCycle()
+        {
+            ContendInternalMemoryCycles?.Invoke(Regs.HL, instructionFetchOffsetTStates, 1);
         }
     }
 }
