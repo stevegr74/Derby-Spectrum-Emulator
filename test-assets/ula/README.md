@@ -287,6 +287,46 @@ confirms a stable picture, not CPU-to-latch timestamps. The
 cannot resolve frame-to-frame behaviour. No hardware latch edge or
 model-specific timing adjustment is inferred from these runs.
 
+### Original 128K Shadow-Screen Probe
+
+```text
+dotnet test Derby.Tests -c Release --filter FullyQualifiedName~ShadowScreenTimingTests --logger "console;verbosity=detailed"
+```
+
+The probe runs `DI; LD BC,port; LD A,value; OUT (C),A; HALT` from fixed
+RAM at `$8000`. It switches both ways using values `$10` and `$18`, leaving
+the CPU's paged RAM bank at 0. It checks the timestamped OUT, the
+captured bitmap/attribute bytes, and the first 40 rendered paper pixels.
+Bank 5 uses bitmap `$F0` and red ink; bank 7 uses `$0F` and cyan ink.
+Both use black paper. The output uses `R`, `C` and `.` for those pixels.
+
+For a switch from bank 5 to bank 7 via the uncontended `$00FD` alias:
+
+| OUT completion | First cell | Second cell |
+| --- | --- | --- |
+| 14363 | `....CCCC` | `....CCCC` |
+| 14364 | `CCCC....` | `....CCCC` |
+| 14365 | `RRRR....` | `....CCCC` |
+| 14366 | `RRRR....` | `CCCC....` |
+| 14367 or 14368 | `RRRR....` | `RRRR....` |
+
+With the contended `$7FFD` address, moving the I/O cycle start from
+14357 to 14358 changes the observed completion from 14361 to 14368,
+skipping the split-cell window. The probe records Derby's existing
+order at a coincident fetch; it does not prescribe the hardware latch edge.
+
+The [128K service manual](https://spectrumforeveryone.com/wp-content/uploads/2017/11/ZX-Spectrum-128-Service-Manual.pdf#page=6)
+confirms the role of paging bit 3. The
+[published grey +2 comparison](https://turbo80.com/fidelidad.html)
+reports mixed bitmap/colour cells in Weiv's diagnostic, which agrees
+qualitatively with the probe. It is not a like-for-like capture of these
+phases on an original 128K. For a direct comparison, use the same bank
+patterns and instruction sequence on an identified early original 128K
+with paging unlocked, repeat at the specified frame phases, and capture
+the first paper scanline along with the interrupt and paging-write strobe.
+The emulator presets the entry phase; a physical run needs a
+frame-synchronised delay and a measured I/O phase.
+
 ## Grey +2 Late ULA
 
 The Manual Harness accepts `model=+2-late` for the experimental grey +2
