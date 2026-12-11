@@ -134,6 +134,7 @@ if (args.Length > 0)
                 "48" or "48k" => SpectrumRomSet.Bundled48K(romFolder),
                 "128" or "128k" => SpectrumRomSet.Bundled128K(romFolder),
                 "+2" => SpectrumRomSet.BundledPlus2(romFolder),
+                "+2-late" => SpectrumRomSet.BundledPlus2(romFolder, lateUlaTiming: true),
                 "+2a" => SpectrumRomSet.BundledPlus2A(romFolder),
                 "+3" => SpectrumRomSet.BundledPlus3(romFolder),
                 _ => throw new InvalidOperationException($"Unsupported machine model '{arg}'.")

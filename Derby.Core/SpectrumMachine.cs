@@ -249,7 +249,10 @@ namespace Derby
         public bool FlashPhase => ((FrameCount / 16) & 1) != 0;
         public BorderFrame LastCompletedBorderFrame => lastCompletedBorderFrame;
         public UlaFrame? LastCompletedUlaFrame => ulaRaster.LastCompletedFrame;
-        private UlaTimingProfile TimingProfile => UlaTimingProfile.ForFrameLength(frameTStates);
+        private UlaTimingProfile TimingProfile =>
+            frameTStates == FrameTStates128 && RomSet.UsesLateUlaTiming
+                ? UlaTimingProfile.Spectrum128KLate
+                : UlaTimingProfile.ForFrameLength(frameTStates);
 
         public bool HasMountedTape => mountedTape != null;
         public bool HasTapeInDeck => tapeTransport.HasTapeInDeck;
@@ -317,7 +320,7 @@ namespace Derby
             beeperEvents.Clear();
             ayWrites.Clear();
             borderEvents.Clear();
-            lastCompletedBorderFrame = new BorderFrame(frameTStates, BorderColor, Array.Empty<BorderEvent>());
+            lastCompletedBorderFrame = new BorderFrame(frameTStates, BorderColor, Array.Empty<BorderEvent>(), TimingProfile);
             ulaRaster.Reset(TimingProfile);
             currentFrameExecutedTStates = 0;
             completedAudioFrames.Clear();
@@ -1882,7 +1885,7 @@ namespace Derby
 
         private void CompleteFrameBorderCapture()
         {
-            lastCompletedBorderFrame = new BorderFrame(frameTStates, frameStartBorderColor, borderEvents);
+            lastCompletedBorderFrame = new BorderFrame(frameTStates, frameStartBorderColor, borderEvents, TimingProfile);
         }
     }
 }

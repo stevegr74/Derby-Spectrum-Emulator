@@ -80,8 +80,8 @@ separate diagnostic build, advancing `ContentionStartTState` and
 `DisplayFetchStartTState` by one T-state for the 48K and original 128K profiles
 matched 30/30 and 24/24 late bytes respectively. The 48K screen identified
 both floating-bus and HALT timing correctly in each run. The diagnostic offset
-was not retained: this check does not add a selectable late profile or verify
-late raster and border output.
+was not retained for these models. The separate grey +2 profile below
+also covers the raw raster and border output.
 
 ## +2A and +3 Floating Bus
 
@@ -255,6 +255,35 @@ below are zero-based in the 320 by 240 image. The first paper pixel is
 The 48K border-cell boundary and the 128K paging-to-raster check run in
 `UlaRasterCaptureTests`. No timing adjustment is inferred from the
 unmatched ASIC captures.
+
+## Grey +2 Late ULA
+
+The Manual Harness accepts `model=+2-late` for the experimental grey +2
+profile. Use `model=128` for the early control; `model=+2` and the desktop
+machine selections are unchanged. The late profile moves memory contention,
+display fetches and border latches one T-state later in a 70,908 T-state
+frame. It does not change the interrupt pulse.
+
+- In [Border Time](https://github.com/redcode/ZXSpectrum/wiki/Border-Time),
+  load the 2011 TAP with `strategy=rom` and step Q from 14112 through 14160.
+  All 12 stripe transitions agree with the grey +2 recording: 14115, 14119,
+  and every four T-states through 14159. The original 128K transitions
+  remain one T-state earlier.
+- In [HALT2INT v3](https://github.com/redcode/Z80/wiki/HALT2INT), run
+  `halt2int128.tap` as above with `model=+2-late`. Both HALT and Float
+  report Late, and all 24 HALT bytes match the late table and the published
+  grey +2 photos. The original 128K still matches the early table.
+- In [Float128K](https://github.com/redcode/ZXSpectrum/wiki/Float128K), the
+  first bitmap and attribute appear at the displayed times 14365 and
+  14366 instead of 14364 and 14365. Both bitmap/attribute pairs and the
+  idle slots move together.
+- In [Timing Test 0.3](https://github.com/redcode/ZXSpectrum/wiki/Timing-Test#results-on-real-hardware),
+  cases 0 (contended NOP) and 4 (`IN #7FFE IO`) each match all 160 entries
+  of the Spanish grey +2 captures. The original 128K tables are unchanged.
+
+The hardware captures identify the tester and machine variant, not a
+serial number or board revision. These checks establish timing relative
+to the interrupt, not the width or electrical edge of `/INT`.
 
 ## 128K EAR Sync Probe
 

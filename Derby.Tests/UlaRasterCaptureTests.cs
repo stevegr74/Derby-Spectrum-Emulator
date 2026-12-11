@@ -117,6 +117,29 @@ namespace Derby.Tests
             Assert.Equal(SpectrumFrameBuffer.GetSpectrumColorArgb(2, bright: false), frameBuffer.Pixels.Span[row + expectedX]);
         }
 
+        [Theory]
+        [InlineData(false, 40)]
+        [InlineData(true, 32)]
+        public void GreyPlus2BorderFrame_PreservesSelectedLatchPhaseAfterQuickStateRestore(bool late, int expectedX)
+        {
+            string romFolder = Path.Combine(AppContext.BaseDirectory, "ROMs");
+            var machine = new SpectrumMachine(SpectrumRomSet.BundledPlus2(romFolder, late));
+            machine.ConfigureFor128kSnapshot(last7ffdValue: 0, borderColor: 0);
+            machine.Cpu.Regs.PC = 0x8000;
+            machine.SetSnapshotResumeFramePhase(14369 - 228);
+            machine.DebugWritePort(0x00FE, 2);
+            machine.ExecuteTimeSlice(machine.FrameTStates);
+            SpectrumMachine.QuickState state = machine.CaptureQuickState();
+            machine.ExecuteFrame();
+            machine.RestoreQuickState(state);
+
+            var frameBuffer = new SpectrumFrameBuffer();
+            frameBuffer.Render(Assert.IsType<UlaFrame>(machine.LastCompletedUlaFrame), flashPhase: false);
+            int row = (SpectrumMachine.BorderTopHeight - 1) * SpectrumFrameBuffer.Width;
+            Assert.Equal(SpectrumFrameBuffer.GetSpectrumColorArgb(0, bright: false), frameBuffer.Pixels.Span[row + expectedX - 1]);
+            Assert.Equal(SpectrumFrameBuffer.GetSpectrumColorArgb(2, bright: false), frameBuffer.Pixels.Span[row + expectedX]);
+        }
+
         [Fact]
         public void CompletedFrame_OwnsItsMatchingBorderTimeline()
         {

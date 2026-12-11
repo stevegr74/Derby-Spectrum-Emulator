@@ -126,7 +126,7 @@ namespace Derby
                 return;
             }
 
-            UlaTimingProfile timing = UlaTimingProfile.ForFrameLength(borderFrame.FrameTStates);
+            UlaTimingProfile timing = borderFrame.Timing;
             int firstVisibleTState = timing.VisibleDisplayStartTState -
                                      (SpectrumMachine.BorderTopHeight * timing.LineTStates) -
                                      (SpectrumMachine.BorderLeftWidth / 2);
