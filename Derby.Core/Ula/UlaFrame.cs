@@ -23,10 +23,7 @@ namespace Derby
             FrameTStates = frameTStates;
             this.bitmapBytes = (byte[])bitmapBytes.Clone();
             this.attributeBytes = (byte[])attributeBytes.Clone();
-            BorderFrame = new BorderFrame(
-                borderFrame.FrameTStates,
-                borderFrame.InitialColor,
-                borderFrame.Events);
+            BorderFrame = borderFrame.Copy();
         }
 
         public int FrameTStates { get; }
