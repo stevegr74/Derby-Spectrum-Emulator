@@ -256,6 +256,37 @@ The 48K border-cell boundary and the 128K paging-to-raster check run in
 `UlaRasterCaptureTests`. No timing adjustment is inferred from the
 unmatched ASIC captures.
 
+### ASIC Border Write and Latch Trace
+
+With the October 7 ULA 128E/+3 Test, run the Manual Harness with
+`model=+2a frames=7010 quiet=1 debugcapture=1`, then repeat with `model=+3`.
+Use frame-relative T-states for the `INT_ACCEPT` events and export the port
+writes from each completed ULA frame's border timeline. Frames 6995 to 7010
+show the following stable pattern (pairs are even frame, then odd frame):
+
+| Model | IM 2 accept phase | First border OUT completion | Distinct raw frames |
+| --- | --- | --- | --- |
+| +2A | 2, 0 | 8874, 8872 | 2 |
+| +3 | 3, 1 | 8875, 8873 | 1 |
+
+All 4,697 writes in each frame carry the same colours in the same order.
+The interrupt acceptance phase accounts for the shift: the first write
+completes 8,872 T-states after interrupt acceptance in both models, and
+every corresponding +3 write is one T-state later than the +2A write.
+Neither frame's latch schedule changes. For example, the cell at `(8, 0)`
+latches at T-state 8884 in both models. The +2A black write lands at
+8886/8884 and straddles that boundary; the +3 writes at 8887/8885 do not.
+The 4,328 changed pixels on +2A are all in the border.
+
+An offline replay of the unchanged write traces moved the latch two
+T-states later. That made the +2A pair identical but made the +3 pair
+alternate, so a shared phase offset is not sufficient. The
+[real +3 report](https://foro.speccy.org/viewtopic.php?p=56329)
+confirms a stable picture, not CPU-to-latch timestamps. The
+[same-edition +2A photo](https://github.com/redcode/ZXSpectrum/wiki/ULA-128E-3-Test#2012-10-07-zx-spectrum-2a-es)
+cannot resolve frame-to-frame behaviour. No hardware latch edge or
+model-specific timing adjustment is inferred from these runs.
+
 ## Grey +2 Late ULA
 
 The Manual Harness accepts `model=+2-late` for the experimental grey +2
