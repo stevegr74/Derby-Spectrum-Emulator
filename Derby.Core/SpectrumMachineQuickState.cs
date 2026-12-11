@@ -110,10 +110,7 @@ namespace Derby
                 BeeperEvents = beeperEvents.ToArray(),
                 AyWrites = ayWrites.ToArray(),
                 BorderEvents = borderEvents.ToArray(),
-                LastCompletedBorderFrame = new BorderFrame(
-                    lastCompletedBorderFrame.FrameTStates,
-                    lastCompletedBorderFrame.InitialColor,
-                    lastCompletedBorderFrame.Events),
+                LastCompletedBorderFrame = lastCompletedBorderFrame.Copy(),
                 UlaRasterState = ulaRaster.CaptureQuickState(),
                 FrameStartAyState = frameStartAyState == null
                     ? null
@@ -200,10 +197,7 @@ namespace Derby
             ayWrites.AddRange(state.AyWrites);
             borderEvents.Clear();
             borderEvents.AddRange(state.BorderEvents);
-            lastCompletedBorderFrame = new BorderFrame(
-                state.LastCompletedBorderFrame.FrameTStates,
-                state.LastCompletedBorderFrame.InitialColor,
-                state.LastCompletedBorderFrame.Events);
+            lastCompletedBorderFrame = state.LastCompletedBorderFrame.Copy();
             frameStartAyState = state.FrameStartAyState == null
                 ? null
                 : new AyAudioState(state.FrameStartAyState.GetRegistersCopy());

@@ -536,6 +536,39 @@ namespace Derby.Tests
         }
 
         [Theory]
+        [InlineData(false, 14361, 14364)]
+        [InlineData(true, 14362, 14365)]
+        public void GreyPlus2UlaProfile_SelectsContentionAndFloatingBusTogether(
+            bool late, int contentionStart, int bitmapFetch)
+        {
+            string romFolder = Path.Combine(AppContext.BaseDirectory, "ROMs");
+            var machine = new SpectrumMachine(SpectrumRomSet.BundledPlus2(romFolder, late));
+            machine.ConfigureFor128kSnapshot(last7ffdValue: 0, borderColor: 0);
+            machine.PokeMemory(0x4000, 0x3C);
+            machine.PokeMemory(0x5800, 0x76);
+
+            machine.SetSnapshotResumeFramePhase(bitmapFetch - 1);
+            Assert.Equal(0xFF, machine.DebugReadPort(0xFFFF));
+            machine.SetSnapshotResumeFramePhase(bitmapFetch);
+            Assert.Equal(0x3C, machine.DebugReadPort(0xFFFF));
+            machine.SetSnapshotResumeFramePhase(bitmapFetch + 1);
+            Assert.Equal(0x76, machine.DebugReadPort(0xFFFF));
+
+            machine.PokeMemory(0x4000, 0x00); // NOP in contended RAM.
+            machine.Cpu.Regs.PC = 0x4000;
+            machine.SetSnapshotResumeFramePhase(contentionStart - 1);
+            ulong before = machine.Cpu.TStates;
+            machine.ExecuteTimeSlice(1, out _);
+            Assert.Equal(4UL, machine.Cpu.TStates - before);
+
+            machine.Cpu.Regs.PC = 0x4000;
+            machine.SetSnapshotResumeFramePhase(contentionStart);
+            before = machine.Cpu.TStates;
+            machine.ExecuteTimeSlice(1, out _);
+            Assert.Equal(10UL, machine.Cpu.TStates - before);
+        }
+
+        [Theory]
         [InlineData(SpectrumMachineModel.Spectrum48K)]
         [InlineData(SpectrumMachineModel.Spectrum128K)]
         public void FloatingBus_ReturnsHighBeforeAndAfterTheDisplayFetchWindow(SpectrumMachineModel model)
