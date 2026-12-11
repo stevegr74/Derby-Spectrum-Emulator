@@ -22,6 +22,16 @@ namespace Derby
             visibleDisplayStartTState: 14364,
             borderLatchLeadTStates: 4);
 
+        public static readonly UlaTimingProfile Spectrum128KLate = new UlaTimingProfile(
+            Spectrum128K.Model,
+            Spectrum128K.FrameTStates,
+            Spectrum128K.CpuClockHz,
+            Spectrum128K.LineTStates,
+            Spectrum128K.ContentionStartTState + 1,
+            Spectrum128K.DisplayFetchStartTState + 1,
+            Spectrum128K.VisibleDisplayStartTState + 1,
+            Spectrum128K.BorderLatchLeadTStates);
+
         private UlaTimingProfile(
             SpectrumMachineModel model,
             int frameTStates,

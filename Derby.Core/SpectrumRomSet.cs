@@ -18,6 +18,7 @@ namespace Derby
         public SpectrumMachineModel Model { get; }
         public SpectrumMemoryPagingModel PagingModel { get; }
         public bool HasPlus3DiskDrive { get; private init; }
+        internal bool UsesLateUlaTiming { get; private init; }
         public IReadOnlyList<string> RomPaths { get; }
         public string Rom0Path => RomPaths[0];
         public string Rom1Path => RomPaths[1];
@@ -33,11 +34,12 @@ namespace Derby
                 "Sinclair ZX Spectrum 48K (bundled)",
                 Path.Combine(romFolder, "48.rom"));
 
-        public static SpectrumRomSet BundledPlus2(string romFolder) =>
+        public static SpectrumRomSet BundledPlus2(string romFolder, bool lateUlaTiming = false) =>
             Create128K(
-                "Sinclair ZX Spectrum +2 Grey (bundled)",
+                lateUlaTiming ? "Sinclair ZX Spectrum +2 Grey (late ULA, bundled)" : "Sinclair ZX Spectrum +2 Grey (bundled)",
                 Path.Combine(romFolder, "plus2-0.rom"),
-                Path.Combine(romFolder, "plus2-1.rom"));
+                Path.Combine(romFolder, "plus2-1.rom"),
+                lateUlaTiming);
 
         public static SpectrumRomSet BundledPlus2A(string romFolder) =>
             CreatePlus2A(
@@ -66,7 +68,10 @@ namespace Derby
                 romPath);
         }
 
-        public static SpectrumRomSet Create128K(string name, string rom0Path, string rom1Path)
+        public static SpectrumRomSet Create128K(string name, string rom0Path, string rom1Path) =>
+            Create128K(name, rom0Path, rom1Path, lateUlaTiming: false);
+
+        private static SpectrumRomSet Create128K(string name, string rom0Path, string rom1Path, bool lateUlaTiming)
         {
             ValidateName(name);
             ValidateRomFile(rom0Path);
@@ -76,7 +81,7 @@ namespace Derby
                 SpectrumMachineModel.Spectrum128K,
                 SpectrumMemoryPagingModel.Standard128K,
                 rom0Path,
-                rom1Path);
+                rom1Path) { UsesLateUlaTiming = lateUlaTiming };
         }
 
         public static SpectrumRomSet CreatePlus2A(

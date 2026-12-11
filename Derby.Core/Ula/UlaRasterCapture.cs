@@ -78,7 +78,8 @@ namespace Derby
                 var completedBorderFrame = new BorderFrame(
                     timing.FrameTStates,
                     frameStartBorderColor,
-                    borderEvents);
+                    borderEvents,
+                    timing);
                 LastCompletedFrame = new UlaFrame(
                     timing.FrameTStates,
                     bitmapBytes,
