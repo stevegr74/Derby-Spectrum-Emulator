@@ -357,6 +357,63 @@ cyan. The adjacent cell and next character row stay red throughout.
 These are emulator measurements checked against the documented wait
 pattern, not a physical measurement of the write or latch edge.
 
+### Hardware Raster Tapes
+
+These standalone diagnostics use the same display patterns and guest
+writes as the focused probes. They contain no ROMs or third-party code.
+
+| Tape | Machine | Cases |
+| --- | --- | --- |
+| [scanline-48.tap](raster-tapes/scanline-48.tap) | Stock 48K | Attribute writes across seven character rows |
+| [scanline-128.tap](raster-tapes/scanline-128.tap) | Original 128K | Same attribute probe with 228 T-states per scanline |
+| [shadow-128.tap](raster-tapes/shadow-128.tap) | Original 128K | Both bank-switch directions, at six `$00FD` and two `$7FFD` phases |
+
+Regenerate the TAPs from the repository root:
+
+```text
+python test-assets/ula/build_raster_tapes.py test-assets/ula/raster-tapes
+```
+
+On hardware, play the matching TAP as an audio signal. Use `LOAD ""`
+on 48K or Tape Loader on original 128K, with paging unlocked and no
+expansion interface. The BASIC loader loads and starts the machine code.
+The guest synchronises via IM 2 and a contended read on the first paper
+scanline. This absorbs the four possible HALT wake-up phases before the
+mid-frame writes, without using a snapshot or host timing. The result
+repeats every frame. Reset the Spectrum to exit.
+
+- **Scanline:** Compare the first paper cell in character rows 1 to 7
+  (zero-based). From top to bottom within each eight-scanline cell,
+  Derby renders `RCCCCCCC` on row 1, `RRCCCCCC` on rows 2 to 5,
+  `RRRRRRRC` on row 6 and `RRRRRRRR` on row 7. The second cell is
+  solid red for alignment. `R` is red; `C` is cyan.
+- **Shadow:** Compare the first 40 paper pixels on scanlines 8, 16,
+  and so on through 128 (zero-based). Scanlines 8 to 64 switch from
+  bank 5 to bank 7; scanlines 72 to 128 reverse the direction.
+  Within each direction, there are six consecutive `$00FD` phases
+  followed by the two `$7FFD` cases. See the shadow-screen table above
+  for the first two cells of the six forward `$00FD` cases. For the
+  two `$7FFD` cases, Derby renders respectively zero and two cells
+  from the old bank before showing the new bank.
+
+Capture the full picture and border for several consecutive frames,
+preferably over RGB. Record the machine model, board/ULA revision (or
+early/late classification), load method, and any capture processing.
+On an analyser, capture `/INT`, `/WR` and the paging-write strobe for the
+shadow test, or the attribute store and video output for the scanline test.
+Do not infer a physical write-edge timestamp from the analogue image alone.
+
+Derby verification uses the following command with the matching model:
+
+```text
+dotnet run --project Derby.ManualHarness -c Release -- test-assets/ula/raster-tapes/scanline-48.tap model=48 strategy=rom frames=2200 quiet=1
+```
+
+All three tapes also reached the same raw raster from a cold boot using
+native EAR playback with ROM tape traps disabled. Three consecutive
+completed frames and the `exec=slice8` run matched the raw output from
+the command above. Physical hardware verification is still open.
+
 ## Grey +2 Late ULA
 
 The Manual Harness accepts `model=+2-late` for the experimental grey +2
