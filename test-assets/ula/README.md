@@ -327,6 +327,36 @@ the first paper scanline along with the interrupt and paging-write strobe.
 The emulator presets the entry phase; a physical run needs a
 frame-synchronised delay and a measured I/O phase.
 
+### Per-Scanline Attribute Writes
+
+```text
+dotnet test Derby.Tests -c Release --filter FullyQualifiedName~ScanlineAttributeTimingTests --logger "console;verbosity=detailed"
+```
+
+On stock 48K and original 128K, run `LD (HL),A` from uncontended RAM at
+`$8000` with `HL=$5800` and `A=$05`. The first displayed cell starts red
+(`$02`) and changes to cyan; the bitmap is held constant. Target the
+attribute fetch for paper scanlines 1 and 7, counting from zero.
+
+| Model | Scanline 1 fetch | Last store before fetch | First store after fetch |
+| --- | --- | --- | --- |
+| Stock 48K | 14563 | 14561 | 14568 |
+| Original 128K | 14593 | 14591 | 14598 |
+
+For both models, a store scheduled to finish from one T-state before the
+fetch through four after it actually ends five T-states after it. The
+[contended memory schedule](https://sinclair.wiki.zxnet.co.uk/wiki/Contended_memory)
+explains this: the store waits before its final three-T-state memory
+cycle. No guest store in this sweep completes exactly at the fetch. The
+test records instruction completion separately from the nominal schedule.
+
+The raw frame takes the new attribute on the targeted scanline if the
+store wins, and on the following scanline if it misses. Missing scanline
+7 leaves the entire first character row red even though RAM now holds
+cyan. The adjacent cell and next character row stay red throughout.
+These are emulator measurements checked against the documented wait
+pattern, not a physical measurement of the write or latch edge.
+
 ## Grey +2 Late ULA
 
 The Manual Harness accepts `model=+2-late` for the experimental grey +2
