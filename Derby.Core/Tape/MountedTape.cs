@@ -127,6 +127,17 @@ namespace Derby.Tape
             earPlaybackState == EarPlaybackState.Pause &&
             earNextBlockIndexAfterPause == earPlaybackBlockIndex &&
             blocks[nextBlockIndex].IsLoadableRomBlock;
+        internal bool IsInTrailingSilenceAfterFinalClaimedRomRecord =>
+            nextBlockIndex == blocks.Count && IsInTrailingSilenceAfterClaimedRomRecord;
+
+        private bool IsInTrailingSilenceAfterClaimedRomRecord =>
+            earPlaybackState == EarPlaybackState.Pause &&
+            earPlaybackBlockIndex >= 0 && earPlaybackBlockIndex < blocks.Count &&
+            completedRomLoadableBlockIndex != earPlaybackBlockIndex &&
+            blocks[earPlaybackBlockIndex].CanUseRomLoadTrap &&
+            earStreamByteIndex == blocks[earPlaybackBlockIndex].StreamByteCount &&
+            nextBlockIndex == earPlaybackBlockIndex + 1 &&
+            earNextBlockIndexAfterPause == nextBlockIndex;
         public bool IsAtMountedLoadUsrContinuationBoundary =>
             !playbackPaused &&
             !retainedByteStreamTrapAvailable &&
@@ -343,6 +354,19 @@ namespace Derby.Tape
 
         internal void HoldAtMount() => playbackPaused = true;
 
+        internal void AcknowledgeNativeRomRecord(ulong currentTStates)
+        {
+            if (playbackPaused || playbackCompleted)
+                return;
+
+            ReadEarBit(currentTStates);
+            if (completedRomLoadableBlockIndex == earPlaybackBlockIndex ||
+                IsInLeaderAfterCompletedRomRecord)
+            {
+                completedRomLoadableBlockIndex = -1;
+            }
+        }
+
         internal bool PausePlaybackAtCurrentBlockStart(ulong currentTStates)
         {
             if (playbackPaused || playbackCompleted)
@@ -358,6 +382,11 @@ namespace Derby.Tape
                 nextBlockIndex == blockIndex)
             {
                 blockIndex = completedRomLoadableBlockIndex;
+            }
+            else if (IsInTrailingSilenceAfterClaimedRomRecord && nextBlockIndex < blocks.Count)
+            {
+                // The loader consumed this record; its trailing silence is not a new record.
+                blockIndex = nextBlockIndex;
             }
 
             nextBlockIndex = blockIndex;

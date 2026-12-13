@@ -36,6 +36,7 @@ namespace Derby
             new SpectrumRomProfile("Synthetic test ROMs", supportsAddressBasedTapeServices: true);
 
         internal ushort TapeReturnAddress => 0x053F;
+        internal ushort LoadBytesChecksumReturnAddress => 0x05E2;
         internal ushort LoadBytesTrapAddress => 0x056B;
         internal ushort LoadBytesSyncLoopAddress => 0x0574;
         internal ushort UsrReturnAddress => 0x2D2B;

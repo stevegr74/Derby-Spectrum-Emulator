@@ -1015,6 +1015,67 @@ namespace Derby.Tests
             }
         }
 
+        [Theory]
+        [InlineData(0, true, 1)]
+        [InlineData(1000, true, 1)]
+        [InlineData(0, false, 0)]
+        [InlineData(1000, false, 0)]
+        [InlineData(1000, true, null)]
+        public void MountedTape_NativeRomChecksumDeterminesWhichRecordToRetry(
+            ushort trailingPause, bool validChecksum, int? expectedRecord)
+        {
+            string romFolder = Path.Combine(AppContext.BaseDirectory, "ROMs");
+            var machine = new SpectrumMachine(SpectrumRomSet.Bundled48K(romFolder));
+            machine.Reset(SpectrumMachineModel.Spectrum48K);
+
+            byte[] first = BuildDataBlock([0xA5]);
+            if (!validChecksum)
+                first[^1] ^= 1;
+            var blocks = new List<TapeBlock>
+            {
+                TapeBlock.CreateData(first, 2168, 3223, 667, 735, 855, 1710, 8, trailingPause)
+            };
+            if (expectedRecord.HasValue)
+                blocks.Add(TapeBlock.CreateData(BuildDataBlock([0x5A]), 2168, 3223, 667, 735, 855, 1710, 8, 1000));
+            var tape = new MountedTape("native-rom-handoff.tap", blocks, allowRomLoadTraps: false);
+            machine.MountTape(tape);
+
+            byte[] loader =
+            [
+                0xDD, 0x21, 0x00, 0x90, // LD IX,$9000
+                0x11, 0x01, 0x00,       // LD DE,1
+                0x3E, 0xFF, 0x37,       // LD A,$FF; SCF
+                0xCD, 0x56, 0x05,       // CALL LD-BYTES
+                0x18, 0xFE              // Wait without altering the result flags.
+            ];
+            for (int i = 0; i < loader.Length; i++)
+                machine.PokeMemory((ushort)(0x8000 + i), loader[i]);
+            machine.Cpu.Regs.SP = 0xA000;
+            machine.Cpu.Regs.PC = 0x8000;
+            for (int frame = 0; frame < 200 && machine.Cpu.Regs.PC != 0x800D; frame++)
+                machine.ExecuteFrame();
+
+            Assert.Equal(0x800D, machine.Cpu.Regs.PC);
+            Assert.Equal(0xA5, machine.PeekMemory(0x9000));
+            Assert.Equal(validChecksum, (machine.Cpu.Regs.F & 1) != 0);
+            tape.RestoreQuickState(tape.CaptureQuickState());
+
+            var tracker = new TapeActivityTracker { LoaderActivityObserved = true };
+            Assert.Equal(expectedRecord.HasValue, tracker.TryAutomaticallyStop(tape,
+                cpuIsHalted: true, programCounter: 0x1F3E, isRecognizedRomWait: true,
+                hasPendingContinuation: false, currentTStates: machine.Cpu.TStates,
+                activityReadsPerFrame: 8, requiredHandoffFrames: 3));
+            if (expectedRecord.HasValue)
+            {
+                Assert.Equal(expectedRecord.Value, tape.CaptureQuickState().EarPlaybackBlockIndex);
+            }
+            else
+            {
+                tape.AdvanceToTime(machine.Cpu.TStates + 4_000_000UL);
+                Assert.True(tape.HasCompletedPlayback);
+            }
+        }
+
         [Fact]
         public void MountedTape_InteractiveHandoff_RewindsCompletedUnclaimedRecordAndActivePayload()
         {

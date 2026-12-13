@@ -100,9 +100,10 @@ namespace Derby.Tape
             int basicInkeyReads = basicInkeyReadsThisFrame;
             basicInkeyReadsThisFrame = 0;
 
-            // The authored marker already stops this run of silence before another
-            // record can start. A heuristic stop here would require Play twice.
-            if (tape == null || tape.IsPlaybackPaused || tape.HasCompletedPlayback || tape.IsInSilenceBeforeStopMarker)
+            // Let authored stop markers and the silence after the last consumed
+            // record finish without inserting another automatic stop.
+            if (tape == null || tape.IsPlaybackPaused || tape.HasCompletedPlayback ||
+                tape.IsInSilenceBeforeStopMarker || tape.IsInTrailingSilenceAfterFinalClaimedRomRecord)
             {
                 LoaderActivityObserved = false;
                 HandoffFrames = 0;
