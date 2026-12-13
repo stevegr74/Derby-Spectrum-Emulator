@@ -8,6 +8,12 @@ using Derby.ManualHarness;
 using System.Reflection;
 
 string romFolder = Path.Combine(AppContext.BaseDirectory, "ROMs");
+if (args.Length > 0 && args[0] == "waveform")
+{
+    Environment.ExitCode = TapeWaveformCommand.Run(args, romFolder);
+    return;
+}
+
 var machine = new SpectrumMachine(romFolder);
 
 if (args.Length > 0)
