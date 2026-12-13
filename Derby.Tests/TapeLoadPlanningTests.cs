@@ -747,6 +747,32 @@ namespace Derby.Tests
             Assert.Equal((byte)0x5A, machine.PeekMemory(0x9002));
         }
 
+        [Theory]
+        [InlineData(SpectrumMachineModel.Spectrum48K, false)]
+        [InlineData(SpectrumMachineModel.Spectrum48K, true)]
+        [InlineData(SpectrumMachineModel.Spectrum128K, false)]
+        [InlineData(SpectrumMachineModel.Spectrum128K, true)]
+        public void LeadingBasicLoadProbe_DeclinesExpressionsThatNeedTheRom(SpectrumMachineModel model, bool romOnlyOperand)
+        {
+            var machine = new SpectrumMachine(Path.Combine(AppContext.BaseDirectory, "ROMs"));
+            machine.Reset(model);
+            // BIN followed directly by a cached number has no textual operand for the bootstrap evaluator.
+            byte[] operand = romOnlyOperand ? Token(196) : Ascii("5");
+            byte[] loader = BuildBasicProgram(
+                BuildBasicLine(10, Token(244), Ascii("36864"), NumberMarker(36864), Comma(),
+                    operand, NumberMarker(5)),
+                BuildBasicLine(20, Token(239), QuoteQuote(), Token(175)));
+            IReadOnlyList<TapeBlock> blocks = TapLoader.ParseBlocks(BuildTap(
+                BuildHeaderBlock(0, "RUNTIME", (ushort)loader.Length, 10, (ushort)loader.Length),
+                BuildDataBlock(loader),
+                BuildHeaderBlock(3, "DATA", 1, 0x9100, 0),
+                BuildDataBlock([0x42])));
+
+            Assert.Equal(!romOnlyOperand,
+                TapLoader.CanSatisfyLeadingBasicLoadRequestsBeforeProtectedRemainder(
+                    machine, blocks, use128kMode: model == SpectrumMachineModel.Spectrum128K));
+        }
+
         [Fact]
         public void CreateExecutionPlan_UsesRomBootstrap_WhenMixedTapeBasicIsNotBootstrapSafe()
         {
