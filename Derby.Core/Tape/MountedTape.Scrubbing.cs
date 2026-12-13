@@ -27,7 +27,7 @@ public sealed partial class MountedTape
             fraction = 1;
         }
 
-        ResetAt(index, 0, FindBoundaryEarLevel(index));
+        ResetAt(index, 0, FindBoundaryEarLevel(index), seek: true);
         TapeBlock block = blocks[index];
         ulong length = GetScrubBlockDuration(block, index);
         ulong remaining = length == 0 ? 0 : Math.Min(length - 1, (ulong)(length * fraction));
@@ -76,6 +76,9 @@ public sealed partial class MountedTape
     private ulong GetScrubBlockDuration(TapeBlock block, int index)
     {
         ulong length = block.PauseAfterBlockMs == 0 ? 0 : (ulong)GetPauseLengthTStates(block, index + 1);
+        if (UsesCumulativeClock(block))
+            return length + GetPulseRunDuration(GetSourceBlockDuration(block), pulseClockPhase);
+
         switch (block.Kind)
         {
             case TapeBlockKind.Data:
@@ -116,15 +119,19 @@ public sealed partial class MountedTape
         if (earPlaybackState == EarPlaybackState.Data && earBitIndex == 0 && earPulseRepeatCount == 0 &&
             earStreamByteIndex < block.StreamByteCount - 1)
         {
-            ulong zero = (ulong)ScaleBlockTiming(block.ZeroBitPulseLength, block) * 2;
-            ulong one = (ulong)ScaleBlockTiming(block.OneBitPulseLength, block) * 2;
+            bool cumulative = UsesCumulativeClock(block);
+            ulong zero = 2UL * (cumulative ? PositiveSourcePulse(block.ZeroBitPulseLength) : (uint)ScaleBlockTiming(block.ZeroBitPulseLength, block));
+            ulong one = 2UL * (cumulative ? PositiveSourcePulse(block.OneBitPulseLength) : (uint)ScaleBlockTiming(block.OneBitPulseLength, block));
             int first = earStreamByteIndex;
             while (earStreamByteIndex < block.StreamByteCount - 1)
             {
-                ulong duration = ScrubByteDuration(block, earStreamByteIndex, zero, one);
+                ulong span = ScrubByteDuration(block, earStreamByteIndex, zero, one);
+                ulong duration = cumulative ? GetPulseRunDuration(span, pulseClockPhase) : span;
                 if (remaining < duration)
                     break;
                 remaining -= duration;
+                if (cumulative)
+                    AdvancePulseClock(span);
                 earStreamByteIndex++;
             }
             if (earStreamByteIndex != first)
@@ -139,17 +146,43 @@ public sealed partial class MountedTape
             ulong current = (ulong)earStreamByteIndex * 8 + (uint)earBitIndex;
             ulong last = (ulong)(block.DirectRecordingSamples!.Length - 1) * 8 + block.UsedBitsInLastByte - 1;
             ulong length = (ulong)earPulseLengthTStates;
-            ulong skip = Math.Min(last - current, remaining / length);
+            bool cumulative = UsesCumulativeClock(block);
+            uint sourceLength = PositiveSourcePulse(block.DirectRecordingSampleTStates);
+            ulong skip = cumulative
+                ? FindDirectRecordingSkip(last - current, remaining, sourceLength)
+                : Math.Min(last - current, remaining / length);
             if (skip > 0)
             {
                 current += skip;
-                remaining -= skip * length;
+                if (cumulative)
+                {
+                    ulong sourceSpan = skip * sourceLength;
+                    remaining -= GetPulseRunDuration(sourceSpan, pulseClockPhase);
+                    AdvancePulseClock(sourceSpan);
+                }
+                else
+                    remaining -= skip * length;
                 earStreamByteIndex = (int)(current / 8);
                 earBitIndex = (int)(current % 8);
                 earLevel = GetCurrentDirectRecordingLevel(block);
+                earPulseLengthTStates = ScaleBlockTiming(block.DirectRecordingSampleTStates, block);
                 return true;
             }
         }
         return false;
+    }
+
+    private ulong FindDirectRecordingSkip(ulong max, ulong remaining, uint sampleLength)
+    {
+        ulong min = 0;
+        while (min < max)
+        {
+            ulong middle = min + (max - min + 1) / 2;
+            if (GetPulseRunDuration(middle * sampleLength, pulseClockPhase) <= remaining)
+                min = middle;
+            else
+                max = middle - 1;
+        }
+        return min;
     }
 }

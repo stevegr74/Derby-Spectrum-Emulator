@@ -227,7 +227,7 @@ namespace Derby.Tape
 
         public void Reset() => ResetAt(initialBlockIndex, initialPrePlaybackPauseTStates);
 
-        private void ResetAt(int blockIndex, int prePlaybackPauseTStates, bool? boundaryEarLevel = null)
+        private void ResetAt(int blockIndex, int prePlaybackPauseTStates, bool? boundaryEarLevel = null, bool seek = false)
         {
             ScrubPosition = null;
             scrubbedSignalBlock = null;
@@ -255,6 +255,7 @@ namespace Derby.Tape
             pausedPulseElapsedTStates = 0;
             stopMarkerResumeBlockIndex = -1;
             earPlaybackState = EarPlaybackState.Idle;
+            pulseClockPhase = TapeTimingClockHz / 2;
             expectedDataLength = null;
             pendingHeaderName = null;
             pendingHeaderInfo = null;
@@ -270,7 +271,9 @@ namespace Derby.Tape
                 ? TapeState.Idle
                 : IsHeaderBlock(blocks[firstLoadableBlockIndex]) ? TapeState.ExpectHeader : TapeState.ExpectData;
             int playbackStartBlockIndex = GetEarPlaybackStartBlockIndex(blockIndex);
-            StartEarPlaybackBlock(playbackStartBlockIndex, preserveSignalPhase: boundaryEarLevel.HasValue);
+            if (seek)
+                pulseClockPhase = GetBoundaryPulseClockPhase(playbackStartBlockIndex);
+            StartEarPlaybackBlock(playbackStartBlockIndex, preserveSignalPhase: seek || boundaryEarLevel.HasValue);
         }
 
         internal void ConfigurePlaybackClock(int clockHz)
@@ -516,6 +519,7 @@ namespace Derby.Tape
             retainedByteStreamTrapAvailable = false;
             if (!preserveSignalPhase)
             {
+                pulseClockPhase = TapeTimingClockHz / 2;
                 earLevel = initialEarLevelHigh;
                 earPlaybackStarted = false;
             }
@@ -575,6 +579,7 @@ namespace Derby.Tape
                     return;
 
                 case TapeBlockKind.StopTape:
+                    pulseClockPhase = TapeTimingClockHz / 2;
                     nextBlockIndex = Math.Max(nextBlockIndex, blockIndex + 1);
                     PauseAtStopMarker(blockIndex + 1);
                     return;
@@ -593,6 +598,7 @@ namespace Derby.Tape
 
         private void BeginPause(TapeBlock block, int nextBlockIndex)
         {
+            pulseClockPhase = TapeTimingClockHz / 2;
             int pauseTStates = GetPauseLengthTStates(block, nextBlockIndex);
             earPlaybackState = EarPlaybackState.Pause;
             earNextBlockIndexAfterPause = nextBlockIndex;
@@ -625,6 +631,8 @@ namespace Derby.Tape
         private void AdvanceEarPulse()
         {
             TapeBlock block = blocks[earPlaybackBlockIndex];
+            if (UsesCumulativeClock(block))
+                AdvancePulseClock(GetCurrentSourcePulse(block));
 
             switch (earPlaybackState)
             {
@@ -796,9 +804,14 @@ namespace Derby.Tape
         private int GetCurrentBitPulseLengthTStates()
         {
             TapeBlock block = blocks[earPlaybackBlockIndex];
+            return ScaleBlockTiming(GetCurrentSourceBitPulse(block), block);
+        }
+
+        private int GetCurrentSourceBitPulse(TapeBlock block)
+        {
             byte streamByte = block.GetStreamByte(earStreamByteIndex);
             bool bitSet = ((streamByte >> (7 - earBitIndex)) & 0x01) != 0;
-            return ScaleBlockTiming(bitSet ? block.OneBitPulseLength : block.ZeroBitPulseLength, block);
+            return bitSet ? block.OneBitPulseLength : block.ZeroBitPulseLength;
         }
 
         private bool GetCurrentDirectRecordingLevel(TapeBlock block)
@@ -816,6 +829,9 @@ namespace Derby.Tape
 
         private int ScaleBlockTiming(int tStates, TapeBlock block)
         {
+            if (UsesCumulativeClock(block))
+                return checked((int)GetPulseRunDuration(PositiveSourcePulse(tStates), pulseClockPhase));
+
             int clamped = Math.Max(1, ScaleToPlaybackClock(tStates));
             if (block.IsLoadableRomBlock)
             {

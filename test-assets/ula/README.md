@@ -480,14 +480,16 @@ as a reference in the [TZX 3.5 MHz timebase](https://worldofspectrum.net/TZXform
 Align at the start of the tone and use the same initial signal level. Compare
 the 4,339 pulse-ending edges before the following pause.
 
-All edges matched at 3.5 MHz. At 3.5469 MHz, there were no missing or extra
-edges; rounding each pulse separately put the end of the marker about 13 CPU
-T-states early and the end of the payload about 405 T-states late versus
+All edges matched at 3.5 MHz. In the original comparison at 3.5469 MHz, there
+were no missing or extra edges; rounding each pulse separately put the end of
+the marker about 13 CPU T-states early and the end of the payload about 405 T-states late versus
 converting cumulative edge times. Substituting the independent edge schedule
 for that group in a diagnostic run, with normal contention and I/O timing,
 still produced sync byte `$02` instead of `$3A`. The rounding drift does not
 explain the first sync rejection in this run. This is a renderer comparison,
 not a measurement of the original 128K hardware.
+The [subsequent cumulative rounding change](../tape/README.md#original-128k-pulse-rounding)
+corrected this class of renderer drift without reopening the protected-loader investigation.
 
 ### Exact Sync Loop Replay
 

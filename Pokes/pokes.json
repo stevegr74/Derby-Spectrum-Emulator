@@ -1466,6 +1466,15 @@
       ]
     },
     {
+      "id": "everyones-a-wally", "title": "Everyone's a Wally", "aliases": ["Wally", "Everyone's A Wally"], "models": ["48K", "128K"], "sha256": [],
+      "pokes": [
+        { "id": "immunity", "name": "Immunity", "description": "Supplied WALLY.POK suggestion; apply only after the game has loaded.", "writes": [{ "space": "mapped", "address": "58179", "value": "201" }] },
+        { "id": "change-anywhere", "name": "Change anywhere", "description": "Supplied WALLY.POK suggestion; apply only after the game has loaded.", "writes": [{ "space": "mapped", "address": "59320", "value": "24" }] },
+        { "id": "stop-other-moving", "name": "Stop other characters moving", "description": "Supplied WALLY.POK suggestion; apply only after the game has loaded.", "writes": [{ "space": "mapped", "address": "43308", "value": "201" }] },
+        { "id": "oil-can-bug-fix", "name": "Oil-can bug fix", "description": "Supplied WALLY.POK suggestion; apply only after the game has loaded.", "writes": [{ "space": "mapped", "address": "59501", "value": "31" }] }
+      ]
+    },
+    {
       "id": "quazatron", "title": "Quazatron", "aliases": ["quazatrn"], "models": ["48K","128K"], "sha256": [],
       "pokes": [
         { "id": "infinite-lives", "name": "Infinite lives", "description": "Published suggestion; apply only to a matching release after loading.", "writes": [{ "space": "mapped", "address": "58347", "value": "195" }, { "space": "mapped", "address": "58348", "value": "220" }, { "space": "mapped", "address": "58349", "value": "224" }] },
