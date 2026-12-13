@@ -41,14 +41,14 @@ that every level, control path, or hardware edge case has been tested.
 | 🟢 | Captain America | `.tzx` | Protected loader completes; game runs |
 | 🟢 | Captain Blood | `.tap` | Verified in both 48K and 128K modes; the complete tape loads, transport ends automatically, and the game reaches its cockpit screen |
 | 🟠 | Carmania (original and duplicate filename) | `.tzx` | Byte-identical copies; reach the score/continue prompt in both modes. Gameplay not exercised. |
-| 🟠 | Carrier Command (original) | `.tzx` | The 128K-only release reaches tape end and asks for a word from the manual in original 128K. The challenge and gameplay were not verified. |
+| 🟢 | Carrier Command (original) | `.tzx` | The 128K-only release reaches tape end on original 128K. The manual-word challenge accepts the correct answer and the Action Game starts at Taksaven. |
 | 🟠 | Castle Master (original) | `.tzx` | Both modes reach the character selector; gameplay not exercised. |
 | 🟠 | Castle Master II: The Crypt (compilation) | `.tap` | Both modes display the title; gameplay not confirmed. |
 | 🟢 | Castlevania: Spectral Interlude v1.1 | `.tap` | 128K: tape stops automatically at the stop-tape prompt; press a key, then select New Game and a difficulty to enter gameplay. 48K is not supported by this release (`castlevania_si_en v1.1.tap`) |
 | 🟢 | Cauldron (original and Silverbird/Cyberlode 1.1 releases) | `.tzx` | Both releases reach their complete title/control screens; standard-speed custom flags below `0x80` retain the required long pilot tone |
 | 🟢 | Cauldron II (Erbe, original, and Silverbird/Cyberlode releases) | `.tzx` | All three releases reach the control-selection menu and remain stable; malformed accelerated expressions in the Cyberlode loader fall back before execution |
-| 🟠 | Cesta Bojovnika (Slovak original) | `.tzx` | Both modes display the loading artwork; gameplay not reached. |
-| 🟠 | Chain Reaction (48K and 128K original TZX and TAP) | `.tzx`, `.tap` | All four images reach the loading artwork; gameplay not reached. |
+| 🟢 | Cesta Bojovnika (Slovak original) | `.tzx` | Tape ends in stock 48K and original 128K. Choose keyboard and start from the menu; the player moves in the opening forest scene in both modes. |
+| 🟢 | Chain Reaction (48K and 128K original TZX and TAP) | `.tzx`, `.tap` | Both releases of each format reach the timed containment room on their matching models. The player moves in the room using the Spectrum +2 control option. |
 | 🟢 | Chase HQ (Portuguese, sides 1 and 2) | `.tzx` | Its noncanonical protected BASIC layout starts through the native ROM in both machine modes. The 48K multiloader reaches active Stage 1 gameplay and loads Stage 2 after a manual tape resume. For the complete 128K load, manually resume side 1 at its explicit stage markers, replace it with side 2 after side 1 ends, and let the two leading 16K bank records load; transport then stops automatically and the stable title/options screen is reached |
 | 🟠 | Chiller (Mastertronic original and TAP) | `.tzx`, `.tap` | Both formats reach control selection in both modes; gameplay not exercised on these files. |
 | 🟢 | Chubby Gristle (Bug-Byte Premier) | `.tzx` | Stock 48K and original 128K reach tape end and the control menu. Picking keyboard starts the first room; movement and jumping respond in both modes. The native ROM creates the BASIC string that holds the tape loader. |
@@ -80,7 +80,7 @@ that every level, control path, or hardware edge case has been tested.
 | 🟢 | Dustin (English) | `.tap` | In stock 48K the tape stops before the following record. Starting a game reaches the prison cell and keyboard input changes the view. Later records were not tested (`DUSTIN (English).TAP`) |
 | 🟢 | Dynamite Dan (original release) | `.tzx` | Loading reaches the stable control-selection menu |
 | 🟢 | Dynamite Dan II (Mirrorsoft original) | `.tzx` | Loading reaches the stable title screen |
-| 🟠 | Everyone's a Wally (original TZX and Wally TAP) | `.tzx`, `.tap` | The TZX reaches the controller/start prompt in both modes; TAP was still showing loading art in the extended run. |
+| 🟢 | Everyone's a Wally (original TZX and Wally TAP) | `.tzx`, `.tap` | Stock 48K and original 128K reach tape end on both images. Press `3` for keyboard and `4` to start; movement around the town-square fountain responds to input. |
 | 🟢 | Exolon | `.tap`, `.tzx` | Both formats reach gameplay with keyboard controls in 48K and original 128K, with the tape at end |
 | 🟠 | Exploding Fist+ (original) | `.tzx` | Both modes progress to the illustrated loading screen; gameplay not reached. |
 | 🟠 | Express Raider (original) | `.tzx` | Both modes reach the control-selection screen; gameplay not exercised. |
@@ -161,7 +161,7 @@ that every level, control path, or hardware edge case has been tested.
 | 🟢 | Mikie (Imagine original) | `.tzx` | Tape reaches End and Interface II movement works in the first classroom in stock 48K and original 128K. On 128K, the loader starts in 48 BASIC without changing 128K timing or paging (`Mikie (Imagine, OR).tzx`) |
 | 🟢 | Milk Race (Mastertronic original) | `.tzx` | Ends in both modes. Keyboard input advances past the route map into the timed cyclist race (`Milk Race (Mastertronic, OR).tzx`) |
 | 🟠 | Moon Magic | `.tap` | Both modes reach the opening illustration and adventure text; commands not exercised. |
-| 🟠 | Moon Strike (MirrorSoft MovieLoad) | `.tzx` | 48K reaches the press-Space prompt; 128K still shows loading artwork at the checkpoint. |
+| 🟢 | Moon Strike (Mirrorsoft MovieLoad) | `.tzx` | Stock 48K and original 128K reach tape end. Enter advances from the loading picture; the opening stage scrolls and the ship responds to controls in both modes. |
 | 🟢 | Movie | `.tzx` | Tape ends in stock 48K. The intro advances into the opening isometric room with the player and action HUD (`Movie.tzx`) |
 | 🟢 | Mugsy | `.tzx` | Both recordings end in stock 48K and advance through the interactive comic to the financial report. Revenge Side B is the original Mugsy, included as a bonus (`Mugsy.tzx`, `Mugsy's Revenge - Side B.tzx`) |
 | 🟢 | Mugsy's Revenge (Side A) | `.tzx` | Tape ends in stock 48K. Declining joystick input advances through the opening contract to the in-game command box (`Mugsy's Revenge - Side A.tzx`) |
@@ -282,7 +282,7 @@ that every level, control path, or hardware edge case has been tested.
 | 🟢 | Ant Attack | `.sna` | Snapshot reaches the gender-selection prompt and remains stable for 2,000 frames (`Ant Attack.sna`) |
 | 🟠 | Castle Master | `.sna` | Restores the character selector; starting a dungeon not confirmed. |
 | 🟠 | Castle Master II: The Crypt | `.sna` | Restores the game options; gameplay not exercised. |
-| 🟠 | Cesta Bojovnika (Slovak) | `.sna` | Restores a game screen; controls not exercised. |
+| 🟢 | Cesta Bojovnika (Slovak) | `.sna` | Restores the menu in stock 48K. Keyboard selection and start reach the opening forest scene, where the player responds to movement (`Cestaboj (Slovak).sna`). |
 | 🟢 | Chiller | `.z80` | Keyboard selection and start reach the Forest stage. |
 | 🟢 | Chubby Gristle (Z80) | `.z80` | Restores the animated title; keyboard selection starts the first playable room. |
 | 🟠 | Chuckie Egg 2 | `.z80` | Restores the press-any-key screen. |
@@ -467,9 +467,9 @@ that every level, control path, or hardware edge case has been tested.
 | Status | Title / release | Format | Verified checkpoint and notes |
 | :---: | --- | --- | --- |
 | 🟢 | Captain Blood (Exxos) | `.dsk` | Loads through the +3 Loader from read-only drive A: and enters gameplay |
-| 🟠 | Carrier Command (original) | `.dsk` | The +3 boots into its text loader; gameplay not reached. |
+| 🟢 | Carrier Command (original) | `.dsk` | Boots through the +3 Loader. The manual-word challenge accepts the correct answer and the Action Game starts at Taksaven. |
 | 🟠 | Castle Master (original) | `.dsk` | The +3 disk reaches the character selector; gameplay not exercised. |
-| 🟠 | Chain Reaction (original) | `.dsk` | The +3 reaches the press-any-key screen; gameplay not exercised. |
+| 🟢 | Chain Reaction (original) | `.dsk` | Boots through the +3 Loader. The Spectrum +2 control option responds to movement in the timed containment room. |
 | 🟠 | Crazy Cars (Titus original) | `.dsk` | The +3 reaches the Level 1 start prompt; driving not exercised. |
 | 🟢 | Dark Side (original release) | `.dsk` | Boots through the +3 Loader from read-only drive A:. Keyboard controls start the Regulus mission and change the player's position and heading (`Dark Side (orig. release).dsk`) |
 | 🔴 | DragonNinja (Imagine, single-sample dump) | `.dsk` | The +3 loader repeatedly reads a CRC-error sector, but this dump stores only one sample of it. The protection check leaves a striped screen; use the separate preservation copy (`DragonNinja (Imagine).dsk`) |
@@ -484,7 +484,7 @@ that every level, control path, or hardware edge case has been tested.
 | 🟢 | The Artist II (Softechnics, +3) | `.dsk` | Boots through the +3 Loader; AMX pointer movement and left-button drawing are verified. Answer `Y` at the AMX prompt, select **Mouse → AMX Mouse** in DERBY, then activate **Extras → AMX MOUSE** in the editor with `M`. Kempston was not tested on this disk (`The Artist 2.dsk`) |
 | 🟢 | The Ninja Warriors (Dro Soft, +3) | `.dsk` | Boots through the +3 Loader from read-only drive A: and enters first-mission gameplay with responsive keyboard controls (`The Ninja Warriors (Dro Soft).dsk`) |
 | 🟠 | The Secret of Monkey Island (discs 1–3) | `.mgt` | On original 128K with +D, Disc 1 boots through `128 BASIC` and G+DOS `RUN` into playable Part One. Guybrush can enter the SCUMM Bar and continue through LeChuck's cutscene into town. Separately, booting Disc 2 prompts for Disc 3; replacing it with F8 and pressing Enter continues to the title without resetting. Disc 3 also boots independently. The gameplay-triggered swap is still unverified; no compatible checkpoint near the prompt was available |
-| 🟠 | Toobin' (+3) | `.dsk` | Boots through the +3 Loader. Pressing `0` twice confirms the controls and advances to the river title with start prompts; player-controlled paddling was not confirmed (`Toobin'.dsk`) |
+| 🟢 | Toobin' (+3) | `.dsk` | Boots through the +3 Loader. Press `0` twice to confirm controls and `Q` to start a single-player river run. Paddling with `Z` and `X` changes player position and score compared with an idle run (`Toobin'.dsk`). |
 | 🟢 | Total Eclipse (Incentive original) | `.dsk` | Boots through the +3 Loader from read-only drive A:. Keyboard selection and Enter start the 3D mission. The separate manual PDF is reference material, not emulator media (`Total Eclipse (Incentive, OR).dsk`) |
 
 ## Replay Images
