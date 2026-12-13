@@ -1892,6 +1892,56 @@ namespace Derby.Tape
                 return false;
             }
 
+            internal static bool CopiesDataInto128RomSwap(byte[] program, ushort programLength, ushort autoStartLine)
+            {
+                const int swapStart = 0x5B00;
+                const int swapEnd = 0x5B13;
+                string? counter = null;
+                string? dataVariable = null;
+                bool overlapsSwap = false;
+                bool copiesData = false;
+                foreach (BasicLine line in ParseLinesFromData(program, programLength))
+                {
+                    if (line.Number < autoStartLine)
+                        continue;
+
+                    foreach (List<string> statement in line.Statements)
+                    {
+                        if (statement.Count == 0)
+                            continue;
+                        if (statement[0] == "REM")
+                            break;
+
+                        // Only recognize a straight-line, constant-bound READ/POKE setup before LOAD.
+                        if (statement is ["FOR", var name, "=", var lower, "TO", var upper] &&
+                            counter == null && ushort.TryParse(lower, out ushort first) &&
+                            ushort.TryParse(upper, out ushort last))
+                        {
+                            counter = name;
+                            dataVariable = null;
+                            overlapsSwap = first <= last && first <= swapEnd && last >= swapStart;
+                            copiesData = false;
+                        }
+                        else if (statement is ["READ", var destination] && counter != null && destination != counter)
+                            dataVariable = destination;
+                        else if (statement is ["POKE", var address, ",", var value] &&
+                                 address == counter && value == dataVariable)
+                            copiesData = true;
+                        else if (statement is ["NEXT", var next] && next == counter)
+                        {
+                            if (copiesData && overlapsSwap)
+                                return true;
+                            counter = null;
+                            dataVariable = null;
+                        }
+                        else if (statement[0] is not ("DATA" or "CLEAR" or "BORDER" or "INK" or "PAPER" or "CLS"))
+                            return false;
+                    }
+                }
+
+                return false;
+            }
+
             internal static bool LineZeroPokesCurrentChannel(byte[] data, ushort programLength)
             {
                 foreach (BasicLine line in ParseLinesFromData(data, programLength))

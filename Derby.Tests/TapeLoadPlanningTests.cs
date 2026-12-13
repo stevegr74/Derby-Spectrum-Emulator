@@ -373,6 +373,52 @@ namespace Derby.Tests
         }
 
         [Fact]
+        public void PrinterBufferDataCopy_Uses48BasicOn128kHardware()
+        {
+            var machine = new SpectrumMachine(SpectrumRomSet.Bundled128K(Path.Combine(AppContext.BaseDirectory, "ROMs")));
+            machine.Reset(SpectrumMachineModel.Spectrum128K);
+            byte[] program = BuildBasicProgram(
+                BuildBasicLine(10, Token(235), Ascii("n=23297"), NumberMarker(23297), Token(204), Ascii("23298"),
+                    NumberMarker(23298), Colon(), Token(227), Ascii("a"), Colon(),
+                    Token(244), Ascii("n,a"), Colon(), Token(243), Ascii("n")),
+                BuildBasicLine(20, Token(228), Ascii("168"), NumberMarker(168), Comma(), Ascii("48"), NumberMarker(48)),
+                BuildBasicLine(30, Token(244), Ascii("36864"), NumberMarker(36864), Comma(), Ascii("42"), NumberMarker(42)));
+            IReadOnlyList<TapeBlock> blocks = TapLoader.ParseBlocks(BuildTap(
+                BuildHeaderBlock(0, "BUFFER", (ushort)program.Length, 10, (ushort)program.Length),
+                BuildDataBlock(program)));
+
+            TapeLoadPlan plan = TapeLoadPlanner.Create(machine, blocks);
+            Assert.Equal(TapeLoadPlanReason.BasicRomSwapOverwriteRequires48Basic, plan.ReasonCode);
+            Assert.Equal(0, TapLoader.ExecutePlan(machine, "buffer.tap", blocks, plan).ConsumedBlockCount);
+            for (int frame = 0; frame < 1800 && machine.PeekMemory(0x9000) != 42; frame++)
+                machine.ExecuteFrame();
+
+            Assert.Equal(SpectrumMachineModel.Spectrum128K, machine.MachineModel);
+            Assert.Equal(SpectrumMachine.FrameTStates128, machine.FrameTStates);
+            Assert.Equal((byte)168, machine.PeekMemory(0x5B01));
+            Assert.Equal((byte)48, machine.PeekMemory(0x5B02));
+            Assert.Equal((byte)42, machine.PeekMemory(0x9000));
+        }
+
+        [Theory]
+        [InlineData(23297, 23299, 10, true)]
+        [InlineData(23297, 23299, 30, false)]
+        [InlineData(23360, 23361, 10, false)]
+        [InlineData(23299, 23297, 10, false)]
+        public void PrinterBufferDataCopy_RequiresReachableAscendingLoopOverSwap(
+            ushort first, ushort last, ushort autoStart, bool expected)
+        {
+            byte[] program = BuildBasicProgram(
+                BuildBasicLine(10, Token(235), Ascii($"n={first}"), NumberMarker(first), Token(204), Ascii(last.ToString()),
+                    NumberMarker(last), Colon(), Token(227), Ascii("a"), Colon(),
+                    Token(244), Ascii("n,a"), Colon(), Token(243), Ascii("n")),
+                BuildBasicLine(30, Token(228), Ascii("1"), NumberMarker(1)));
+
+            Assert.Equal(expected,
+                BasicBootstrapExecutor.CopiesDataInto128RomSwap(program, (ushort)program.Length, autoStart));
+        }
+
+        [Fact]
         public void WorkspaceReplacingLoad_UsesNative48BasicWithoutSwitching128kModel()
         {
             string romFolder = Path.Combine(AppContext.BaseDirectory, "ROMs");
