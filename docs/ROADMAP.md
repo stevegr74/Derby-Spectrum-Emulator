@@ -30,10 +30,10 @@ disk work need not wait if hardware access delays the EAR comparison.
 
 ## Milestone 40 - Tape Waveform and EAR Validation
 
-- The first [TAP/TZX waveform comparison](../test-assets/tape/README.md)
-  separates reference-tool limitations from cumulative original 128K drift.
-  Playback timing is unchanged. Any clock conversion change should preserve
-  playback, seek and Quick State behaviour and be checked against known-good tapes.
+- The [TAP/TZX waveform comparison](../test-assets/tape/README.md) separates
+  reference-tool limitations from the original 128K pilot drift. Native playback
+  now uses cumulative rounding within a signal run; stock 48K and accelerated
+  pulse timing are unchanged. Seeking and Quick States preserve the rounding phase.
 - Extend native TAP/TZX pulse comparisons against an independent
   [tzxplay WAV render](https://github.com/shred/tzxtools/blob/master/docs/tzxplay.md)
   for supported blocks. Check edge order and duration within WAV sample resolution;

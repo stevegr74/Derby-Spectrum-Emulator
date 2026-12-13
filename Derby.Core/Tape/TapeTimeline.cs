@@ -151,7 +151,7 @@ public sealed partial class MountedTape
         if (blockIndex < 0 || blockIndex >= blocks.Count ||
             (blockIndex != 0 && !IsSeekableBlock(blockIndex)))
             return false;
-        ResetAt(blockIndex, 0, FindBoundaryEarLevel(blockIndex));
+        ResetAt(blockIndex, 0, FindBoundaryEarLevel(blockIndex), seek: true);
         playbackPaused = true;
         return true;
     }

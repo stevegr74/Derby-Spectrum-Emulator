@@ -1,4 +1,5 @@
 using Derby.Tape;
+using System.Text.Json;
 using Xunit;
 
 namespace Derby.Tests;
@@ -33,9 +34,9 @@ public class TapeWaveformTests
     }
 
     [Theory]
-    [InlineData(0x00, 17_714_411, 17_714_824)]
-    [InlineData(0xff, 7_080_931, 7_081_096)]
-    public void Original128K_CharacterizesOpenPerPulseRoundingDrift(byte flag, int actual, int cumulative)
+    [InlineData(0x00, 17_714_824)]
+    [InlineData(0xff, 7_081_096)]
+    public void Original128K_KeepsTheCompletePilotAlignedToSourceTime(byte flag, int cumulative)
     {
         const int clock = 3_546_900;
         const int sourceClock = 3_500_000;
@@ -45,10 +46,8 @@ public class TapeWaveformTests
         tape.Reset();
         Assert.False(tape.ReadEarBit(0));
 
-        // Characterization, not a target: scaling the total would keep tape time aligned.
         Assert.Equal(cumulative, (pilotPulses * 2168L * clock + sourceClock / 2) / sourceClock);
-        Assert.False(tape.ReadEarBit((ulong)actual - 1));
-        Assert.True(tape.ReadEarBit((ulong)actual));
+        Assert.False(tape.ReadEarBit((ulong)cumulative - 1));
         Assert.True(tape.ReadEarBit((ulong)cumulative));
     }
 
@@ -68,9 +67,9 @@ public class TapeWaveformTests
     }
 
     [Theory]
-    [InlineData(3_500_000, 683, 937)]
-    [InlineData(3_546_900, 692, 950)]
-    public void PureData_RecordsExactPulseWidthsAtEachPlaybackClock(int clock, int zero, int one)
+    [InlineData(3_500_000)]
+    [InlineData(3_546_900)]
+    public void PureData_RoundsEachCumulativeEdgeAtThePlaybackClock(int clock)
     {
         var tape = Tzx([0x14, 0xab, 0x02, 0xa9, 0x03, 5, 0, 0, 1, 0, 0, 0xaf]);
         tape.ConfigurePlaybackClock(clock);
@@ -78,8 +77,97 @@ public class TapeWaveformTests
         Assert.False(tape.ReadEarBit(0));
         ulong tick = 0;
         bool level = false;
-        foreach (int duration in new[] { one, one, zero, zero, one, one, zero, zero, one, one })
-            AssertNextEdge(tape, ref tick, ref level, duration);
+        ulong sourceTick = 0;
+        foreach (int duration in new[] { 937, 937, 683, 683, 937, 937, 683, 683, 937, 937 })
+        {
+            sourceTick += (ulong)duration;
+            AssertNextEdge(tape, ref tick, ref level, (int)(ToMachineTick(sourceTick, clock) - tick));
+        }
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Original128K_ScrubAndQuickStateResumeMatchUninterruptedEdges(bool direct)
+    {
+        byte[] signal = direct
+            ? [0x15, 251, 0, 0, 0, 8, 3, 0, 0, 0x55, 0x55, 0x55]
+            : [0x14, 0xab, 0x02, 0xa9, 0x03, 8, 0, 0, 3, 0, 0, 0x55, 0x55, 0x55];
+        byte[] blocks = [0x12, 0xe5, 0x03, 1, 0, 0x2b, 1, 0, 0, 0, 0, .. signal];
+        const int clock = 3_546_900;
+        const ulong anchor = 50_000;
+        ulong start = ToMachineTick(997, clock);
+        ulong signalSourceTicks = direct ? 24 * 251UL : 24 * (683UL + 937);
+        ulong end = ToMachineTick(997 + signalSourceTicks, clock);
+        ulong offset = (end - start) / 2;
+
+        var live = Tzx(blocks);
+        var seek = Tzx(blocks);
+        var restored = Tzx(blocks);
+        foreach (var tape in new[] { live, seek, restored })
+        {
+            tape.ConfigurePlaybackClock(clock);
+            tape.Reset();
+        }
+
+        live.ReadEarBit(0);
+        Assert.True(seek.Scrub(2.5));
+        _ = seek.RenderPreview();
+        string json = JsonSerializer.Serialize(seek.CaptureQuickState());
+        restored.RestoreQuickState(JsonSerializer.Deserialize<MountedTape.QuickState>(json)!);
+        seek.ResumePlayback(anchor);
+        restored.ResumePlayback(anchor);
+        for (ulong elapsed = 0; elapsed < end - start - offset; elapsed++)
+        {
+            bool expected = live.ReadEarBit(start + offset + elapsed);
+            Assert.Equal(expected, seek.ReadEarBit(anchor + elapsed));
+            Assert.Equal(expected, restored.ReadEarBit(anchor + elapsed));
+        }
+    }
+
+    [Fact]
+    public void LegacyQuickStateWithoutRoundingPhasePreservesTheInFlightEdge()
+    {
+        var tape = StandardTzx(0xff);
+        tape.ConfigurePlaybackClock(3_546_900);
+        tape.Reset();
+        Assert.False(tape.ReadEarBit(0));
+        Assert.False(tape.ReadEarBit(1000));
+        MountedTape.QuickState state = tape.CaptureQuickState();
+        state.PulseClockPhase = null;
+        var restored = StandardTzx(0xff);
+        restored.ConfigurePlaybackClock(3_546_900);
+        restored.RestoreQuickState(JsonSerializer.Deserialize<MountedTape.QuickState>(JsonSerializer.Serialize(state))!);
+        Assert.False(restored.ReadEarBit(2196));
+        Assert.True(restored.ReadEarBit(2197));
+    }
+
+    [Fact]
+    public void Original128K_BlockSeekAndLiveQuickStatePreserveFractionAcrossBlocks()
+    {
+        byte[] blocks = [0x12, 0xe5, 0x03, 1, 0, 0x2b, 1, 0, 0, 0, 0, 0x12, 0xab, 0x02, 4, 0];
+        var live = Tzx(blocks);
+        var seek = Tzx(blocks);
+        var restored = Tzx(blocks);
+        foreach (var tape in new[] { live, seek, restored })
+        {
+            tape.ConfigurePlaybackClock(3_546_900);
+            tape.Reset();
+        }
+        Assert.False(live.ReadEarBit(0));
+        Assert.False(live.ReadEarBit(1400));
+        string json = JsonSerializer.Serialize(live.CaptureQuickState());
+        restored.RestoreQuickState(JsonSerializer.Deserialize<MountedTape.QuickState>(json)!);
+        Assert.True(seek.SeekToBlock(2));
+        Assert.True(seek.ResumePlayback(1010));
+        Assert.False(seek.ReadEarBit(1010));
+        Assert.False(seek.ReadEarBit(1400));
+        for (ulong t = 1401; t < 3000; t++)
+        {
+            bool expected = live.ReadEarBit(t);
+            Assert.Equal(expected, seek.ReadEarBit(t));
+            Assert.Equal(expected, restored.ReadEarBit(t));
+        }
     }
 
     [Fact]
@@ -125,6 +213,9 @@ public class TapeWaveformTests
         return new MountedTape("waveform TZX", TzxLoader.ParseBlocks(image),
             initialEarLevelHigh: false, allowRomLoadTraps: false);
     }
+
+    private static ulong ToMachineTick(ulong sourceTick, int clock)
+        => (sourceTick * (ulong)clock + 1_750_000) / 3_500_000;
 
     private static void AssertNextEdge(MountedTape tape, ref ulong tick, ref bool level, int duration)
     {
