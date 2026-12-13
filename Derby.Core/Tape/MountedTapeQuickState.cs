@@ -36,6 +36,7 @@ namespace Derby.Tape
             [JsonInclude, JsonRequired] internal TapHeaderInfo? PendingHeaderInfo;
             [JsonInclude, JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] internal int? ScrubbedSignalBlock;
             [JsonInclude, JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] internal double? ScrubPosition;
+            [JsonInclude, JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] internal int? PulseClockPhase;
         }
 
         public QuickState CaptureQuickState()
@@ -71,7 +72,8 @@ namespace Derby.Tape
                 PendingHeaderName = pendingHeaderName,
                 PendingHeaderInfo = pendingHeaderInfo,
                 ScrubbedSignalBlock = scrubbedSignalBlock,
-                ScrubPosition = ScrubPosition
+                ScrubPosition = ScrubPosition,
+                PulseClockPhase = playbackClockHz > TapeTimingClockHz ? pulseClockPhase : null
             };
         }
 
@@ -108,6 +110,10 @@ namespace Derby.Tape
             expectedDataLength = state.ExpectedDataLength;
             pendingHeaderName = state.PendingHeaderName;
             pendingHeaderInfo = state.PendingHeaderInfo;
+            // Older saves retain their scheduled edge and start rounding from that boundary.
+            pulseClockPhase = state.PulseClockPhase is >= 0 and < TapeTimingClockHz
+                ? state.PulseClockPhase.Value
+                : TapeTimingClockHz / 2;
         }
     }
 }
