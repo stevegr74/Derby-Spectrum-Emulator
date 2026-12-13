@@ -67,6 +67,10 @@ are separate suggestions, not replacements verified on those copies.
 Filename-only matches remain suggestions and are never treated as trusted
 automatic matches.
 
+Everyone's a Wally includes four mapped-write suggestions from the supplied
+`WALLY.POK`: Immunity, Change anywhere, Stop other characters moving, and
+Oil-can bug fix. The set has no trusted release checksum.
+
 The newer [Chuckie Egg](https://www.the-tipshop.co.uk/cgi-bin/info.pl?name=Chuckie%20Egg),
 [Dragon Ninja](https://www.the-tipshop.co.uk/cgi-bin/info.pl?name=Dragon%20Ninja),
 and [Platoon](https://www.the-tipshop.co.uk/cgi-bin/info.pl?name=Platoon)
