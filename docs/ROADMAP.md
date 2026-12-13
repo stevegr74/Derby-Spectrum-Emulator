@@ -1,6 +1,7 @@
 # Planned Milestones
 
-Milestone 39 is in progress; milestones 40 to 42 have not started.
+Milestones 39 and 40 are in progress; milestones 41 and 42 have not started.
+Physical hardware verification is parked.
 [Milestone 37](../README.md#roadmap) remains in progress.
 [Milestone 38](MILESTONE_HISTORY.md#completed-milestones)
 closed the documentation audit. Milestones 7, 16, and 17 stay closed: they
@@ -29,11 +30,16 @@ disk work need not wait if hardware access delays the EAR comparison.
 
 ## Milestone 40 - Tape Waveform and EAR Validation
 
-- Compare native TAP/TZX pulse rendering against an independent
+- The first [TAP/TZX waveform comparison](../test-assets/tape/README.md)
+  separates reference-tool limitations from cumulative original 128K drift.
+  Playback timing is unchanged. Any clock conversion change should preserve
+  playback, seek and Quick State behaviour and be checked against known-good tapes.
+- Extend native TAP/TZX pulse comparisons against an independent
   [tzxplay WAV render](https://github.com/shred/tzxtools/blob/master/docs/tzxplay.md)
   for supported blocks. Check edge order and duration within WAV sample resolution;
   use exact T-state expectations for focused block tests.
-- Extend the [128K EAR poller](../test-assets/ula/README.md#128k-ear-sync-probe):
+- Once hardware verification resumes, extend the
+  [128K EAR poller](../test-assets/ula/README.md#128k-ear-sync-probe):
   feed the same known edge schedule to Derby and an original 128K with traps off,
   and compare poll counts and, where captured, the first input read to see each
   edge. Record the board revision, interrupt phase, and contention case.
