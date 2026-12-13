@@ -1876,9 +1876,7 @@ namespace Derby.Tape
 
             internal static bool CallsUsrRelativeToVariables(byte[] data, ushort programLength, ushort autoStartLine)
             {
-                if (programLength >= data.Length)
-                    return false;
-
+                // Autorun may create the variable containing the loader rather than load it from tape.
                 foreach (BasicLine line in ParseLinesFromData(data, programLength))
                 {
                     if (line.Number < autoStartLine)
