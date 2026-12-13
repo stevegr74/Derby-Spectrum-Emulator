@@ -1363,12 +1363,23 @@ namespace Derby.Tape
             InitializeMachineForFakeTapeLoad(machine, use128kMode);
             LoadBasicProgram(machine, header, blocks[index + 1].Payload!);
 
-            int requiredLoadCount = ExecuteBootstrapBasicAutoStart(
-                machine,
-                BasicProgramStart,
-                header.ProgramLength,
-                header.AutoStartLine,
-                ignoreLoadStatements: true).IgnoredLoadCount;
+            int requiredLoadCount;
+            try
+            {
+                requiredLoadCount = ExecuteBootstrapBasicAutoStart(
+                    machine,
+                    BasicProgramStart,
+                    header.ProgramLength,
+                    header.AutoStartLine,
+                    ignoreLoadStatements: true).IgnoredLoadCount;
+            }
+            catch (Exception exception) when (
+                exception is InvalidOperationException or DivideByZeroException or OverflowException)
+            {
+                // A failed dry run cannot establish safe LOAD semantics; leave autorun to the ROM.
+                return false;
+            }
+
             int availableLoadCount = CountBootstrapConsumableDataBlocks(blocks, index + 2);
             return requiredLoadCount <= availableLoadCount;
         }

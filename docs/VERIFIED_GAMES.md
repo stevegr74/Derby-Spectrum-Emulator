@@ -476,9 +476,9 @@ count as successful handoffs.
 | 🟠 | Golden Axe (Virgin original, disks 1 and 2) | `.dsk` | Both images were mounted on +3; no gameplay or prompted disk swap was confirmed. |
 | 🟠 | Golden Axe (Virgin original, tapes 1 and 2) | `.tzx` | Side 1 reaches the title in both modes. Side 2 was mounted separately; the handoff is unverified. |
 | 🟠 | Grange Hill (Argus Press 48K/128K and Bug-Byte sides 1/2) | `.tzx` | All four images show loading artwork; gameplay and the Bug-Byte side change were not confirmed. |
-| 🟠 | Gremlins 2: The New Batch (English TAP) | `.tap` | Both modes reach the control/start menu; gameplay not exercised. |
+| 🟠 | Gremlins 2: The New Batch (English 128K TAP) | `.tap` | Original 128K reaches playable Level 1. Stock 48K reaches the menu but returns to the Sinclair screen after starting, on both the baseline and the current loader. |
 | 🟠 | Gremlins: The Adventure (TZX and SNA) | `.tzx`, `.sna` | Tape reaches the loading artwork in both modes; SNA restores the adventure prompt. Command handling not checked. |
-| 🔴 | Gremlins 2: The New Batch (Elite) | `.tzx` | Normal loading throws an unexpected-end-of-BASIC-expression error in the bootstrap in both modes on the unchanged baseline. |
+| 🟢 | Gremlins 2: The New Batch (Elite) | `.tzx` | Stock 48K and original 128K reach Level 1 with responsive keyboard controls. Start the game, resume the tape once at the tape prompt, then press Fire when the level is ready. The deck stops at the next recorded marker before reading Level 2. |
 | 🟠 | Gutz | `.tzx`, `.z80` | Tape reaches the illustrated title in both modes and the snapshot restores it; gameplay not exercised. |
 | 🟠 | Headstart | `.tzx` | Both modes reach the level/controls selector; gameplay not exercised. |
 | 🟠 | Hybrid | `.tzx` | Both modes reach the Starlight artwork while loading; gameplay not reached. |
