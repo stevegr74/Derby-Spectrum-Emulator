@@ -74,7 +74,7 @@ retain mutable tape objects for direct cross-thread control.
 | Manual resume | Cursor preserved and resumed, `Playing` unless already complete |
 | Rewind or seek to a section or bookmark | Cursor repositioned; tape stays stopped until Play |
 | Stop marker | Cursor held before the next block, `Stopped` |
-| Recognised loader handoff | Cursor preserved, automatic stop may enter `Stopped` |
+| Recognised loader handoff | May enter `Stopped` and cue the unread record. A record accepted by the native ROM's checksum return is not replayed; the last accepted record's silence runs to tape end |
 | Recognised ROM tape read after automatic handoff | Playback may resume automatically |
 | Protected synchronization preamble reached before its loader begins reading | Pulse cursor held internally until sustained EAR-sensitive reads; public state remains `Playing` |
 | Playback completion | Active tape detached and retained in the deck, `Ended` |

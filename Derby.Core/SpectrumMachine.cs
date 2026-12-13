@@ -1086,6 +1086,15 @@ namespace Derby
 
             lastObservedPc = z80.Regs.PC;
 
+            if (z80.Regs.PC == RomProfile.LoadBytesChecksumReturnAddress &&
+                (z80.Regs.F & 1) != 0 &&
+                CurrentRomBank == 1 &&
+                SupportsRomTapeAcceleration &&
+                !IsPlusDOverlay(z80.Regs.PC))
+            {
+                mountedTape?.AcknowledgeNativeRomRecord(z80.TStates);
+            }
+
             if (TryResumePendingMountedLoadUsrContinuation(z80))
                 return false;
 
