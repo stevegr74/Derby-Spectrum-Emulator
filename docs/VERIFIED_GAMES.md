@@ -430,7 +430,7 @@ count as successful handoffs.
 | :---: | --- | --- | --- |
 | 🟠 | Carmania (original and duplicate filename) | `.tzx` | Byte-identical copies; reach the score/continue prompt in both modes. Gameplay not exercised. |
 | 🟠 | Carrier Command (original) | `.dsk` | The +3 boots into its text loader; gameplay not reached. |
-| 🟠 | Carrier Command (original) | `.tzx` | 128K reaches the loading artwork; 48K stays in the text loader during the run. |
+| 🟠 | Carrier Command (original) | `.tzx` | The 128K-only release reaches tape end and asks for a word from the manual in original 128K. The challenge and gameplay were not verified. |
 | 🟠 | Castle Master (original) | `.dsk`, `.tzx` | The +3 disk and both tape modes reach the character selector. Gameplay not exercised. |
 | 🟠 | Castle Master II: The Crypt (compilation) | `.tap` | Both modes display the title; gameplay not confirmed. |
 | 🟠 | Castle Master | `.sna` | Restores the character selector; starting a dungeon not confirmed. |
@@ -452,7 +452,7 @@ count as successful handoffs.
 | 🟠 | Crazy Cars (Hit Squad, Titus original and CRAZYCAR) | `.tzx`, `.tap` | Hit Squad and Titus show the title art; CRAZYCAR reaches the score/vehicle screen in both modes. |
 | 🟠 | Crazy Cars (Titus original) | `.dsk` | The +3 reaches the Level 1 start prompt; driving not exercised. |
 | 🟠 | Crazy Cars II (original) | `.tzx` | Both modes reach the starting point and destination briefing; driving not exercised. |
-| 🟠 | Deus Ex Machina | `.tzx` | 48K reaches the illustrated loader; 128K goes back to a plain Spectrum screen. Later programme parts not confirmed. |
+| 🟠 | Deus Ex Machina | `.tzx` | Stock 48K and original 128K reach tape end, accept the keyboard selection, and enter the opening sequence after the countdown. The 128K runs the loader in 48 BASIC because the programme writes over the 128 BASIC ROM-switching routine. Soundtrack synchronisation and the later parts were not verified. |
 | 🟠 | Deus Ex Machina (parts 1 and 2) | `.sna` | Both snapshots restore programme screens; the audio-synchronised sequence and part handoff were not checked. |
 | 🟠 | Devil's Crown (original) | `.tzx` | Both modes reach the control selector; gameplay not exercised. |
 | 🟠 | Dun Darach (Gargoyle original and Rebound) | `.tzx` | Both editions display the loading artwork in both modes; gameplay not reached. |
@@ -471,7 +471,7 @@ count as successful handoffs.
 | 🟠 | Fernandez Must Die | `.tap` | Both modes reach the joystick and keyboard menu; play not started. |
 | 🟠 | Firefly | `.dsk`, `.tzx` | The +3 disk reaches the audio selection, and the tape reaches the illustrated title in both modes; gameplay not exercised. |
 | 🟠 | Firelord (Players tape and snapshot) | `.tzx`, `.sna` | TZX reaches title art in both modes; snapshot restores the selection menu. |
-| 🟠 | Firestorm (Noexus original) | `.tzx` | Both modes reach the illustrated loader; gameplay not reached. |
+| 🟠 | Firestorm (Noexus original) | `.tzx` | Both modes reach tape end, advance past the controls, and display the first lift prompt. Movement beyond the lift was not verified. |
 | 🟠 | Fist II (Mastertronic Plus and SNA) | `.tzx`, `.sna` | Tape displays loading artwork in both modes; SNA restores player options. |
 | 🟠 | Frost Byte (Mikro-Gen original) | `.tzx` | Both modes reach the define-keys/start prompt; gameplay not exercised. |
 | 🟠 | Golden Axe (Virgin original, disks 1 and 2) | `.dsk` | Both images were mounted on +3; no gameplay or prompted disk swap was confirmed. |
@@ -483,7 +483,7 @@ count as successful handoffs.
 | 🟠 | Gutz | `.tzx`, `.z80` | Tape reaches the illustrated title in both modes and the snapshot restores it; gameplay not exercised. |
 | 🟠 | Headstart | `.tzx` | Both modes reach the level/controls selector; gameplay not exercised. |
 | 🟠 | Hybrid | `.tzx` | Both modes reach the Starlight artwork while loading; gameplay not reached. |
-| 🟠 | The Incredible Shrinking Fireman (Mastertronic and snapshots) | `.tzx`, `.sna`, `.z80` | 48K tape reaches title art while 128K still shows its loader. Both snapshots restore the control/start screen. |
+| 🟠 | The Incredible Shrinking Fireman (Mastertronic and snapshots) | `.tzx`, `.sna`, `.z80` | The tape reaches the control menu and first room in both modes on a longer run. The 128K run also responded to input by opening the in-game options. The snapshots restore the control/start screen. |
 | 🟠 | Last Ninja 2 (Hit Squad and System 3, sides 1/2) | `.tzx` | Both Side 1 images reach the title/loading screen. Both Side 2 images mount separately; gameplay and side changes not confirmed. |
 | 🟠 | Lotus Esprit Turbo Challenge (Gremlin sides 1/2 and SNA) | `.tzx`, `.sna` | 128K Side 1 advances to game options; 48K shows loading artwork. The SNA restores the title and Side 2 mounts separately; racing and the handoff are unverified. |
 | 🟠 | Marauder | `.tzx` | Both modes display the illustrated title/loading screen; gameplay not exercised. |
