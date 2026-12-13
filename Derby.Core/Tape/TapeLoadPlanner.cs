@@ -60,6 +60,15 @@ namespace Derby.Tape
                     "The leading BASIC program's line layout or autorun line requires the real ROM loader.");
             }
 
+            if (canStartNativeRom && TapLoader.Use128kTapeLoadMode(machine) &&
+                TapLoader.LeadingBasicCopiesDataInto128RomSwap(blocks))
+            {
+                return new TapeLoadPlan(
+                    TapeLoadStrategy.RomBootstrapMounted,
+                    TapeLoadPlanReason.BasicRomSwapOverwriteRequires48Basic,
+                    "BASIC copies data into the 128 BASIC ROM-switching routine; start the tape in 48 BASIC on the selected hardware.");
+            }
+
             if (TapLoader.CanLoadAllStandardTapeBlocks(blocks))
             {
                 if (canStartNativeRom && TapLoader.LeadingBasicPrintsUsr(blocks))

@@ -91,7 +91,8 @@ namespace Derby.Tape
         BasicContinuationAfterUsrRequiresRom,
         EmbeddedLoaderWithHeaderlessDataRequiresRom,
         PrintUsrRequiresRom,
-        BasicChannelBootstrapRequires48Basic
+        BasicChannelBootstrapRequires48Basic,
+        BasicRomSwapOverwriteRequires48Basic
     }
 
     public sealed class TapeLoadPlan

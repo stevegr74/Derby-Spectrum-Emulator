@@ -9,6 +9,20 @@ namespace Derby.Tape
         private const int NativeTapeMenuStartupFrames = 260;
         private const int NativeTapeMenuEnterFrames = 20;
 
+        internal static bool LeadingBasicCopiesDataInto128RomSwap(IReadOnlyList<TapeBlock> blocks)
+        {
+            int index = 0;
+            while (index < blocks.Count && blocks[index].Kind == TapeBlockKind.Metadata)
+                index++;
+            if (index + 1 >= blocks.Count || !IsStandardHeaderBlock(blocks[index]) ||
+                blocks[index + 1].Flag != DataFlag || blocks[index + 1].Payload is not byte[] program)
+                return false;
+
+            TapHeaderInfo header = ParseHeaderInfo(blocks[index]);
+            return header.Type == ProgramType && header.AutoStartLine < 32768 &&
+                BasicBootstrapExecutor.CopiesDataInto128RomSwap(program, header.ProgramLength, header.AutoStartLine);
+        }
+
         internal static bool HasLeadingStandardCodePair(IReadOnlyList<TapeBlock> blocks)
             => TryGetLeadingStandardPair(blocks, CodeType, out _);
 
