@@ -696,11 +696,14 @@ namespace Derby.Tests
         }
 
         [Theory]
-        [InlineData(SpectrumMachineModel.Spectrum48K, false)]
-        [InlineData(SpectrumMachineModel.Spectrum128K, false)]
-        [InlineData(SpectrumMachineModel.Spectrum48K, true)]
-        [InlineData(SpectrumMachineModel.Spectrum128K, true)]
-        public void EmbeddedLoaderWithHeaderlessData_RetainsRomUsrContext(SpectrumMachineModel model, bool variableRelative)
+        [InlineData(SpectrumMachineModel.Spectrum48K, false, false)]
+        [InlineData(SpectrumMachineModel.Spectrum128K, false, false)]
+        [InlineData(SpectrumMachineModel.Spectrum48K, true, false)]
+        [InlineData(SpectrumMachineModel.Spectrum128K, true, false)]
+        [InlineData(SpectrumMachineModel.Spectrum48K, true, true)]
+        [InlineData(SpectrumMachineModel.Spectrum128K, true, true)]
+        public void EmbeddedLoaderWithHeaderlessData_RetainsRomUsrContext(
+            SpectrumMachineModel model, bool variableRelative, bool createsVariable)
         {
             string romFolder = Path.Combine(AppContext.BaseDirectory, "ROMs");
             var machine = new SpectrumMachine(model == SpectrumMachineModel.Spectrum48K
@@ -725,9 +728,20 @@ namespace Derby.Tests
                 0x11, 0x01, 0x00, 0x3E, 0xFF, 0x37, 0xCD, 0x56, 0x05,
                 0x18, 0xFE
             ];
-            byte[] basicAndVariables = [..program, 0x41, (byte)loader.Length, 0, ..loader];
+            if (createsVariable)
+            {
+                Assert.Equal(-1, Array.IndexOf(loader, (byte)'"'));
+                program = BuildBasicProgram(
+                    BuildBasicLine(5, Token(241), Ascii("a$=\""), loader, Ascii("\"")),
+                    program);
+            }
+
+            byte[] basicAndVariables = createsVariable
+                ? program
+                : [..program, 0x41, (byte)loader.Length, 0, ..loader];
             IReadOnlyList<TapeBlock> blocks = TapLoader.ParseBlocks(BuildTap(
-                BuildHeaderBlock(0, "LOADER", (ushort)basicAndVariables.Length, 10, (ushort)program.Length),
+                BuildHeaderBlock(0, "LOADER", (ushort)basicAndVariables.Length,
+                    (ushort)(createsVariable ? 5 : 10), (ushort)program.Length),
                 BuildDataBlock(basicAndVariables),
                 BuildDataBlock([0xA5]),
                 BuildDataBlock([0x5A])));

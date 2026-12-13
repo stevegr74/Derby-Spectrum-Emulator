@@ -441,8 +441,9 @@ count as successful handoffs.
 | 🟠 | Chain Reaction (original) | `.dsk` | The +3 reaches the press-any-key screen; gameplay not exercised. |
 | 🟠 | Chiller (Mastertronic original and TAP) | `.tzx`, `.tap` | Both formats reach control selection in both modes; gameplay not exercised on these files. |
 | 🟢 | Chiller | `.z80` | Keyboard selection and start reach the Forest stage. |
-| 🟠 | Chubby Gristle (Bug-Byte Premier) | `.tzx` | Returns to a plain Spectrum screen after the bootstrap in both modes. Cause unconfirmed. |
-| 🟠 | Chubby Gristle (TAP and Z80) | `.tap`, `.z80` | TAP reaches the illustrated screen in both modes and Z80 restores the animated title; gameplay not exercised. |
+| 🟢 | Chubby Gristle (Bug-Byte Premier) | `.tzx` | Stock 48K and original 128K reach tape end and the control menu. Picking keyboard starts the first room; movement and jumping respond in both modes. The native ROM creates the BASIC string that holds the tape loader. |
+| 🟠 | Chubby Gristle (TAP) | `.tap` | The alternate loader reaches the illustrated screen in both modes but returns to BASIC during the later load in the tested sequence. Use the Bug-Byte TZX for verified tape gameplay. |
+| 🟢 | Chubby Gristle (Z80) | `.z80` | Restores the animated title; keyboard selection starts the first playable room. |
 | 🟠 | Chuckie Egg 2 (A&F original and Z80) | `.tzx`, `.z80` | The TZX reaches the loading artwork in both modes; the snapshot restores the press-any-key screen. |
 | 🟠 | City Slicker (original) | `.tzx` | Both modes display the game introduction; gameplay not exercised. |
 | 🟠 | Count Duckula (Alternative original) | `.tzx` | Both modes reach the D.G.S. presentation screen; play not started. |
