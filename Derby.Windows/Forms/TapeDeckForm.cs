@@ -3,7 +3,7 @@ using Derby.Tape;
 
 namespace Derby;
 
-internal sealed record TapeSideAction(string Label, Action? Invoke, string? Description = null);
+internal sealed record TapeSideAction(string Label, Action? Invoke);
 
 internal sealed class TapeDeckForm : Form
 {
@@ -61,8 +61,8 @@ internal sealed class TapeDeckForm : Form
         AutoScaleMode = AutoScaleMode.Dpi;
         AutoScaleDimensions = new(96F, 96F);
         Text = "DERBY Tape Transport";
-        ClientSize = new(590, 407);
-        MinimumSize = new(570, 430);
+        ClientSize = new(590, 431);
+        MinimumSize = new(570, 454);
         StartPosition = FormStartPosition.CenterParent;
         ShowInTaskbar = false;
         MinimizeBox = false;
@@ -104,7 +104,7 @@ internal sealed class TapeDeckForm : Form
         transport.ColumnStyles.Add(new(SizeType.Percent, 100));
         transport.ColumnStyles.Add(new(SizeType.AutoSize));
         transport.Controls.Add(renderPreview == null ? Row(toggle, rewind) : Row(toggle, rewind, preview), 0, 0);
-        tapeOptions.AccessibleName = "Tape options";
+        tapeOptions.AccessibleName = "Tape side options";
         tapeOptions.AutoSize = false;
         tapeOptions.MinimumSize = Size.Empty;
         tapeOptions.Size = new Size(28, choose.Height);
@@ -125,15 +125,14 @@ internal sealed class TapeDeckForm : Form
         footer.AutoSize = true;
         footer.Controls.Add(hint, 0, 0);
         var close = CreateButton("Close");
-        var actions = Row(close);
-        actions.AutoSize = true;
-        actions.FlowDirection = FlowDirection.RightToLeft;
-        footer.Controls.Add(actions, 0, 1);
+        var closeRow = Row(close);
+        closeRow.FlowDirection = FlowDirection.RightToLeft;
+        footer.Controls.Add(closeRow, 0, 1);
         root.Controls.Add(footer, 0, 4);
         CancelButton = close;
 
         tips.SetToolTip(edit, "Rename or delete the selected bookmark.");
-        tips.SetToolTip(tapeOptions, "Tape sides and instant loading.");
+        tips.SetToolTip(tapeOptions, "Pair or switch tape sides.");
         tips.SetToolTip(preview, "Listen briefly without moving the tape or sending sound to the Spectrum.");
         choose.Click += (_, _) => { StopPreview(); sideMenu.Hide(); chooseTape(this); RefreshDeck(); };
         tapeOptions.Click += (_, _) =>
@@ -221,8 +220,7 @@ internal sealed class TapeDeckForm : Form
             button.AutoEllipsis = true;
             button.TextAlign = ContentAlignment.MiddleLeft;
             button.Enabled = action.Invoke != null;
-            button.AccessibleDescription = action.Description;
-            tips.SetToolTip(button, action.Description ?? action.Label);
+            tips.SetToolTip(button, action.Label);
             button.Click += (_, _) =>
             {
                 StopPreview();

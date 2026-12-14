@@ -2,15 +2,58 @@ namespace Derby
 {
     public partial class MainForm
     {
-        private void LoadTapeFromDialog() => ChooseTapeFromDialog(this, TapeFileAction.StartNewGame);
+        private bool instantTapeLoading;
 
-        private void MountStoppedTapeFromDialog() => ChooseTapeFromDialog(this, TapeFileAction.MountStopped);
+        private void LoadTapeFromDialog() => LoadTapeWithPicker((owner, enabled) => LoadTapeDialog.Show(owner, enabled));
+
+        internal void LoadTapeWithPicker(Func<IWin32Window, bool, TapeLoadSelection?> pickTape) =>
+            ChooseTapeWithPicker(this, pickTape);
+
+        internal void ChooseTapeWithPicker(Form owner, Func<IWin32Window, bool, TapeLoadSelection?> pickTape,
+            Func<Form, string, TapeFileAction?>? chooseAction = null)
+        {
+            using IDisposable pauseLease = AcquireEmulationPauseLease();
+            TapeLoadSelection? selection;
+            try
+            {
+                selection = pickTape(owner, instantTapeLoading);
+            }
+            catch (System.Runtime.InteropServices.COMException ex)
+            {
+                MessageBox.Show(owner, $"Could not open the tape picker:\n{ex.Message}",
+                    "Tape Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
+            if (selection == null)
+                return;
+
+            bool hasTape;
+            lock (machineLock)
+                hasTape = machine.HasTapeInDeck;
+
+            TapeFileAction? action = chooseAction != null && hasTape
+                ? chooseAction(owner, Path.GetFileName(selection.Path))
+                : TapeFileAction.StartNewGame;
+            if (!action.HasValue)
+                return;
+
+            if (action == TapeFileAction.StartNewGame)
+                instantTapeLoading = selection.InstantLoading;
+            OpenTapePath(owner, action.Value, selection.Path);
+        }
 
         private static string StoppedTapeActionLabel(bool hasTape) => hasTape ? "Change Tape" : "Insert Tape";
 
-        private void ChooseTapeFromDialog(Form owner) => ChooseTapeFromDialog(owner, null);
+        private void ChooseTapeFromDialog(Form owner) => ChooseTapeWithPicker(owner,
+            (window, enabled) => LoadTapeDialog.Show(window, enabled, chooseTape: true),
+            (window, fileName) =>
+            {
+                using var choice = new TapeFileActionForm(fileName);
+                return choice.ShowDialog(window) == DialogResult.OK ? choice.Action : null;
+            });
 
-        private void ChooseTapeFromDialog(Form owner, TapeFileAction? shortcutAction)
+        private void MountStoppedTapeFromDialog()
         {
             using IDisposable pauseLease = AcquireEmulationPauseLease();
             bool hasTape;
@@ -18,29 +61,13 @@ namespace Derby
                 hasTape = machine.HasTapeInDeck;
             using var dialog = new OpenFileDialog
             {
-                Title = shortcutAction switch
-                {
-                    TapeFileAction.StartNewGame => "Load Tape",
-                    TapeFileAction.MountStopped => StoppedTapeActionLabel(hasTape),
-                    _ => "Choose Tape"
-                },
+                Title = StoppedTapeActionLabel(hasTape),
                 Filter = "Spectrum tape images (*.tap;*.tzx)|*.tap;*.tzx|All files (*.*)|*.*",
                 CheckFileExists = true,
                 Multiselect = false
             };
-            if (dialog.ShowDialog(owner) != DialogResult.OK)
-                return;
-
-            TapeFileAction action = shortcutAction ?? TapeFileAction.StartNewGame;
-            if (shortcutAction == null && hasTape)
-            {
-                using var choice = new TapeFileActionForm(Path.GetFileName(dialog.FileName));
-                if (choice.ShowDialog(owner) != DialogResult.OK)
-                    return;
-                action = choice.Action;
-            }
-
-            OpenTapePath(owner, action, dialog.FileName);
+            if (dialog.ShowDialog(this) == DialogResult.OK)
+                OpenTapePath(this, TapeFileAction.MountStopped, dialog.FileName);
         }
 
         private void OpenTapePath(Form owner, TapeFileAction action, string path)

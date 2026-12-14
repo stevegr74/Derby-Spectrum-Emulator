@@ -9,8 +9,9 @@ namespace Derby.Tests;
 public sealed class TapeDeckFormTests
 {
     [Fact]
-    public void MainTapeOptionsToggleInstantLoadingWithoutMountingATape()
+    public void TapePickersShareInstantLoadingButOnlyNewGameChangesIt()
     {
+        using var fixture = new TempTapeFixture();
         Exception? failure = null;
         var thread = new Thread(() =>
         {
@@ -21,15 +22,39 @@ public sealed class TapeDeckFormTests
                 const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
                 typeof(MainForm).GetMethod("OpenTapeDeck", flags)!.Invoke(main, null);
                 using var deck = (TapeDeckForm)typeof(MainForm).GetField("tapeDeck", flags)!.GetValue(main)!;
-                var options = Descendants(deck).OfType<Button>().Single(button => button.AccessibleName == "Tape options");
-                options.PerformClick();
-                var off = GetButton(deck, "Instant tape loading: Off");
-                Assert.True(off.Visible);
-                off.PerformClick();
-                options.PerformClick();
-                var on = GetButton(deck, "Instant tape loading: On");
-                Assert.True(on.Visible);
+                deck.Size = deck.MinimumSize;
+                Assert.DoesNotContain(Descendants(deck).OfType<CheckBox>(), box => box.Text.Contains("Instant tape loading"));
+                Assert.True(MarkerList(deck).Height >= deck.LogicalToDeviceUnits(45),
+                    $"Bookmark area at minimum size: {MarkerList(deck).Height}px, expected {deck.LogicalToDeviceUnits(45)}px.");
+                main.LoadTapeWithPicker((_, initial) => { Assert.False(initial); return null; });
                 Assert.False(main.MachineForTesting.HasTapeInDeck);
+
+                main.ChooseTapeWithPicker(deck, (owner, initial) =>
+                {
+                    Assert.Same(deck, owner);
+                    Assert.False(initial);
+                    return new TapeLoadSelection(fixture.Path, InstantLoading: true);
+                }, (_, _) => throw new InvalidOperationException("No action prompt is needed for an empty deck."));
+                Assert.Equal("options-test.tzx", main.MachineForTesting.MountedTapeName);
+                var originalMachine = main.MachineForTesting;
+                main.ChooseTapeWithPicker(deck, (_, initial) => { Assert.True(initial); return null; });
+                main.ChooseTapeWithPicker(deck, PickUnchecked, (_, _) => null);
+                Assert.Equal("options-test.tzx", main.MachineForTesting.MountedTapeName);
+                main.ChooseTapeWithPicker(deck, PickUnchecked, (_, _) => TapeFileAction.MountStopped);
+                Assert.Same(originalMachine, main.MachineForTesting);
+                Assert.Equal("options-side-two.tzx", main.MachineForTesting.MountedTapeName);
+                Assert.Equal(TapeTransportState.Stopped, main.MachineForTesting.CaptureTapeDeck()!.State);
+                main.LoadTapeWithPicker((_, initial) => { Assert.True(initial); return null; });
+
+                main.ChooseTapeWithPicker(deck, PickUnchecked, (_, _) => TapeFileAction.StartNewGame);
+                Assert.NotSame(originalMachine, main.MachineForTesting);
+                main.LoadTapeWithPicker((_, initial) => { Assert.False(initial); return null; });
+
+                TapeLoadSelection PickUnchecked(IWin32Window _, bool initial)
+                {
+                    Assert.True(initial);
+                    return new TapeLoadSelection(fixture.SideTwoPath, InstantLoading: false);
+                }
             }
             catch (Exception ex) { failure = ex; }
         });
@@ -38,6 +63,23 @@ public sealed class TapeDeckFormTests
         Assert.True(thread.Join(TimeSpan.FromSeconds(15)), "Tape options test timed out.");
         if (failure != null)
             throw new Xunit.Sdk.XunitException(failure.ToString());
+    }
+
+    private sealed class TempTapeFixture : IDisposable
+    {
+        private readonly DirectoryInfo directory = Directory.CreateTempSubdirectory("derby-tape-options-");
+
+        internal TempTapeFixture()
+        {
+            Path = System.IO.Path.Combine(directory.FullName, "options-test.tzx");
+            File.WriteAllBytes(Path, [.. "ZXTape!"u8, 0x1A, 1, 20, 0x12, 0x78, 0x08, 3, 0]);
+            SideTwoPath = System.IO.Path.Combine(directory.FullName, "options-side-two.tzx");
+            File.WriteAllBytes(SideTwoPath, [.. "ZXTape!"u8, 0x1A, 1, 20, 0x12, 0x78, 0x08, 4, 0]);
+        }
+
+        internal string Path { get; }
+        internal string SideTwoPath { get; }
+        public void Dispose() => directory.Delete(recursive: true);
     }
 
     [Fact]
@@ -117,7 +159,7 @@ public sealed class TapeDeckFormTests
                 var timelineBounds = timeline.Bounds;
                 var markers = MarkerList(form);
                 var markerBounds = markers.Bounds;
-                Descendants(form).OfType<Button>().Single(button => button.AccessibleName == "Tape options").PerformClick();
+                Descendants(form).OfType<Button>().Single(button => button.AccessibleName == "Tape side options").PerformClick();
                 var action = GetButton(form, "Switch to Side 2");
                 Assert.True(action.Visible);
                 Assert.Equal(timelineBounds, timeline.Bounds);
