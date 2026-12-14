@@ -9,7 +9,7 @@ namespace Derby.Tape
         private const int NativeTapeMenuStartupFrames = 260;
         private const int NativeTapeMenuEnterFrames = 20;
 
-        internal static bool LeadingBasicCopiesDataInto128RomSwap(IReadOnlyList<TapeBlock> blocks)
+        internal static bool LeadingBasicWritesInto128RomSwap(IReadOnlyList<TapeBlock> blocks)
         {
             int index = 0;
             while (index < blocks.Count && blocks[index].Kind == TapeBlockKind.Metadata)
@@ -20,7 +20,7 @@ namespace Derby.Tape
 
             TapHeaderInfo header = ParseHeaderInfo(blocks[index]);
             return header.Type == ProgramType && header.AutoStartLine < 32768 &&
-                BasicBootstrapExecutor.CopiesDataInto128RomSwap(program, header.ProgramLength, header.AutoStartLine);
+                BasicBootstrapExecutor.WritesInto128RomSwap(program, header.ProgramLength, header.AutoStartLine);
         }
 
         internal static bool HasLeadingStandardCodePair(IReadOnlyList<TapeBlock> blocks)
@@ -250,7 +250,8 @@ namespace Derby.Tape
             int programCount = 0;
             for (int index = 0; index + 1 < blocks.Count; index++)
             {
-                if (blocks[index].Kind == TapeBlockKind.Metadata)
+                if (blocks[index].Kind == TapeBlockKind.Metadata ||
+                    (programCount == 1 && blocks[index].Kind == TapeBlockKind.StopTape))
                     continue;
                 if (!IsStandardHeaderBlock(blocks[index]) || blocks[index + 1].Flag != DataFlag ||
                     blocks[index + 1].Payload is not byte[] program)
