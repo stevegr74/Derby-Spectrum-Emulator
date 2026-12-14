@@ -128,8 +128,13 @@ focused checks for:
   starts through ROM 0 and the 128 Tape Loader instead of receiving fabricated
   ROM-1-only state;
 - unsupported standard BASIC in 128K mode also starts through the native Tape
-  Loader, with byte-copy ROM traps disabled for that mount so the ROM owns the
+  Loader, with byte-copy ROM traps disabled by default so the ROM owns the
   complete multi-file load sequence and paging setup;
+- optional instant loading enables existing ROM traps after native loader entry
+  for eligible BASIC or CODE startup plans made up of standard, checksummed
+  records. Live handoff plans, explicit stops, custom signal blocks and padded
+  records retain their usual paths. This changes neither the loader plan nor
+  waveform timing;
 - mounted continuations classified as unrepresentable keep their safe leading
   BASIC preload but disable byte-copy traps for the remainder, leaving ROM call
   returns and loader state under exact pulse/EAR execution;

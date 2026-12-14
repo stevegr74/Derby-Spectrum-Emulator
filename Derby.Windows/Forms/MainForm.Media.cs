@@ -96,9 +96,9 @@ namespace Derby
             {
                 SpectrumMachine newMachine = CreateConfiguredMachine();
                 if (Path.GetExtension(path).Equals(".tzx", StringComparison.OrdinalIgnoreCase))
-                    Tape.TzxLoader.LoadWithPolicy(newMachine, path);
+                    Tape.TzxLoader.LoadWithPolicy(newMachine, path, instantTapeLoading);
                 else
-                    Tape.TapLoader.LoadWithPolicy(newMachine, path);
+                    Tape.TapLoader.LoadWithPolicy(newMachine, path, instantTapeLoading);
                 machine = newMachine;
             }
             ResetFrameScheduler();

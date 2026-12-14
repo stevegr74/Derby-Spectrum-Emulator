@@ -60,8 +60,9 @@ These features and shortcuts describe the Windows frontend.
   [Windows compositor pacing](docs/USER_GUIDE.md#windows-frame-pacing) on supported displays.
 - Clock-driven beeper and AY audio.
 - Searchable local Game Library with persistent recents. Tape Transport adds
-  named sections, bookmarks, saved side pairing, and stopped scrubbing with
-  audio preview.
+  named sections, bookmarks, saved side pairing, stopped scrubbing with audio
+  preview, and [optional instant loading](docs/USER_GUIDE.md#instant-tape-loading)
+  for eligible standard tapes.
 - On-screen 48K and 128K keyboards, up to two USB joysticks, and optional
   Kempston or AMX mouse emulation.
 - Eight-slot Quick State Manager (`F10`), a bank-aware debugger with stepping
