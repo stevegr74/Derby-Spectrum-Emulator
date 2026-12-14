@@ -746,6 +746,44 @@ namespace Derby.Tests
             }
         }
 
+        [Theory]
+        [InlineData(SpectrumMachineModel.Spectrum48K)]
+        [InlineData(SpectrumMachineModel.Spectrum128K)]
+        public void MixedCodeLoad_UsesNativeStackThroughRawDataAndLaterCode(SpectrumMachineModel model)
+        {
+            var machine = new SpectrumMachine(Path.Combine(AppContext.BaseDirectory, "ROMs"));
+            machine.Reset(model);
+            byte[] program = BuildBasicProgram(BuildBasicLine(10,
+                Token(253), Ascii("60345"), NumberMarker(60345), Ascii(":"),
+                Token(239), Ascii("\"\" "), Token(175), Ascii(":"),
+                Token(249), Token(192), Ascii("25000"), NumberMarker(25000), Ascii(":"),
+                Token(239), Ascii("\"\" "), Token(175), Ascii(":"),
+                Token(249), Token(192), Ascii("65360"), NumberMarker(65360)));
+            // The first USR writes through the synthetic bootstrap's return address.
+            byte[] loader = [0x21, 0xEF, 0xBE, 0x22, 0x54, 0xFF, 0xC9];
+            byte[] code = [0x3E, 0xA5, 0x32, 0x00, 0x90, 0x18, 0xFE, 0, 0x55];
+            byte[] tape = BuildTzx(
+                BuildStandardSpeedDataBlock(BuildSpectrumHeaderBlock(0, "BOOT", (ushort)program.Length, 10, (ushort)program.Length), 1000),
+                BuildStandardSpeedDataBlock(BuildSpectrumDataBlock(program), 1000),
+                BuildStandardSpeedDataBlock(BuildSpectrumHeaderBlock(3, "LOADER", (ushort)loader.Length, 25000, 0), 1000),
+                BuildStandardSpeedDataBlock(BuildSpectrumDataBlock(loader), 1000),
+                BuildTurboDataBlock([0xFF, 0x01, 0xFE], 2168, 3223, 600, 1200, 8),
+                BuildStandardSpeedDataBlock(BuildSpectrumHeaderBlock(3, "CODE", (ushort)code.Length, 0xFF50, 0), 1000),
+                BuildStandardSpeedDataBlock(BuildSpectrumDataBlock(code), 1000));
+
+            var blocks = Tape.TzxLoader.PrepareBlocksForExecution(Tape.TzxLoader.ParseBlocks(tape));
+            var plan = Tape.TapLoader.CreateExecutionPlan(machine, blocks);
+            Assert.Equal(Tape.TapeLoadPlanReason.CodeLoadOverlapsBootstrapStack, plan.ReasonCode);
+            Assert.Equal(Tape.TapeLoadStrategy.RomBootstrapMounted, plan.Strategy);
+            Assert.Equal(0, Tape.TapLoader.ExecutePlan(machine, "mixed-stack.tzx", blocks, plan).ConsumedBlockCount);
+
+            for (int frame = 0; frame < 2400 && machine.PeekMemory(0x9000) != 0xA5; frame++)
+                machine.ExecuteFrame();
+
+            Assert.Equal((byte)0xA5, machine.PeekMemory(0x9000));
+            Assert.Equal((byte)0x55, machine.PeekMemory(0xFF58));
+        }
+
         [Fact]
         public void TryExecuteLoadedMountedBasicProgram_ImmediateProtectedHandoffStage_DoesNotArmMountedContinuation()
         {
