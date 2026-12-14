@@ -248,6 +248,14 @@ namespace Derby.Tape
                         "Tape requires mounted continuation that cannot be represented safely by the bootstrap executor, so autorun must remain under ROM control.");
                 }
 
+                if (canStartNativeRom && TapLoader.HasCodeOverlappingBootstrapStack(blocks))
+                {
+                    return new TapeLoadPlan(
+                        TapeLoadStrategy.RomBootstrapMounted,
+                        TapeLoadPlanReason.CodeLoadOverlapsBootstrapStack,
+                        "A standard CODE record in the mixed tape overlaps the bootstrap stack; preserve the native BASIC stack and tape handoff.");
+                }
+
                 return new TapeLoadPlan(
                     TapeLoadStrategy.BootstrapHybrid,
                     TapeLoadPlanReason.MixedTapeBootstrap,

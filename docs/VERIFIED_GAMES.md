@@ -40,7 +40,7 @@ that every level, control path, or hardware edge case has been tested.
 | 🟢 | Cabal | `.tzx` | Both editions reach the player-selection menu through real-ROM bootstrap; 48K stops at its first multiload marker, while 128K completes and ends the tape cleanly |
 | 🟢 | Call Me Psycho (original) | `.tzx` | Tape ends in stock 48K and original 128K. Keyboard selection and `0` start gameplay in the opening brick room (`Call Me Psycho.tzx`). |
 | 🟠 | Call Me Psycho (alternate TAP) | `.tap` | Stock 48K reaches the opening room after starting. Original 128K remains at the crack intro in the tested sequence (`CALPSY.TAP`). |
-| 🔴 | Camelot Warriors (Dinamic, Spanish) | `.tzx` | In stock 48K and original 128K the tape ends on a blank display; neither reaches the game menu (`Camelot Warriors (Dinamic, OR, Spanish).tzx`). |
+| 🟢 | Camelot Warriors (Dinamic, Spanish) | `.tzx` | The unmodified tape loads to completion in stock 48K and original 128K. Keyboard input starts the forest stage with the tape at end (`Camelot Warriors (Dinamic, OR, Spanish).tzx`). |
 | 🟠 | Camelot Warriors (Mastertronic) | `.tzx` | Stock 48K starts the forest stage. Original 128K returns to BASIC without reaching gameplay (`Camelot Warriors (Mastertronic).tzx`). |
 | 🟢 | Captain America | `.tzx` | Protected loader completes; game runs |
 | 🟢 | Captain Blood | `.tap` | Verified in both 48K and 128K modes; the complete tape loads, transport ends automatically, and the game reaches its cockpit screen |
