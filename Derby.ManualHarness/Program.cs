@@ -31,6 +31,7 @@ if (args.Length > 0)
     List<ushort> watchedMemoryWriteAddresses = new();
     List<(ushort Address, int Length)> memoryDumpRequests = new();
     bool dumpTapeBlocks = false;
+    bool instantTape = false;
     bool insertTapeOnly = false;
     bool enableMachineTrace = false;
     TapeLoadStrategy? forcedTapeStrategy = null;
@@ -124,6 +125,10 @@ if (args.Length > 0)
         else if (arg.Equals("insert=1", StringComparison.OrdinalIgnoreCase))
         {
             insertTapeOnly = true;
+        }
+        else if (arg.Equals("instanttape=1", StringComparison.OrdinalIgnoreCase))
+        {
+            instantTape = true;
         }
         else if (arg.Equals("machinetrace=1", StringComparison.OrdinalIgnoreCase))
         {
@@ -332,14 +337,14 @@ if (args.Length > 0)
         {
             TapeExecutionResult result = forcedTapeStrategy.HasValue
                 ? LoadTapeWithForcedStrategy(machine, snapshotPath, forcedTapeStrategy.Value, isTzx: false)
-                : TapLoader.LoadWithPolicy(machine, snapshotPath);
+                : TapLoader.LoadWithPolicy(machine, snapshotPath, instantTape);
             Console.WriteLine(DescribeTapeExecution("TAP", result));
         }
         else if (extension.Equals(".tzx", StringComparison.OrdinalIgnoreCase))
         {
             TapeExecutionResult result = forcedTapeStrategy.HasValue
                 ? LoadTapeWithForcedStrategy(machine, snapshotPath, forcedTapeStrategy.Value, isTzx: true)
-                : TzxLoader.LoadWithPolicy(machine, snapshotPath);
+                : TzxLoader.LoadWithPolicy(machine, snapshotPath, instantTape);
             Console.WriteLine(DescribeTapeExecution("TZX", result));
         }
         else if (extension.Equals(".rzx", StringComparison.OrdinalIgnoreCase))
