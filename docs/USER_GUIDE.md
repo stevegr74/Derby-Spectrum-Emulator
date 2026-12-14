@@ -270,7 +270,13 @@ TR-DOS snapshots are rejected because the emulator does not provide a TR-DOS ROM
 Press `F9` and choose a `.z80` file.
 
 The emulator supports Z80 v1, v2, and v3 snapshots, including applicable 128K
-paging and RAM-bank state. A 48K-layout snapshot keeps 48K memory and timing.
+paging and RAM-bank state. The desktop versions also restore +2A and +3 `.z80`
+snapshots, including both paging latches. If you already selected +2A or +3,
+that profile stays active; otherwise the snapshot selects the profile. These
+snapshots do not restore a mounted disk or its controller state. The Web player
+still supports only 48K and 128K.
+
+A 48K-layout snapshot keeps 48K memory and timing.
 Selecting 128K mode provides compatible AY audio, while model-less extended
 snapshots follow their Melodik metadata. Fuller AY port routing is rejected.
 
