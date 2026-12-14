@@ -52,7 +52,7 @@ namespace Derby
                 ("Tape at End", "The tape is still in the deck. Rewind or choose a position before playing."),
                 ("Choose tape", "Starts a new game with an empty deck; otherwise offers Change tape or Start new game"),
                 ("Tape side options", "Use the arrow by Choose tape to pair or switch sides. Swaps stay stopped."),
-                ("Instant tape loading", "Use the Choose tape arrow to speed up eligible new loads. Off by default."),
+                ("Instant tape loading", "In the Load Tape and Choose Tape pickers. New games only; off by default."),
                 ("Disk Drive", "Use F8 to insert, replace, or eject a read-only .dsk or .mgt image"),
                 ("+3 disk loading", "After inserting a .dsk image, choose Loader in the +3 ROM menu"),
                 ("+D firmware", "Uses ROMs\\plusd.rom. If it is missing, browse when asked."),
