@@ -13,7 +13,8 @@ namespace Derby.Tape
             string displayName,
             IReadOnlyList<TapeBlock> blocks,
             TapeLoadPlan plan,
-            bool initialEarLevelHigh = true)
+            bool initialEarLevelHigh = true,
+            bool instantLoading = false)
         {
             int nonRomTimingDivisor = GetProtectedLiveTapeTimingDivisor(plan.Strategy, blocks);
             int loadableTimingDivisor = GetPreloadedLoadableReplayTimingDivisor(plan.Strategy);
@@ -74,6 +75,8 @@ namespace Derby.Tape
                         (plan.ReasonCode == TapeLoadPlanReason.UnsupportedStandardBootstrapControlFlow ||
                          (plan.ReasonCode == TapeLoadPlanReason.UnsupportedMixedBootstrapControlFlow &&
                           TapLoader.Requires128kTapeLoadModeForStandardTape(machine, blocks)));
+                    bool allowNativeRomTraps = instantLoading && machine.SupportsRomTapeAcceleration &&
+                        CanInstantLoadNativeTape(plan.ReasonCode, blocks);
                     TapBootstrapResult result = requiresNativeRomLoader
                         ? TapLoader.StartNativeRomTapeLoader(
                             machine,
@@ -87,7 +90,8 @@ namespace Derby.Tape
                                 TapeLoadPlanReason.BasicRomSwapOverwriteRequires48Basic ||
                                 (plan.ReasonCode == TapeLoadPlanReason.LineZeroContinuationRequiresNativeLoad &&
                                  TapLoader.LineZeroContinuationCallsFixedBasicWorkspace(blocks)),
-                            loadCode: plan.ReasonCode == TapeLoadPlanReason.LeadingCodeRequiresNativeLoad)
+                            loadCode: plan.ReasonCode == TapeLoadPlanReason.LeadingCodeRequiresNativeLoad,
+                            allowRomLoadTraps: allowNativeRomTraps)
                         : requiresNative128Basic
                         ? TapLoader.StartNative128kRomTapeLoader(
                             machine,
@@ -143,6 +147,39 @@ namespace Derby.Tape
                         null);
                 }
             }
+        }
+
+        internal static bool CanInstantLoadNativeTape(TapeLoadPlanReason reason, IReadOnlyList<TapeBlock> blocks)
+        {
+            // Opt in when native startup is needed, not when the plan requires a live handoff later.
+            if (reason is not (TapeLoadPlanReason.NonCanonicalBasicProgram or TapeLoadPlanReason.LeadingCodeRequiresNativeLoad))
+                return false;
+
+            bool hasData = false;
+            foreach (TapeBlock block in blocks)
+            {
+                if (block.Kind == TapeBlockKind.Metadata)
+                    continue;
+
+                // Keep custom pilots, padded records and explicit transport control on their usual path.
+                if (block.Kind != TapeBlockKind.Data || !block.IsLoadableRomBlock || !block.CanUseRomLoadTrap ||
+                    block.RequiresExactPulseTiming || block.StreamData is not byte[] data ||
+                    block.Payload?.Length != data.Length - 2 ||
+                    (block.Flag != 0xFF && !TapLoader.IsStandardHeaderBlock(block)) ||
+                    !TapeBlock.UsesStandardRomTimings(data, block.PilotPulseLength, block.PilotPulseCount,
+                        block.SyncFirstPulseLength, block.SyncSecondPulseLength, block.ZeroBitPulseLength,
+                        block.OneBitPulseLength, block.UsedBitsInLastByte))
+                    return false;
+
+                byte checksum = 0;
+                foreach (byte value in data)
+                    checksum ^= value;
+                if (checksum != 0)
+                    return false;
+
+                hasData = true;
+            }
+            return hasData;
         }
 
         internal static int GetProtectedLiveTapeTimingDivisor(
