@@ -245,15 +245,16 @@ namespace Derby.Tests
         }
 
         [Theory]
-        [InlineData(".SNA")]
-        [InlineData(".z80")]
-        [InlineData(".szx")]
-        [InlineData(".rzx")]
-        public void SharedMediaLoader_LoadsEachSupportedFormatAndClearsTheDeck(string extension)
+        [InlineData(".SNA", false)]
+        [InlineData(".z80", false)]
+        [InlineData(".z80", true)]
+        [InlineData(".szx", false)]
+        [InlineData(".rzx", false)]
+        public void SharedMediaLoader_LoadsEachSupportedFormatAndClearsTheDeck(string extension, bool plus3)
         {
             DirectoryInfo folder = Directory.CreateTempSubdirectory("derby-media-");
             string path = Path.Combine(folder.FullName, "Synthetic fixture" + extension);
-            File.WriteAllBytes(path, BuildMediaFixture(extension.ToLowerInvariant()));
+            File.WriteAllBytes(path, plus3 ? BuildPlus3Z80Fixture() : BuildMediaFixture(extension.ToLowerInvariant()));
             Exception? failure = null;
             var thread = new Thread(() =>
             {
@@ -270,6 +271,12 @@ namespace Derby.Tests
                     type.GetMethod("LoadSnapshotOrRecording", privateInstance)!.Invoke(form, [path]);
 
                     Assert.Equal((byte)0x5A, form.MachineForTesting.PeekMemory(0x4000));
+                    if (plus3)
+                    {
+                        Assert.True(form.MachineForTesting.HasPlus3DiskDrive);
+                        Assert.Equal(3, form.MachineForTesting.CurrentRomBank);
+                        Assert.Equal("+3", type.GetMethod("GetMachineProfileLabel", privateInstance)!.Invoke(form, null));
+                    }
                     Assert.Equal(extension == ".rzx", form.MachineForTesting.HasRzxPlayback);
                     Assert.False(form.MachineForTesting.HasTapeInDeck);
                     Assert.Equal("DERBY - Synthetic fixture", form.Text);
@@ -286,6 +293,28 @@ namespace Derby.Tests
             folder.Delete();
             if (failure != null)
                 throw new Xunit.Sdk.XunitException(failure.ToString());
+        }
+
+        private static byte[] BuildPlus3Z80Fixture()
+        {
+            const int headerSize = 32 + 55;
+            const int pageBlockSize = 3 + 16384;
+            byte[] snapshot = new byte[headerSize + 8 * pageBlockSize];
+            snapshot[30] = 55;
+            snapshot[33] = 0x80;
+            snapshot[34] = 7;
+            snapshot[35] = 0x10;
+            snapshot[86] = 0x04;
+            for (int bank = 0; bank < 8; bank++)
+            {
+                int offset = headerSize + bank * pageBlockSize;
+                snapshot[offset] = 0xFF;
+                snapshot[offset + 1] = 0xFF;
+                snapshot[offset + 2] = (byte)(bank + 3);
+                if (bank == 5)
+                    snapshot[offset + 3] = 0x5A;
+            }
+            return snapshot;
         }
 
         private static byte[] BuildMediaFixture(string extension)

@@ -1715,13 +1715,15 @@ namespace Derby
             frameStartAyState = CaptureAyAudioState();
         }
 
-        public void ConfigureFor128kSnapshot(byte last7ffdValue, int borderColor)
+        public void ConfigureFor128kSnapshot(byte last7ffdValue, int borderColor) =>
+            ConfigureFor128kSnapshot(last7ffdValue, borderColor, last1ffdValue: 0);
+
+        internal void ConfigureFor128kSnapshot(byte last7ffdValue, int borderColor, byte last1ffdValue)
         {
             plus3BusLatch = default;
             MachineModel = SpectrumMachineModel.Spectrum128K;
             PagedRamBank = last7ffdValue & 0x07;
             ScreenBank = ((last7ffdValue & 0x08) != 0) ? 7 : 5;
-            CurrentRomBank = ((last7ffdValue & 0x10) != 0) ? 1 : 0;
             PagingLocked = (last7ffdValue & 0x20) != 0;
             memoryPaging.Uses48KMemoryMap = false;
             BorderColor = borderColor & 0x07;
@@ -1730,7 +1732,10 @@ namespace Derby
             floatingBusDisplayStartAdjustTStates = 0;
             floatingBusSampleAdjustTStates = 0;
             memoryPaging.Last7ffdValue = (byte)(last7ffdValue & 0x3F);
-            memoryPaging.Last1ffdValue = 0;
+            memoryPaging.Last1ffdValue = (byte)(last1ffdValue & 0x1F);
+            UpdateCurrentRomBank();
+            if (HasPlus3DiskDrive)
+                diskController.MotorOn = (last1ffdValue & 0x08) != 0;
             tStatesUntilNextInterrupt = 0;
             realignInterruptPhaseAfterNextAccept = false;
             currentFrameExecutedTStates = 0;

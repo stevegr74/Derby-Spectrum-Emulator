@@ -667,11 +667,13 @@ namespace Derby
             return "128K";
         }
 
-        private SpectrumMachine CreateConfiguredMachine()
+        private SpectrumMachine CreateConfiguredMachine() => CreateConfiguredMachineForRomSet(selectedRomSet, selectedMachineModel);
+
+        private SpectrumMachine CreateConfiguredMachineForRomSet(SpectrumRomSet romSet, SpectrumMachineModel model)
         {
-            var configuredMachine = new SpectrumMachine(selectedRomSet);
-            if (selectedMachineModel != configuredMachine.MachineModel)
-                configuredMachine.Reset(selectedMachineModel);
+            var configuredMachine = new SpectrumMachine(romSet);
+            if (model != configuredMachine.MachineModel)
+                configuredMachine.Reset(model);
             configuredMachine.SetMouseType(selectedMouseType);
             if (LogUnimplementedOpcodes || LogPagingWrites)
             {
