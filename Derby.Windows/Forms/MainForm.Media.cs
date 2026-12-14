@@ -165,16 +165,29 @@ namespace Derby
                 ClearHostAndSpectrumInputState();
                 lock (machineLock)
                 {
-                    SpectrumMachine newMachine = CreateConfiguredMachine();
-                    switch (Path.GetExtension(path).ToLowerInvariant())
+                    string extension = Path.GetExtension(path).ToLowerInvariant();
+                    byte[]? z80 = extension == ".z80" ? File.ReadAllBytes(path) : null;
+                    SpectrumRomSet romSet = selectedRomSet;
+                    SpectrumMachineModel model = selectedMachineModel;
+                    if (z80 != null && romSet.PagingModel != SpectrumMemoryPagingModel.Plus2APlus3 &&
+                        Z80SnapshotLoader.TryGetPlus2APlus3Profile(z80, out bool hasDiskDrive))
                     {
-                        case ".sna": SnapshotLoader.Load(newMachine, path, selectedMachineModel); break;
-                        case ".z80": Z80SnapshotLoader.Load(newMachine, path, selectedMachineModel); break;
+                        romSet = hasDiskDrive ? bundledPlus3RomSet : bundledPlus2ARomSet;
+                        model = romSet.Model;
+                    }
+
+                    SpectrumMachine newMachine = CreateConfiguredMachineForRomSet(romSet, model);
+                    switch (extension)
+                    {
+                        case ".sna": SnapshotLoader.Load(newMachine, path, model); break;
+                        case ".z80": Z80SnapshotLoader.Load(newMachine, z80!, model); break;
                         case ".szx": SzxSnapshotLoader.Load(newMachine, path); break;
                         case ".rzx": RzxLoader.Load(newMachine, path); break;
                         default: throw new InvalidOperationException("Select a .sna, .z80 or .szx snapshot, or an .rzx recording.");
                     }
                     machine = newMachine;
+                    selectedRomSet = romSet;
+                    selectedMachineModel = model;
                 }
                 ResetFrameScheduler();
                 RecreateAudioPipeline();
@@ -182,6 +195,7 @@ namespace Derby
                     machine.ClearDebugHistory();
                 SetLoadedMediaDisplayName(path);
             });
+            UpdateMachineModelMenuItems();
             gameLibrary.Value.Remember(path);
         }
     }

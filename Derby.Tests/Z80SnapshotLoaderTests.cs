@@ -397,6 +397,81 @@ namespace Derby.Tests
         }
 
         [Theory]
+        [InlineData(55, 7, 0, true, 4, 3)]
+        [InlineData(55, 7, 0x80, false, 4, 3)]
+        [InlineData(55, 8, 0, true, 4, 3)]
+        [InlineData(55, 13, 0, false, 4, 3)]
+        [InlineData(54, 7, 0, true, 0, 1)]
+        [InlineData(23, 7, 0, true, 0, 1)]
+        public void LoadExtendedZ80_Plus2APlus3_RestoresNormalPagingAndAy(
+            int headerLength, byte mode, byte flags, bool hasDiskDrive, byte last1ffd, int expectedRom)
+        {
+            string roms = Path.Combine(AppContext.BaseDirectory, "ROMs");
+            var machine = new SpectrumMachine(hasDiskDrive
+                ? SpectrumRomSet.BundledPlus3(roms)
+                : SpectrumRomSet.BundledPlus2A(roms));
+            var pages = Enumerable.Range(3, 8).Select(page => (page, CreateFilledBank((byte)page))).ToArray();
+            byte[] data = BuildExtendedSnapshot(headerLength, mode, 0x1D, true, pages);
+            data[37] = flags;
+            data[38] = 8;
+            data[47] = 0x0F;
+            if (headerLength == 55)
+                data[86] = last1ffd;
+
+            Assert.True(Z80SnapshotLoader.TryGetPlus2APlus3Profile(data, out bool declaredDiskDrive));
+            Assert.Equal(hasDiskDrive, declaredDiskDrive);
+            Z80SnapshotLoader.Load(machine, data);
+
+            Assert.Equal(SpectrumMemoryPagingModel.Plus2APlus3, machine.MemoryPagingModel);
+            Assert.Equal(hasDiskDrive, machine.HasPlus3DiskDrive);
+            Assert.Equal((ushort)0x3456, machine.Cpu.Regs.PC);
+            Assert.Equal(expectedRom, machine.CurrentRomBank);
+            Assert.False(machine.SpecialPagingEnabled);
+            Assert.Equal(7, machine.ScreenBank);
+            Assert.Equal(5, machine.PagedRamBank);
+            Assert.Equal((byte)5, machine.PeekMemory(0x8000));
+            Assert.Equal((byte)8, machine.PeekMemory(0xC000));
+            Assert.Equal((byte)8, machine.Ay.CurrentRegister);
+            Assert.Equal((byte)0x0F, machine.Ay.ReadRegister(8));
+            for (int bank = 0; bank < 8; bank++)
+                Assert.Equal((byte)(bank + 3), machine.GetRamBankCopy(bank)[0]);
+        }
+
+        [Theory]
+        [InlineData(0x01, 0, 1, 2, 3)]
+        [InlineData(0x03, 4, 5, 6, 7)]
+        [InlineData(0x05, 4, 5, 6, 3)]
+        [InlineData(0x07, 4, 7, 6, 3)]
+        public void LoadExtendedZ80_Plus3_RestoresLockedAllRamPaging(byte latch, int a, int b, int c, int d)
+        {
+            string roms = Path.Combine(AppContext.BaseDirectory, "ROMs");
+            var machine = new SpectrumMachine(SpectrumRomSet.BundledPlus3(roms));
+            var pages = Enumerable.Range(3, 8).Select(page => (page, CreateFilledBank((byte)page))).ToArray();
+            byte[] data = BuildExtendedSnapshot(55, 7, 0x38, false, pages);
+            data[86] = latch;
+
+            Z80SnapshotLoader.Load(machine, data);
+            Assert.True(machine.PagingLocked);
+            Assert.True(machine.SpecialPagingEnabled);
+            Assert.Equal(7, machine.ScreenBank);
+            machine.DebugWritePort(0x1FFD, 0);
+            Assert.Equal(new[] { a, b, c, d }, Enumerable.Range(0, 4).Select(machine.GetMappedRamBankForSlot));
+            Assert.Equal((byte)(a + 3), machine.PeekMemory(0));
+        }
+
+        [Fact]
+        public void LoadExtendedZ80_Plus3_RejectsIncompatibleRomsBeforeChangingState()
+        {
+            var machine = new SpectrumMachine(Path.Combine(AppContext.BaseDirectory, "ROMs"));
+            machine.Cpu.Regs.PC = 0x8123;
+            var pages = Enumerable.Range(3, 8).Select(page => (page, CreateFilledBank((byte)page))).ToArray();
+            byte[] data = BuildExtendedSnapshot(55, 7, 0, false, pages);
+
+            Assert.Throws<NotSupportedException>(() => Z80SnapshotLoader.Load(machine, data));
+            Assert.Equal((ushort)0x8123, machine.Cpu.Regs.PC);
+        }
+
+        [Theory]
         [InlineData(23, 3, 0xD8)]
         [InlineData(31, 3, 0xD8)]
         [InlineData(54, 4, 8)]

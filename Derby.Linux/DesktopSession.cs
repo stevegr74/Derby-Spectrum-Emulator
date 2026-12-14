@@ -123,6 +123,7 @@ internal sealed class DesktopSession
     {
         string extension = Extension(path);
         Action<SpectrumMachine> load;
+        var profile = DesktopMachineProfile.Spectrum128K;
         if (extension == ".rzx")
             load = machine => RzxLoader.Load(machine, path);
         else
@@ -135,9 +136,14 @@ internal sealed class DesktopSession
                 _ => throw new InvalidDataException("Choose an SNA, Z80 or SZX snapshot or an RZX recording.")
             };
             byte[] data = File.ReadAllBytes(path);
+            if (extension == ".z80" && Z80SnapshotLoader.TryGetPlus2APlus3Profile(data, out bool hasDiskDrive))
+            {
+                profile = Profile is DesktopMachineProfile.Plus2A or DesktopMachineProfile.Plus3
+                    ? Profile
+                    : hasDiskDrive ? DesktopMachineProfile.Plus3 : DesktopMachineProfile.Plus2A;
+            }
             load = machine => loadSnapshot(machine, data);
         }
-        var profile = DesktopMachineProfile.Spectrum128K;
         var replacement = CreateMachine(profile);
         load(replacement);
         if (replacement.MachineModel == SpectrumMachineModel.Spectrum48K)
