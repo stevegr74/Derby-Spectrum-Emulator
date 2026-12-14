@@ -810,14 +810,18 @@ namespace Derby.Tape
                     }
 
                     earLevel = false;
-                    AdvanceLogicalPositionAfterLivePlaybackBlockIfNeeded(earPlaybackBlockIndex, block);
-
-                    if (ShouldRetainCompletedByteStreamForRomTrap(earPlaybackBlockIndex, block))
+                    // A leading pause belongs to a block that has not played yet.
+                    if (earNextBlockIndexAfterPause != earPlaybackBlockIndex)
                     {
-                        earPlaybackState = EarPlaybackState.Idle;
-                        earPulseLengthTStates = 0;
-                        retainedByteStreamTrapAvailable = true;
-                        return;
+                        AdvanceLogicalPositionAfterLivePlaybackBlockIfNeeded(earPlaybackBlockIndex, block);
+
+                        if (ShouldRetainCompletedByteStreamForRomTrap(earPlaybackBlockIndex, block))
+                        {
+                            earPlaybackState = EarPlaybackState.Idle;
+                            earPulseLengthTStates = 0;
+                            retainedByteStreamTrapAvailable = true;
+                            return;
+                        }
                     }
 
                     StartEarPlaybackBlock(earNextBlockIndexAfterPause, preserveSignalPhase: true);

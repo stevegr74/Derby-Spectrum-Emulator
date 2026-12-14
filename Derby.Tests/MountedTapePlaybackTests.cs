@@ -1316,6 +1316,59 @@ namespace Derby.Tests
             }
         }
 
+        [Theory]
+        [InlineData(SpectrumMachineModel.Spectrum48K, false)]
+        [InlineData(SpectrumMachineModel.Spectrum48K, true)]
+        [InlineData(SpectrumMachineModel.Spectrum128K, false)]
+        [InlineData(SpectrumMachineModel.Spectrum128K, true)]
+        public void MountedTape_LeadingSilenceDoesNotConsumeTheNextRomRecord(SpectrumMachineModel model, bool afterTrap)
+        {
+            const int pauseTStates = 3500;
+            var machine = new SpectrumMachine(Path.Combine(AppContext.BaseDirectory, "ROMs"));
+            machine.Reset(model);
+            TapeBlock first = TapeBlock.CreateData(BuildDataBlock(new byte[] { 0xA5 }),
+                2168, 3223, 667, 735, 855, 1710, 8, 1);
+            TapeBlock final = TapeBlock.CreateData(BuildDataBlock(new byte[32]),
+                2168, 3223, 667, 735, 855, 1710, 8, 0);
+            var tape = new MountedTape("headerless-records.tzx", afterTrap ? new[] { first, final } : new[] { final },
+                initialPrePlaybackPauseTStates: afterTrap ? 0 : pauseTStates);
+            machine.MountTape(tape);
+
+            void SetRomRequest(ushort pc, ushort address, ushort length)
+            {
+                machine.Cpu.Regs.PC = pc;
+                machine.Cpu.Regs.SP = 0x9000;
+                machine.PokeMemory(0x9000, 0x3F);
+                machine.PokeMemory(0x9001, 0x05);
+                machine.Cpu.Regs.IX = address;
+                machine.Cpu.Regs.DE = length;
+                machine.Cpu.Regs.A = machine.Cpu.Regs.A_ = 0xFF;
+                machine.Cpu.Regs.F = machine.Cpu.Regs.F_ = 1;
+            }
+
+            if (afterTrap)
+            {
+                SetRomRequest(0x056B, 0x8000, 1);
+                Assert.True(tape.TryHandleRomLoadTrap(machine, machine.Cpu));
+                Assert.Equal((byte)0xA5, machine.PeekMemory(0x8000));
+            }
+
+            Assert.True(tape.IsInPrePlaybackPauseBeforeFinalRomBlock);
+            tape.ReadEarBit(machine.Cpu.TStates);
+            machine.Cpu.AddTStates((ulong)tape.CaptureQuickState().EarPulseLengthTStates);
+            tape.ReadEarBit(machine.Cpu.TStates);
+
+            Assert.False(tape.IsInPrePlaybackPauseBeforeFinalRomBlock);
+            Assert.True(tape.HasRemainingBlocks);
+            Assert.Equal(afterTrap ? 1 : 0, tape.CaptureQuickState().NextBlockIndex);
+            Assert.Equal(3223, tape.CaptureQuickState().EarPilotPulsesRemaining);
+
+            // This raw record replaces BASIC workspace, so the ROM must read it from EAR.
+            SetRomRequest(0x0574, 0x5C3D, 32);
+            Assert.False(tape.TryHandleRomLoadTrap(machine, machine.Cpu));
+            Assert.Equal((ushort)32, machine.Cpu.Regs.DE);
+        }
+
         [Fact]
         public void MountedTape_RomTrap_ProtectedStructuredBasic_RemainsOnExactEarPath()
         {
