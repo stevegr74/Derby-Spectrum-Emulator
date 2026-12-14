@@ -45,7 +45,7 @@ namespace Derby.Tape
             return new TapMountResult(blocks.Count, displayName);
         }
 
-        public static TapeExecutionResult LoadWithPolicy(SpectrumMachine machine, string path)
+        public static TapeExecutionResult LoadWithPolicy(SpectrumMachine machine, string path, bool instantLoading = false)
         {
             if (machine == null)
                 throw new ArgumentNullException(nameof(machine));
@@ -61,7 +61,8 @@ namespace Derby.Tape
                 displayName,
                 blocks,
                 plan,
-                initialEarLevelHigh: UsesStandardRomSignalStart(blocks));
+                initialEarLevelHigh: UsesStandardRomSignalStart(blocks),
+                instantLoading: instantLoading);
             if (!machine.HasTapeInDeck && blocks.Count != 0)
                 machine.KeepFastLoadedTapeImage(new MountedTape(displayName, blocks,
                     skipCustomHeaderForEarPlayback: false, initialEarLevelHigh: false));
@@ -145,31 +146,6 @@ namespace Derby.Tape
             }
 
             return sawPlaybackBlock;
-        }
-
-        private static bool UsesStandardRomTimings(
-            byte[] streamData,
-            ushort pilotPulseLength,
-            ushort pilotPulseCount,
-            ushort syncFirst,
-            ushort syncSecond,
-            ushort zeroBit,
-            ushort oneBit,
-            byte usedBits)
-        {
-            if (streamData.Length < 2 || usedBits != 8)
-                return false;
-
-            ushort expectedPilotCount = streamData[0] < 0x80
-                ? StandardHeaderPilotPulseCount
-                : StandardDataPilotPulseCount;
-
-            return pilotPulseLength == StandardPilotPulseLength &&
-                   pilotPulseCount == expectedPilotCount &&
-                   syncFirst == StandardSyncFirstPulseLength &&
-                   syncSecond == StandardSyncSecondPulseLength &&
-                   zeroBit == StandardZeroBitPulseLength &&
-                   oneBit == StandardOneBitPulseLength;
         }
 
         private static IReadOnlyList<TapeBlock> NormalizePaddedRomRecords(IReadOnlyList<TapeBlock> blocks)
@@ -279,7 +255,7 @@ namespace Derby.Tape
                         EnsureAvailable(fileData, offset, dataLength);
                         byte[] streamData = ReadBytes(fileData, offset, dataLength);
                         offset += dataLength;
-                        bool canUseRomLoadTrap = UsesStandardRomTimings(
+                        bool canUseRomLoadTrap = TapeBlock.UsesStandardRomTimings(
                             streamData,
                             pilotPulseLength,
                             pilotCount,

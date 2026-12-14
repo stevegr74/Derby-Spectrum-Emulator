@@ -290,7 +290,8 @@ namespace Derby.Tape
             int loadableTimingDivisor,
             bool initialEarLevelHigh,
             bool use48Basic = false,
-            bool loadCode = false)
+            bool loadCode = false,
+            bool allowRomLoadTraps = false)
         {
             bool use128kMode = Use128kTapeLoadMode(machine);
             // Some tapes restore a 48 BASIC workspace without requiring 48K hardware.
@@ -301,7 +302,8 @@ namespace Derby.Tape
                     blocks,
                     nonRomTimingDivisor,
                     loadableTimingDivisor,
-                    initialEarLevelHigh)
+                    initialEarLevelHigh,
+                    allowRomLoadTraps)
                 : StartNative48BasicTapeLoader(
                     machine,
                     displayName,
@@ -310,7 +312,8 @@ namespace Derby.Tape
                     loadableTimingDivisor,
                     initialEarLevelHigh,
                     use128kMode,
-                    loadCode);
+                    loadCode,
+                    allowRomLoadTraps);
         }
 
         private static TapBootstrapResult StartNative48BasicTapeLoader(
@@ -321,7 +324,8 @@ namespace Derby.Tape
             int loadableTimingDivisor,
             bool initialEarLevelHigh,
             bool use128kMode,
-            bool loadCode)
+            bool loadCode,
+            bool allowRomLoadTraps)
         {
             InitializeMachineForRomDrivenTapeLoad(machine, use128kMode);
 
@@ -364,6 +368,8 @@ namespace Derby.Tape
             machine.ClearKeyboard();
             if (!enteredTapeLoader)
                 throw new InvalidOperationException("The Spectrum 48 ROM did not enter its tape loader.");
+            if (allowRomLoadTraps)
+                tape.EnableRomLoadTraps();
 
             string? autoStartFileName = null;
             foreach (TapeBlock block in blocks)

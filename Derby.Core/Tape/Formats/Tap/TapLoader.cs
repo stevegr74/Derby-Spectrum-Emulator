@@ -105,7 +105,7 @@ namespace Derby.Tape
             return new TapMountResult(blocks.Count, displayName);
         }
 
-        public static TapeExecutionResult LoadWithPolicy(SpectrumMachine machine, string path)
+        public static TapeExecutionResult LoadWithPolicy(SpectrumMachine machine, string path, bool instantLoading = false)
         {
             if (machine == null)
                 throw new ArgumentNullException(nameof(machine));
@@ -117,7 +117,8 @@ namespace Derby.Tape
             string displayName = Path.GetFileName(path);
             TapeLoadPlan plan = CreateExecutionPlan(machine, blocks);
 
-            TapeExecutionResult result = TapeExecutionEngine.Execute(machine, displayName, blocks, plan);
+            TapeExecutionResult result = TapeExecutionEngine.Execute(machine, displayName, blocks, plan,
+                instantLoading: instantLoading);
             if (!machine.HasTapeInDeck && blocks.Count != 0)
                 machine.KeepFastLoadedTapeImage(new MountedTape(displayName, blocks));
             machine.IdentifyTapeImage(fileData);
@@ -1668,7 +1669,8 @@ namespace Derby.Tape
             IReadOnlyList<TapeBlock> blocks,
             int nonRomTimingDivisor,
             int loadableTimingDivisor,
-            bool initialEarLevelHigh)
+            bool initialEarLevelHigh,
+            bool allowRomLoadTraps = false)
         {
             machine.Reset(SpectrumMachineModel.Spectrum128K);
 
@@ -1724,6 +1726,8 @@ namespace Derby.Tape
             machine.ClearKeyboard();
             if (!enteredTapeLoader)
                 throw new InvalidOperationException("The Spectrum 128 ROM did not enter its Tape Loader.");
+            if (allowRomLoadTraps)
+                tape.EnableRomLoadTraps();
 
             string? autoStartFileName = null;
             foreach (TapeBlock block in blocks)

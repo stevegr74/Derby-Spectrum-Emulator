@@ -29,7 +29,7 @@ namespace Derby.Tape
         private readonly int nonRomTimingDivisor;
         private readonly int loadableTimingDivisor;
         private readonly bool initialEarLevelHigh;
-        private readonly bool allowRomLoadTraps;
+        private bool allowRomLoadTraps;
         private int playbackClockHz = TapeTimingClockHz;
         private int nextBlockIndex;
         private int earPlaybackBlockIndex;
@@ -107,6 +107,7 @@ namespace Derby.Tape
         }
 
         public string DisplayName { get; }
+        internal void EnableRomLoadTraps() => allowRomLoadTraps = true;
         public bool HasRemainingBlocks => nextBlockIndex < blocks.Count;
         public bool HasMoreBlocks => HasRemainingBlocks;
         internal bool IsInSilenceBeforeStopMarker

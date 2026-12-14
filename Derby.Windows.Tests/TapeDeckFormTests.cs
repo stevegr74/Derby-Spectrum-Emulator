@@ -1,4 +1,5 @@
 using System.Windows.Forms;
+using System.Reflection;
 using System.Runtime.InteropServices;
 using Derby.Tape;
 using Xunit;
@@ -7,6 +8,38 @@ namespace Derby.Tests;
 
 public sealed class TapeDeckFormTests
 {
+    [Fact]
+    public void MainTapeOptionsToggleInstantLoadingWithoutMountingATape()
+    {
+        Exception? failure = null;
+        var thread = new Thread(() =>
+        {
+            try
+            {
+                using var main = new MainForm();
+                main.Show();
+                const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+                typeof(MainForm).GetMethod("OpenTapeDeck", flags)!.Invoke(main, null);
+                using var deck = (TapeDeckForm)typeof(MainForm).GetField("tapeDeck", flags)!.GetValue(main)!;
+                var options = Descendants(deck).OfType<Button>().Single(button => button.AccessibleName == "Tape options");
+                options.PerformClick();
+                var off = GetButton(deck, "Instant tape loading: Off");
+                Assert.True(off.Visible);
+                off.PerformClick();
+                options.PerformClick();
+                var on = GetButton(deck, "Instant tape loading: On");
+                Assert.True(on.Visible);
+                Assert.False(main.MachineForTesting.HasTapeInDeck);
+            }
+            catch (Exception ex) { failure = ex; }
+        });
+        thread.SetApartmentState(ApartmentState.STA);
+        thread.Start();
+        Assert.True(thread.Join(TimeSpan.FromSeconds(15)), "Tape options test timed out.");
+        if (failure != null)
+            throw new Xunit.Sdk.XunitException(failure.ToString());
+    }
+
     [Fact]
     public void TimelineDragCommitsOnReleaseAndOnlyWhenStopped()
     {
@@ -84,7 +117,7 @@ public sealed class TapeDeckFormTests
                 var timelineBounds = timeline.Bounds;
                 var markers = MarkerList(form);
                 var markerBounds = markers.Bounds;
-                Descendants(form).OfType<Button>().Single(button => button.AccessibleName == "Tape side options").PerformClick();
+                Descendants(form).OfType<Button>().Single(button => button.AccessibleName == "Tape options").PerformClick();
                 var action = GetButton(form, "Switch to Side 2");
                 Assert.True(action.Visible);
                 Assert.Equal(timelineBounds, timeline.Bounds);

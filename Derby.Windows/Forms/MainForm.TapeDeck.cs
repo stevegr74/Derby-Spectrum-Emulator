@@ -5,6 +5,7 @@ namespace Derby;
 public partial class MainForm
 {
     private TapeDeckForm? tapeDeck;
+    private bool instantTapeLoading;
     private readonly TapeBookmarkStore tapeBookmarks = new();
     private readonly TapeSidePairStore tapeSidePairs = new();
     private readonly Dictionary<string, string> tapePaths = new(StringComparer.Ordinal);
@@ -18,11 +19,19 @@ public partial class MainForm
         }
 
         var form = new TapeDeckForm(ReadTapeDeck, CaptureTapeBookmark, ControlTapeDeck,
-            tapeBookmarks, ChooseTapeFromDialog, GetTapeSideActions, ScrubTapeDeck, RenderTapePreview);
+            tapeBookmarks, ChooseTapeFromDialog, GetTapeOptions, ScrubTapeDeck, RenderTapePreview);
         tapeDeck = form;
         form.FormClosed += (_, _) => tapeDeck = null;
         form.Show(this);
     }
+
+    private TapeSideAction[] GetTapeOptions(Form owner, TapeDeckView? deck) =>
+    [
+        .. GetTapeSideActions(owner, deck),
+        new($"Instant tape loading: {(instantTapeLoading ? "On" : "Off")}",
+            () => instantTapeLoading = !instantTapeLoading,
+            "Applies to the next new tape load. Custom signals and tape stops keep their normal playback.")
+    ];
 
     private TapeDeckView? ReadTapeDeck()
     {

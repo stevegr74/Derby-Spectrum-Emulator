@@ -10,6 +10,73 @@ namespace Derby.Tests
     public partial class TapLoaderTests
     {
         [Theory]
+        [InlineData(SpectrumMachineModel.Spectrum48K)]
+        [InlineData(SpectrumMachineModel.Spectrum128K)]
+        public void InstantTapeLoading_AcceleratesNativeRomReadsOnlyWhenOptedIn(SpectrumMachineModel model)
+        {
+            string roms = Path.Combine(AppContext.BaseDirectory, "ROMs");
+            SpectrumRomSet romSet = model == SpectrumMachineModel.Spectrum48K
+                ? SpectrumRomSet.Bundled48K(roms) : SpectrumRomSet.Bundled128K(roms);
+            byte[] UsrLine(ushort address) => BuildBasicLine(10,
+                Token(249), Token(192), Ascii(address.ToString()), NumberMarker(address));
+            byte[] program = UsrLine((ushort)(SpectrumRomWorkspace.BasicProgramStart + UsrLine(24000).Length + 3));
+            byte[] loader =
+            [
+                0xDD, 0x21, 0x00, 0x90, // LD IX,$9000
+                0x11, 0x01, 0x00, 0x3E, 0xFF, 0x37, 0xCD, 0x56, 0x05,
+                0x11, 0x01, 0x00, 0x3E, 0xFF, 0x37, 0xCD, 0x56, 0x05,
+                0x18, 0xFE
+            ];
+            byte[] basic = [..program, 0x41, (byte)loader.Length, 0, ..loader];
+            var blocks = TapLoader.ParseBlocks(BuildTap(
+                BuildHeaderBlock(0, "BOOT", (ushort)basic.Length, 5, (ushort)program.Length),
+                BuildDataBlock(basic), BuildDataBlock([0xA5]), BuildDataBlock([0x5A])));
+            var normal = new SpectrumMachine(romSet);
+            var instant = new SpectrumMachine(romSet);
+            TapeLoadPlan plan = TapeLoadPlanner.Create(instant, blocks);
+            Assert.Equal(TapeLoadPlanReason.NonCanonicalBasicProgram, plan.ReasonCode);
+            TapeExecutionEngine.Execute(normal, "native.tap", blocks, plan);
+            TapeExecutionEngine.Execute(instant, "native.tap", blocks, plan, instantLoading: true);
+
+            for (int frame = 0; frame < 350; frame++)
+            {
+                normal.ExecuteFrame();
+                instant.ExecuteFrame();
+            }
+            Assert.Equal((byte)0, normal.PeekMemory(0x9001));
+            Assert.Equal((byte)0xA5, instant.PeekMemory(0x9000));
+            Assert.Equal((byte)0x5A, instant.PeekMemory(0x9001));
+            Assert.Equal(TapeTransportState.Ended, instant.TapeTransportState);
+            Assert.Equal(model, instant.MachineModel);
+
+            for (int frame = 0; frame < 2000 && normal.TapeTransportState != TapeTransportState.Ended; frame++)
+                normal.ExecuteFrame();
+            Assert.Equal((byte)0xA5, normal.PeekMemory(0x9000));
+            Assert.Equal((byte)0x5A, normal.PeekMemory(0x9001));
+            Assert.Equal(TapeTransportState.Ended, normal.TapeTransportState);
+        }
+
+        [Fact]
+        public void InstantTapeLoading_RejectsProtectedSignalsStopsAndInvalidRecords()
+        {
+            TapeBlock Data(byte[] bytes, ushort pilotCount = 3223, int? logicalLength = null) =>
+                TapeBlock.CreateData(bytes, 2168, pilotCount, 667, 735, 855, 1710, 8, 1000,
+                    romRecordByteCount: logicalLength);
+            TapeBlock standard = Data([0xFF, 0x5A, 0xA5]);
+            bool Eligible(params TapeBlock[] blocks) =>
+                TapeExecutionEngine.CanInstantLoadNativeTape(TapeLoadPlanReason.NonCanonicalBasicProgram, blocks);
+
+            Assert.True(Eligible(standard));
+            Assert.False(Eligible(standard, TapeBlock.CreatePureTone(700, 50)));
+            Assert.False(Eligible(standard, TapeBlock.CreateStopTape()));
+            Assert.False(Eligible(standard, Data([0xFF, 0x5A, 0xA5], pilotCount: 1000)));
+            Assert.False(Eligible(standard, Data([0xFF, 0x5A, 0x00])));
+            Assert.False(Eligible(standard, Data([0xFF, 0x5A, 0xA5, 0], logicalLength: 3)));
+            Assert.False(TapeExecutionEngine.CanInstantLoadNativeTape(
+                TapeLoadPlanReason.HeaderlessContinuationRequiresNativeLoad, [standard]));
+        }
+
+        [Theory]
         [InlineData("+2")]
         [InlineData("+2A")]
         [InlineData("+3")]

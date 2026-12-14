@@ -87,6 +87,12 @@ namespace Derby.Tape
         public byte Flag => StreamData == null || StreamData.Length == 0 ? (byte)0xFF : StreamData[0];
         public int StreamByteCount => StreamData?.Length ?? 0;
 
+        internal static bool UsesStandardRomTimings(byte[] stream, ushort pilotLength, ushort pilotCount,
+            ushort syncFirst, ushort syncSecond, ushort zeroBit, ushort oneBit, byte usedBits) =>
+            stream.Length >= 2 && usedBits == 8 && pilotLength == 2168 &&
+            pilotCount == (stream[0] < 0x80 ? 8063 : 3223) && syncFirst == 667 && syncSecond == 735 &&
+            zeroBit == 855 && oneBit == 1710;
+
         public byte GetStreamByte(int index)
         {
             if (StreamData == null)

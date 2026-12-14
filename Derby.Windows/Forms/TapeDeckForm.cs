@@ -3,7 +3,7 @@ using Derby.Tape;
 
 namespace Derby;
 
-internal sealed record TapeSideAction(string Label, Action? Invoke);
+internal sealed record TapeSideAction(string Label, Action? Invoke, string? Description = null);
 
 internal sealed class TapeDeckForm : Form
 {
@@ -104,7 +104,7 @@ internal sealed class TapeDeckForm : Form
         transport.ColumnStyles.Add(new(SizeType.Percent, 100));
         transport.ColumnStyles.Add(new(SizeType.AutoSize));
         transport.Controls.Add(renderPreview == null ? Row(toggle, rewind) : Row(toggle, rewind, preview), 0, 0);
-        tapeOptions.AccessibleName = "Tape side options";
+        tapeOptions.AccessibleName = "Tape options";
         tapeOptions.AutoSize = false;
         tapeOptions.MinimumSize = Size.Empty;
         tapeOptions.Size = new Size(28, choose.Height);
@@ -133,7 +133,7 @@ internal sealed class TapeDeckForm : Form
         CancelButton = close;
 
         tips.SetToolTip(edit, "Rename or delete the selected bookmark.");
-        tips.SetToolTip(tapeOptions, "Pair or switch tape sides.");
+        tips.SetToolTip(tapeOptions, "Tape sides and instant loading.");
         tips.SetToolTip(preview, "Listen briefly without moving the tape or sending sound to the Spectrum.");
         choose.Click += (_, _) => { StopPreview(); sideMenu.Hide(); chooseTape(this); RefreshDeck(); };
         tapeOptions.Click += (_, _) =>
@@ -221,7 +221,8 @@ internal sealed class TapeDeckForm : Form
             button.AutoEllipsis = true;
             button.TextAlign = ContentAlignment.MiddleLeft;
             button.Enabled = action.Invoke != null;
-            tips.SetToolTip(button, action.Label);
+            button.AccessibleDescription = action.Description;
+            tips.SetToolTip(button, action.Description ?? action.Label);
             button.Click += (_, _) =>
             {
                 StopPreview();
