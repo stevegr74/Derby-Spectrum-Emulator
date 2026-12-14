@@ -367,11 +367,16 @@ pause the Spectrum.
 
 #### Instant Tape Loading
 
-On Windows, open the arrow beside **Choose tape...** in Tape Transport and
-select **Instant tape loading: Off** to turn it on. It applies to the next
-**Load Tape** (`F6`) or **Start new game** load, including tapes opened from
-the Game Library. It does not change a tape already in the deck, or affect
-Insert Tape, Change Tape, or side swaps. The option resets to Off on restart.
+On Windows, tick **Instant tape loading** in the **Load Tape** (`F6`) file
+picker or the picker opened by **Choose tape...** in Tape Transport. The two
+pickers share a setting for starting new games, including later loads from
+the Game Library. Canceling either dialog, changing sides, or using **Insert
+Tape** / **Change Tape** leaves the setting unchanged. It resets to Off on
+restart.
+
+If a tape remains mounted, rewind, named sections, and bookmarks still work
+with the same stop and seek rules. They reposition the tape, not the game.
+A load that leaves no tape in the deck has nothing to seek.
 
 Eligible TAP and TZX tapes can use the ROM loader's requests to read standard
 records directly rather than wait for the signal. Turning the option off restores
@@ -400,7 +405,7 @@ without changing the inserted tape. DERBY remembers the pair in both directions
 after a restart. Use **Remove pairing** to unlink them without deleting images
 or bookmarks.
 
-![Tape Transport options showing Pair another side and Instant tape loading](images/tape-side-pairing.png)
+![Tape Transport showing Pair another side in the side menu](images/tape-side-pairing.png)
 
 When a game asks for the other side, stop playback if needed and select
 **Switch to [side name]** from the same dropdown. DERBY inserts the other side
