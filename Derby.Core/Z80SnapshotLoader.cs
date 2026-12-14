@@ -13,6 +13,7 @@ namespace Derby
         private const byte CompressionFlag = 0x20;
         private const byte MelodikAyFlag = 0x04;
         private const byte FullerBoxAyFlags = 0x44;
+        private const byte ModifyHardwareFlag = 0x80;
 
         public static void Load(SpectrumMachine machine, string path)
         {
@@ -34,6 +35,25 @@ namespace Derby
         public static void Load(SpectrumMachine machine, byte[] data, SpectrumMachineModel hardwareModel)
         {
             Load(machine, data, (SpectrumMachineModel?)hardwareModel);
+        }
+
+        public static bool TryGetPlus2APlus3Profile(byte[] data, out bool hasDiskDrive)
+        {
+            ArgumentNullException.ThrowIfNull(data);
+            hasDiskDrive = false;
+            if (data.Length < HeaderSizeV1 + 2 || ReadWord(data, 6) != 0)
+                return false;
+
+            int length = ReadWord(data, HeaderSizeV1);
+            if (length is not (23 or 31 or 54 or 55) || data.Length < HeaderSizeV1 + 2 + length)
+                return false;
+
+            byte mode = data[34];
+            if (!IsPlus2APlus3Hardware(mode))
+                return false;
+
+            hasDiskDrive = mode != 13 && (data[37] & ModifyHardwareFlag) == 0;
+            return true;
         }
 
         private static void Load(SpectrumMachine machine, byte[] data, SpectrumMachineModel? hardwareModel)
@@ -114,6 +134,9 @@ namespace Derby
             byte last7ffd = additionalHeaderLength >= 4 ? data[additionalHeaderOffset + 3] : (byte)0;
             byte hardwareFlags = additionalHeaderLength >= 6 ? data[additionalHeaderOffset + 5] : (byte)0;
             byte flags = NormalizeFlagsByte(data[12]);
+            bool requiresPlusPaging = TryGetPlus2APlus3Profile(data, out _);
+            if (requiresPlusPaging && machine.MemoryPagingModel != SpectrumMemoryPagingModel.Plus2APlus3)
+                throw new NotSupportedException("This .z80 snapshot requires a ZX Spectrum +2A or +3 ROM profile.");
 
             machine.Reset();
             RestoreCommonRegisters(machine.Cpu.Regs, data, programCounter);
@@ -134,10 +157,11 @@ namespace Derby
                 else
                     ConfigureForEmbedded48kSnapshot(machine, borderColor, hardwareFlags);
             }
-            else if (Is128kHardware(additionalHeaderLength, hardwareMode))
+            else if (requiresPlusPaging || Is128kHardware(additionalHeaderLength, hardwareMode))
             {
                 Load128kPageBlocks(machine, data, blockOffset);
-                machine.ConfigureFor128kSnapshot(last7ffd, borderColor);
+                byte last1ffd = requiresPlusPaging && additionalHeaderLength == 55 ? data[blockOffset - 1] : (byte)0;
+                machine.ConfigureFor128kSnapshot(last7ffd, borderColor, last1ffd);
             }
             else
             {
@@ -336,6 +360,8 @@ namespace Derby
                 return hardwareMode == 4 || hardwareMode == 5 || hardwareMode == 12;
             return false;
         }
+
+        private static bool IsPlus2APlus3Hardware(byte mode) => mode is 7 or 8 or 13;
 
         private static void FinalizeLoad(SpectrumMachine machine, bool iff1, bool iff2, int interruptMode)
         {

@@ -314,7 +314,7 @@ that every level, control path, or hardware edge case has been tested.
 | 🟢 | Codename Mat | `.sna`, `.z80` | Both formats restore the control menu. Selecting the controls and difficulty starts the cockpit simulation (`Codename Mat.sna`, `mat.z80`). |
 | 🟢 | Codename Mat II | `.z80` | Restores the control menu and starts the cockpit. Keyboard throttle responds, as on the original tape (`mat2.z80`). |
 | 🟠 | Crazy Cars (Kempston selection) | `.sna` | Restores the Level 1 start prompt; driving not exercised. |
-| 🔴 | Dark Castle (+3 snapshot) | `.z80` | The file declares +3 hardware (version 3, mode 7). Derby rejects this hardware mode in its Z80 snapshot loader (`Dark Castle.z80`). |
+| 🟢 | Dark Castle (+2A/+3 snapshot) | `.z80` | The unmodified snapshot restores the title and enters the first room in +2A and +3 modes. Verified walking and lighting a match in both modes, and jumping in +3. Its version 3 header uses +3-family mode 7 with the +2A modifier (`Dark Castle.z80`). |
 | 🟢 | Dark Star | `.sna` | Restores the options menu; starting a session opens the cockpit (`Dark Star.sna`). |
 | 🟠 | Deus Ex Machina (parts 1 and 2) | `.sna` | Both snapshots restore programme screens; the audio-synchronised sequence and part handoff were not checked. |
 | 🟢 | Doomdark's Revenge | `.sna` | Advances from the title to Luxor's character view at the Gate of Varenorn (`Doomdark's Revenge.sna`). |
