@@ -95,8 +95,8 @@ that every level, control path, or hardware edge case has been tested.
 | 🟢 | Donkey Kong (Erbe) | `.tzx` | Custom loader completes without corrupting the loading screen; game runs |
 | 🟢 | Donkey Kong (Ocean original, Alkatraz protection) | `.tzx` | Protected loading reaches the stable game/control menu |
 | 🟢 | DragonNinja (Imagine original, 48K and 128K) | `.tzx` | The 48K edition resumes automatically to load Level 1 and stops at its next recorded marker. The original 128K edition runs to tape end. Both reach timed first-stage gameplay with keyboard controls (`DragonNinja (Imagine, OR) 48k.tzx`, `DragonNinja (Imagine, OR) 128k.tzx`) |
-| 🟢 | Dream Warrior (original) | `.tzx` | Stock 48K and original 128K reach tape end. Starting from the control menu opens the first action screen with the gameplay HUD (`Dream Warrior (orig. release).tzx`). |
-| 🟠 | Dream Warrior (128K TAP) | `.tap` | On original 128K, press Space at the loading picture to reach the control menu. First-stage gameplay was not confirmed on this image (`DREAM 128K.TAP`). |
+| 🟢 | Dream Warrior (original) | `.tzx` | Stock 48K and original 128K reach tape end and start the first stage. `Z` and `X` move the player left and right and scroll the arena (`Dream Warrior (orig. release).tzx`). |
+| 🟢 | Dream Warrior (128K TAP) | `.tap` | On original 128K, press Space to dismiss the loading picture, then press Space again at the title to start. First-stage movement and scrolling match the original TZX and snapshots. The tape stays at end during play (`DREAM 128K.TAP`). |
 | 🟢 | Driller (original release) | `.tzx` | Tape ends in stock 48K. The original manual-word challenge accepts the correct answer; keyboard input starts the Amethyst mission and changes the viewpoint (`Driller (orig. release).tzx`) |
 | 🟠 | Dun Darach (Gargoyle original and Rebound) | `.tzx` | Both editions display the loading artwork in both modes; gameplay not reached. |
 | 🟢 | Dustin (English) | `.tap` | In stock 48K the tape stops before the following record. Starting a game reaches the prison cell and keyboard input changes the view. Later records were not tested (`DUSTIN (English).TAP`) |
@@ -318,7 +318,7 @@ that every level, control path, or hardware edge case has been tested.
 | 🟢 | Dark Star | `.sna` | Restores the options menu; starting a session opens the cockpit (`Dark Star.sna`). |
 | 🟠 | Deus Ex Machina (parts 1 and 2) | `.sna` | Both snapshots restore programme screens; the audio-synchronised sequence and part handoff were not checked. |
 | 🟢 | Doomdark's Revenge | `.sna` | Advances from the title to Luxor's character view at the Gate of Varenorn (`Doomdark's Revenge.sna`). |
-| 🟢 | Dream Warrior | `.sna`, `.z80` | Both formats restore the title and start the first action screen (`dream warrior.sna`, `dream.z80`). |
+| 🟢 | Dream Warrior | `.sna`, `.z80` | Both formats restore to the title and start the first stage. Left and right movement scroll the arena as on tape (`dream warrior.sna`, `dream.z80`). |
 | 🟠 | Dun Darach | `.sna` | Restores the options screen; gameplay not exercised. |
 | 🟢 | Everyone's a Wally | `.sna` | Keyboard selection and start enter the game and show Wally's inventory and endurance display. |
 | 🟠 | Excalibur (exalibur) | `.sna` | Restores the text-adventure room and prompt; commands not exercised. |
