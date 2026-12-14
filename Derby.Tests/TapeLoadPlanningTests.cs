@@ -415,7 +415,63 @@ namespace Derby.Tests
                 BuildBasicLine(30, Token(228), Ascii("1"), NumberMarker(1)));
 
             Assert.Equal(expected,
-                BasicBootstrapExecutor.CopiesDataInto128RomSwap(program, (ushort)program.Length, autoStart));
+                BasicBootstrapExecutor.WritesInto128RomSwap(program, (ushort)program.Length, autoStart));
+        }
+
+        [Fact]
+        public void PrinterBufferLiteralPoke_Uses48BasicAfterKeyboardWaitOn128kHardware()
+        {
+            var machine = new SpectrumMachine(SpectrumRomSet.Bundled128K(Path.Combine(AppContext.BaseDirectory, "ROMs")));
+            machine.Reset(SpectrumMachineModel.Spectrum128K);
+            byte[] program = BuildBasicProgram(
+                BuildBasicLine(10, Token(245), Ascii("\"READY\"")),
+                BuildBasicLine(20, Token(250), Token(166), Ascii("=\"\""), Token(203), Token(236),
+                    Ascii("20"), NumberMarker(20)),
+                BuildBasicLine(30, Token(241), Ascii("j=42"), NumberMarker(42)),
+                BuildBasicLine(40, Token(244), Ascii("23296"), NumberMarker(23296), Ascii(",j")),
+                BuildBasicLine(50, Token(244), Ascii("36864"), NumberMarker(36864), Comma(),
+                    Ascii("42"), NumberMarker(42)));
+            IReadOnlyList<TapeBlock> blocks = TapLoader.ParseBlocks(BuildTap(
+                BuildHeaderBlock(0, "BUFFER", (ushort)program.Length, 10, (ushort)program.Length),
+                BuildDataBlock(program)));
+
+            TapeLoadPlan plan = TapeLoadPlanner.Create(machine, blocks);
+            Assert.Equal(TapeLoadPlanReason.BasicRomSwapOverwriteRequires48Basic, plan.ReasonCode);
+            Assert.Equal(0, TapLoader.ExecutePlan(machine, "literal-buffer.tap", blocks, plan).ConsumedBlockCount);
+            for (int frame = 0; frame < 1600; frame++)
+                machine.ExecuteFrame();
+
+            Assert.NotEqual(42, machine.PeekMemory(0x9000));
+            machine.SetKey(3, 0, true);
+            for (int frame = 0; frame < 30 && machine.PeekMemory(0x9000) != 42; frame++)
+                machine.ExecuteFrame();
+            machine.SetKey(3, 0, false);
+
+            Assert.Equal(SpectrumMachineModel.Spectrum128K, machine.MachineModel);
+            Assert.Equal(SpectrumMachine.FrameTStates128, machine.FrameTStates);
+            Assert.Equal(42, machine.PeekMemory(0x5B00));
+            Assert.Equal(42, machine.PeekMemory(0x9000));
+        }
+
+        [Theory]
+        [InlineData(23295, 10, false, false)]
+        [InlineData(23296, 10, false, true)]
+        [InlineData(23315, 10, false, true)]
+        [InlineData(23316, 10, false, false)]
+        [InlineData(23296, 30, false, false)]
+        [InlineData(23296, 10, true, false)]
+        public void PrinterBufferLiteralPoke_RequiresReachableAddressInSwapRange(
+            ushort address, ushort autoStart, bool jumpsForward, bool expected)
+        {
+            byte[] program = BuildBasicProgram(
+                jumpsForward
+                    ? BuildBasicLine(10, Token(236), Ascii("30"), NumberMarker(30))
+                    : BuildBasicLine(10, Token(245), Ascii("\"READY\"")),
+                BuildBasicLine(20, Token(244), Ascii(address.ToString()), NumberMarker(address), Comma(),
+                    Ascii("42"), NumberMarker(42)),
+                BuildBasicLine(30, Token(245), Ascii("\"DONE\"")));
+            Assert.Equal(expected,
+                BasicBootstrapExecutor.WritesInto128RomSwap(program, (ushort)program.Length, autoStart));
         }
 
         [Fact]

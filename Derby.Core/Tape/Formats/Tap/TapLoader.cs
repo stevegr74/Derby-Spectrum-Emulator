@@ -483,7 +483,10 @@ namespace Derby.Tape
             chainsFromAutorunToLineZero = false;
             while (index < blocks.Count)
             {
-                while (index < blocks.Count && blocks[index].Kind == TapeBlockKind.Metadata)
+                // A stop separates playback, not the BASIC file chain.
+                while (index < blocks.Count &&
+                       (blocks[index].Kind == TapeBlockKind.Metadata ||
+                        (programCount == 1 && blocks[index].Kind == TapeBlockKind.StopTape)))
                     index++;
 
                 if (index + 1 >= blocks.Count ||
