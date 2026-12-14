@@ -38,6 +38,10 @@ that every level, control path, or hardware edge case has been tested.
 | 🟠 | Bobsleigh (Digital Integration) | `.tzx` | 48K reaches the security-code screen at tape end. Original 128K stalls in the loader; racing not verified on this tape (`Bobsleigh (Digital Integration).tzx`) |
 | 🟢 | Booze Up | `.tzx` | Interactive BASIC loading remains under real-ROM control, reaches the loaded program, and detects the terminal tape state correctly |
 | 🟢 | Cabal | `.tzx` | Both editions reach the player-selection menu through real-ROM bootstrap; 48K stops at its first multiload marker, while 128K completes and ends the tape cleanly |
+| 🟢 | Call Me Psycho (original) | `.tzx` | Tape ends in stock 48K and original 128K. Keyboard selection and `0` start gameplay in the opening brick room (`Call Me Psycho.tzx`). |
+| 🟠 | Call Me Psycho (alternate TAP) | `.tap` | Stock 48K reaches the opening room after starting. Original 128K remains at the crack intro in the tested sequence (`CALPSY.TAP`). |
+| 🔴 | Camelot Warriors (Dinamic, Spanish) | `.tzx` | In stock 48K and original 128K the tape ends on a blank display; neither reaches the game menu (`Camelot Warriors (Dinamic, OR, Spanish).tzx`). |
+| 🟠 | Camelot Warriors (Mastertronic) | `.tzx` | Stock 48K starts the forest stage. Original 128K returns to BASIC without reaching gameplay (`Camelot Warriors (Mastertronic).tzx`). |
 | 🟢 | Captain America | `.tzx` | Protected loader completes; game runs |
 | 🟢 | Captain Blood | `.tap` | Verified in both 48K and 128K modes; the complete tape loads, transport ends automatically, and the game reaches its cockpit screen |
 | 🟢 | Carmania (original and duplicate filename) | `.tzx` | The two files are byte-identical. In stock 48K and original 128K, pressing a key at the score prompt starts a new timed driving run. |
@@ -51,13 +55,20 @@ that every level, control path, or hardware edge case has been tested.
 | 🟢 | Chain Reaction (48K and 128K original TZX and TAP) | `.tzx`, `.tap` | Both releases of each format reach the timed containment room on their matching models. The player moves in the room using the Spectrum +2 control option. |
 | 🟢 | Chase HQ (Portuguese, sides 1 and 2) | `.tzx` | Its noncanonical protected BASIC layout starts through the native ROM in both machine modes. The 48K multiloader reaches active Stage 1 gameplay and loads Stage 2 after a manual tape resume. For the complete 128K load, manually resume side 1 at its explicit stage markers, replace it with side 2 after side 1 ends, and let the two leading 16K bank records load; transport then stops automatically and the stable title/options screen is reached |
 | 🟢 | Chiller (Mastertronic original and TAP) | `.tzx`, `.tap` | Both images reach tape end in stock 48K and original 128K. Selecting keyboard starts the Forest stage with active enemies and energy display. |
+| 🟢 | Cholo (original, protected) | `.tzx` | Tape ends in stock 48K and original 128K. Selecting keyboard opens the robot interface and draws the first wireframe scene (`Cholo (orig. release, prot.).tzx`). |
+| 🟢 | Chronos (Mastertronic original and TAP) | `.tzx`, `.tap` | Both copies reach tape end and enter the first scrolling stage in stock 48K and original 128K. Open the controls menu, select keyboard, and press `5` to start (`Chronos (Mastertronic, OR).tzx`, `Chronos.tap`). |
 | 🟢 | Chubby Gristle (Bug-Byte Premier) | `.tzx` | Stock 48K and original 128K reach tape end and the control menu. Picking keyboard starts the first room; movement and jumping respond in both modes. The native ROM creates the BASIC string that holds the tape loader. |
 | 🟢 | Chubby Gristle (alternate TAP) | `.tap` | In stock 48K and original 128K, press Space at the loading picture. The tape resumes from the next record and ends cleanly. Keyboard selection starts the first room, with responsive movement and jumping. |
 | 🟢 | Chuckie Egg (A&F original, Pick'n'Choose and TAP) | `.tap`, `.tzx` | Normal Load Tape runs the BASIC autorun through the ROM on all three copies. In stock 48K and original 128K, the tape ends without manual resume, and `S` then `1` starts timed Level 1 gameplay (`Chuckie Egg (A&F, OR).tzx`, `Chuckie Egg (Pick'n'Choose).tzx`, `Chuckie Egg.tap`) |
 | 🟢 | Chuckie Egg 2 (A&F original) | `.tzx` | Stock 48K and original 128K reach tape end. Advance through the instructions, then press `P` at the high-score menu to start in the opening street. |
 | 🟢 | City Slicker (original) | `.tzx` | In stock 48K and original 128K, Enter at the title starts a player-controlled run rather than the attract demo. Movement and jumping respond in the opening rooms. |
+| 🟢 | Classic Adventure 1 (Abersoft) | `.tzx` | In stock 48K and original 128K the parser accepts `EAST` from the roadside and moves inside the building (`Classic Adventure 1 (Abersoft).tzx`). |
 | 🟢 | Cliff Hanger | `.tzx` | Loading reaches the control-selection menu and remains stable |
 | 🟢 | Cobra (Hit Squad and Ocean original releases) | `.tzx` | Both releases complete loading and reach the stable opening credit sequence |
+| 🟢 | Codename Mat (Micromega original) | `.tzx` | In stock 48K and original 128K, selecting the controls and difficulty starts the cockpit simulation (`Codename Mat (Micromega, OR).tzx`). |
+| 🔴 | Codename Mat II (original) | `.tzx` | Tape ends but returns to the BASIC editor in stock 48K and original 128K; the separate Z80 snapshot starts gameplay (`Codename Mat II (orig. release).tzx`). |
+| 🟢 | Coliseum (Topo Soft original, Spanish) | `.tzx` | The tape ends and the keyboard option starts the opening arena in stock 48K and original 128K. The player and opponents render in the arena (`Coliseum (Topo Soft, OR, Spanish).tzx`). |
+| 🟢 | Colosseum (Kixx, English) | `.tzx` | The tape ends and the keyboard option starts the opening arena in stock 48K and original 128K (`Colosseum (Kixx, English).tzx`). |
 | 🟢 | Contact Sam Cruise (original release) | `.tzx` | Tape ends cleanly and keyboard input moves Sam from the opening street into a building in stock 48K and original 128K (`Contact Sam Cruise (orig. release).tzx`) |
 | 🟢 | Count Duckula (Alternative original) | `.tzx` | The tape ends in stock 48K and original 128K. Advance through the credits and select keyboard with `A` to enter the first timed pyramid room. |
 | 🟠 | Crack Down (Kixx, sides 1 and 2) | `.tzx` | Side 1 displays its loading artwork then continues loading; Side 2 was mounted separately, not tested as a handoff. |
@@ -69,12 +80,23 @@ that every level, control path, or hardware edge case has been tested.
 | 🟢 | Danger Mouse in Making Whoopee | `.tap` | Normal Load Tape now runs the BASIC `PRINT USR` handoff through the ROM. In stock 48K and original 128K the tape ends, Space starts the maze and the Whoopee counter reaches 1 (`DANGRMMW.TAP`) |
 | 🟢 | Danger Mouse in The Black Forest Chateau (original, Side A) | `.tzx` | Tape ends in stock 48K. The story advances through the flight sequence to interactive choices outside the log cabin (`Danger Mouse in The Black Forest Chateau (orig. release) Side A.tzx`) |
 | 🟠 | Danger Mouse in The Black Forest Chateau (original, Side B) | `.tzx` | Loads separately in stock 48K, ends the tape and reaches the skeleton's bone puzzle. The puzzle and later adventure remain unverified (`Danger Mouse in The Black Forest Chateau (orig. release) Side B.tzx`) |
+| 🟠 | Dark Castle (TAP) | `.tap` | Stock 48K reaches the control menu. Original 128K reaches tape end but is still waiting at the ROM tape-loader screen (`Dark Castle.tap`). |
+| 🟢 | Dark Fusion | `.tap` | Select keyboard with `4` and start with `6`. Both models enter the opening stage; 48K stops automatically after loading and original 128K reaches tape end (`Dark Fusion.tap`). |
+| 🟢 | Dark Sceptre (Firebird original) | `.tzx` | Stock 48K and original 128K reach tape end. Select keyboard and Play to reach the first-day scene and Orders display (`Dark Sceptre (Firebird, OR).tzx`). |
 | 🟢 | Dark Side (original release) | `.tzx` | Tape ends in stock 48K. Keyboard controls start the Regulus mission and change the player's position and heading (`Dark Side (orig. release).tzx`) |
+| 🟢 | Dark Star (Design Design original) | `.tzx` | In stock 48K and original 128K, the first recorded stop is preserved. Starting from the title advances to the cockpit without resuming the tape. Later records were not tested (`Dark Star (Design Design, OR).tzx`). |
+| 🟢 | Dark Star (Firebird) | `.tzx` | Tape ends and the title commands start the cockpit sequence in stock 48K and original 128K (`Dark Star (Firebird).tzx`). |
+| 🟠 | Darkman (original, Side 1) | `.tzx` | Original 128K reaches first-stage gameplay. Stock 48K halts on the loading artwork after the final record, with the deck stopped. The side change is unverified (`Darkman (orig. release) Side 1.tzx`). |
+| 🟠 | Darkman (original, Side 2) | `.tzx` | Standalone playback ends at a blank BASIC input screen in both models. This is a continuation side; the in-game swap was not tested (`Darkman (orig. release) Side 2.tzx`). |
+| 🟠 | Days of Thunder (original) | `.tzx` | Both modes reach tape end and accept the controller prompt. The test reaches the credits after choosing keyboard; racing was not confirmed (`Days Of Thunder (orig. release).tzx`). |
 | 🟠 | Deus Ex Machina | `.tzx` | Stock 48K and original 128K reach tape end, accept the keyboard selection, and enter the opening sequence after the countdown. The 128K runs the loader in 48 BASIC because the programme writes over the 128 BASIC ROM-switching routine. Soundtrack synchronisation and the later parts were not verified. |
 | 🟢 | Devil's Crown (original) | `.tzx` | Select keyboard with `1`, then press Caps Shift at the fire prompt. In stock 48K and original 128K, the player moves into the lower-deck rooms and scores. |
+| 🟢 | Doc the Destroyer (original) | `.tzx` | In stock 48K and original 128K, confirming keyboard starts a run that advances through to its Game Over screen (`Doc The Destroyer (orig. release).tzx`). |
 | 🟢 | Donkey Kong (Erbe) | `.tzx` | Custom loader completes without corrupting the loading screen; game runs |
 | 🟢 | Donkey Kong (Ocean original, Alkatraz protection) | `.tzx` | Protected loading reaches the stable game/control menu |
 | 🟢 | DragonNinja (Imagine original, 48K and 128K) | `.tzx` | The 48K edition resumes automatically to load Level 1 and stops at its next recorded marker. The original 128K edition runs to tape end. Both reach timed first-stage gameplay with keyboard controls (`DragonNinja (Imagine, OR) 48k.tzx`, `DragonNinja (Imagine, OR) 128k.tzx`) |
+| 🟢 | Dream Warrior (original) | `.tzx` | Stock 48K and original 128K reach tape end. Starting from the control menu opens the first action screen with the gameplay HUD (`Dream Warrior (orig. release).tzx`). |
+| 🟠 | Dream Warrior (128K TAP) | `.tap` | On original 128K, press Space at the loading picture to reach the control menu. First-stage gameplay was not confirmed on this image (`DREAM 128K.TAP`). |
 | 🟢 | Driller (original release) | `.tzx` | Tape ends in stock 48K. The original manual-word challenge accepts the correct answer; keyboard input starts the Amethyst mission and changes the viewpoint (`Driller (orig. release).tzx`) |
 | 🟠 | Dun Darach (Gargoyle original and Rebound) | `.tzx` | Both editions display the loading artwork in both modes; gameplay not reached. |
 | 🟢 | Dustin (English) | `.tap` | In stock 48K the tape stops before the following record. Starting a game reaches the prison cell and keyboard input changes the view. Later records were not tested (`DUSTIN (English).TAP`) |
@@ -284,10 +306,19 @@ that every level, control path, or hardware edge case has been tested.
 | 🟢 | Castle Master II: The Crypt | `.sna` | Restores the game options. Keyboard selection and Enter start in the crypt, with a responsive 3D view. |
 | 🟢 | Cesta Bojovnika (Slovak) | `.sna` | Restores the menu in stock 48K. Keyboard selection and start reach the opening forest scene, where the player responds to movement (`Cestaboj (Slovak).sna`). |
 | 🟢 | Chiller | `.z80` | Keyboard selection and start reach the Forest stage. |
+| 🟢 | Cholo | `.z80` | Restores the control selector and enters the robot interface after selecting keyboard (`cholo.z80`). |
+| 🟢 | Chronos | `.sna` | Restores the title. Opening the controls menu and pressing `5` starts the first scrolling stage (`Chronos.sna`). |
 | 🟢 | Chubby Gristle (Z80) | `.z80` | Restores the animated title; keyboard selection starts the first playable room. |
 | 🟢 | Chuckie Egg 2 | `.z80` | Restores the instructions screen. Advance to the high-score menu, then press `P` to start in the opening street. |
+| 🟢 | Classic Adventure 1 | `.sna` | Restores the roadside prompt; `EAST` moves into the building and opens the next prompt (`Classic Adventure 1.sna`). |
+| 🟢 | Codename Mat | `.sna`, `.z80` | Both formats restore the control menu. Selecting the controls and difficulty starts the cockpit simulation (`Codename Mat.sna`, `mat.z80`). |
+| 🟢 | Codename Mat II | `.z80` | Restores the control menu and starts the cockpit, unlike the original TZX (`mat2.z80`). |
 | 🟠 | Crazy Cars (Kempston selection) | `.sna` | Restores the Level 1 start prompt; driving not exercised. |
+| 🔴 | Dark Castle (+3 snapshot) | `.z80` | The file declares +3 hardware (version 3, mode 7). Derby rejects this hardware mode in its Z80 snapshot loader (`Dark Castle.z80`). |
+| 🟢 | Dark Star | `.sna` | Restores the options menu; starting a session opens the cockpit (`Dark Star.sna`). |
 | 🟠 | Deus Ex Machina (parts 1 and 2) | `.sna` | Both snapshots restore programme screens; the audio-synchronised sequence and part handoff were not checked. |
+| 🟢 | Doomdark's Revenge | `.sna` | Advances from the title to Luxor's character view at the Gate of Varenorn (`Doomdark's Revenge.sna`). |
+| 🟢 | Dream Warrior | `.sna`, `.z80` | Both formats restore the title and start the first action screen (`dream warrior.sna`, `dream.z80`). |
 | 🟠 | Dun Darach | `.sna` | Restores the options screen; gameplay not exercised. |
 | 🟢 | Everyone's a Wally | `.sna` | Keyboard selection and start enter the game and show Wally's inventory and endurance display. |
 | 🟠 | Excalibur (exalibur) | `.sna` | Restores the text-adventure room and prompt; commands not exercised. |
@@ -324,7 +355,7 @@ that every level, control path, or hardware edge case has been tested.
 | 🟢 | Cybernoid: The Fighting Machine | `.sna`, `.z80` | Both snapshots reach the title/control screen; the 128K Z80 remains responsive with good AY audio (`Cybernoid_The_Fighting_Machine_1988_Hewson_Consultants_a_128K.z80`) |
 | 🟢 | Dan Dare | `.sna` | Snapshot reaches the title screen and remains stable for 2,000 frames (`dandare.sna`) |
 | 🟢 | Dan Dare III | `.sna` | Snapshot reaches the controller-selection menu and remains stable for 2,000 frames (`dandare3.sna`) |
-| 🟠 | Danger Mouse in Double Trouble | `.z80` | Keyboard controls enter the first jungle encounter and score, but the opening menu has graphical corruption. An independent emulator reproduced the same 6,912 screen bytes from this snapshot at the menu; use the verified original tape for a clean start (`dm.z80`). |
+| 🟢 | Danger Mouse in Double Trouble | `.z80` | Fresh stock 48K capture from the verified original tape. Restores the clean control menu, starts the jungle stage, and accepts input through the first scored encounter (`dm.z80`). |
 | 🟢 | Danger Mouse in The Black Forest Chateau | `.sna` | The 48K snapshot advances through the flight sequence to the interactive log-cabin choices (`danger mouse black forest.sna`) |
 | 🟢 | Dark Side | `.sna` | Keyboard input starts the Regulus mission and moves and turns the player (`darkside.sna`) |
 | 🟢 | Death Trap (Video Showcase) | `.z80` | Speed and control selection work; a played round reaches the `PLAYER 1 LOST` result (`Death Trap (Video Showcase).z80`) |
@@ -492,6 +523,7 @@ that every level, control path, or hardware edge case has been tested.
 | Status | Title / file | Format | Verified checkpoint and notes |
 | :---: | --- | --- | --- |
 | 🟢 | Auf Wiedersehen Monty | `.rzx` | Replay loads and runs through the RZX input path (`aufmonty.rzx`) |
+| 🟠 | Call Me Psycho | `.rzx` | Opens and runs to the control menu. A run through the end of the 22,196-frame recording raised a frame-timing exception before full verification (`Call Me Psycho.rzx`). |
 | 🟢 | Chuckie Egg (long replay) | `.rzx` | Replay ran through Level 20 and reached 203,860 points at 62,000 frames. The remaining recording was not played through (`Chuckie Egg (≥4hrs).rzx`) |
 
 ## Recording New Results
