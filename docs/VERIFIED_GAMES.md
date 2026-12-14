@@ -66,7 +66,7 @@ that every level, control path, or hardware edge case has been tested.
 | 🟢 | Cliff Hanger | `.tzx` | Loading reaches the control-selection menu and remains stable |
 | 🟢 | Cobra (Hit Squad and Ocean original releases) | `.tzx` | Both releases complete loading and reach the stable opening credit sequence |
 | 🟢 | Codename Mat (Micromega original) | `.tzx` | In stock 48K and original 128K, selecting the controls and difficulty starts the cockpit simulation (`Codename Mat (Micromega, OR).tzx`). |
-| 🔴 | Codename Mat II (original) | `.tzx` | Tape ends but returns to the BASIC editor in stock 48K and original 128K; the separate Z80 snapshot starts gameplay (`Codename Mat II (orig. release).tzx`). |
+| 🟢 | Codename Mat II (original) | `.tzx` | The unmodified tape ends at the control menu in stock 48K and original 128K. Selecting keyboard and starting enters the cockpit; throttle input changes the speed readout in both modes (`Codename Mat II (orig. release).tzx`). |
 | 🟢 | Coliseum (Topo Soft original, Spanish) | `.tzx` | The tape ends and the keyboard option starts the opening arena in stock 48K and original 128K. The player and opponents render in the arena (`Coliseum (Topo Soft, OR, Spanish).tzx`). |
 | 🟢 | Colosseum (Kixx, English) | `.tzx` | The tape ends and the keyboard option starts the opening arena in stock 48K and original 128K (`Colosseum (Kixx, English).tzx`). |
 | 🟢 | Contact Sam Cruise (original release) | `.tzx` | Tape ends cleanly and keyboard input moves Sam from the opening street into a building in stock 48K and original 128K (`Contact Sam Cruise (orig. release).tzx`) |
@@ -312,7 +312,7 @@ that every level, control path, or hardware edge case has been tested.
 | 🟢 | Chuckie Egg 2 | `.z80` | Restores the instructions screen. Advance to the high-score menu, then press `P` to start in the opening street. |
 | 🟢 | Classic Adventure 1 | `.sna` | Restores the roadside prompt; `EAST` moves into the building and opens the next prompt (`Classic Adventure 1.sna`). |
 | 🟢 | Codename Mat | `.sna`, `.z80` | Both formats restore the control menu. Selecting the controls and difficulty starts the cockpit simulation (`Codename Mat.sna`, `mat.z80`). |
-| 🟢 | Codename Mat II | `.z80` | Restores the control menu and starts the cockpit, unlike the original TZX (`mat2.z80`). |
+| 🟢 | Codename Mat II | `.z80` | Restores the control menu and starts the cockpit. Keyboard throttle responds, as on the original tape (`mat2.z80`). |
 | 🟠 | Crazy Cars (Kempston selection) | `.sna` | Restores the Level 1 start prompt; driving not exercised. |
 | 🔴 | Dark Castle (+3 snapshot) | `.z80` | The file declares +3 hardware (version 3, mode 7). Derby rejects this hardware mode in its Z80 snapshot loader (`Dark Castle.z80`). |
 | 🟢 | Dark Star | `.sna` | Restores the options menu; starting a session opens the cockpit (`Dark Star.sna`). |
