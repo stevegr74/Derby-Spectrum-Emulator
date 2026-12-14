@@ -61,12 +61,12 @@ namespace Derby.Tape
             }
 
             if (canStartNativeRom && TapLoader.Use128kTapeLoadMode(machine) &&
-                TapLoader.LeadingBasicCopiesDataInto128RomSwap(blocks))
+                TapLoader.LeadingBasicWritesInto128RomSwap(blocks))
             {
                 return new TapeLoadPlan(
                     TapeLoadStrategy.RomBootstrapMounted,
                     TapeLoadPlanReason.BasicRomSwapOverwriteRequires48Basic,
-                    "BASIC copies data into the 128 BASIC ROM-switching routine; start the tape in 48 BASIC on the selected hardware.");
+                    "BASIC writes over the 128 BASIC ROM-switching routine; start the tape in 48 BASIC on the selected hardware.");
             }
 
             if (TapLoader.CanLoadAllStandardTapeBlocks(blocks))

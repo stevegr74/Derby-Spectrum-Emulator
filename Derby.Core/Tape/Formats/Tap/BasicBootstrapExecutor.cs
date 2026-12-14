@@ -1892,7 +1892,7 @@ namespace Derby.Tape
                 return false;
             }
 
-            internal static bool CopiesDataInto128RomSwap(byte[] program, ushort programLength, ushort autoStartLine)
+            internal static bool WritesInto128RomSwap(byte[] program, ushort programLength, ushort autoStartLine)
             {
                 const int swapStart = 0x5B00;
                 const int swapEnd = 0x5B13;
@@ -1911,6 +1911,21 @@ namespace Derby.Tape
                             continue;
                         if (statement[0] == "REM")
                             break;
+
+                        // A conditional backwards jump can wait for input before falling through.
+                        if (counter == null && statement[0] == "IF" && !statement.Contains("USR") &&
+                            statement.Count >= 5 && statement[^3] == "THEN" && statement[^2] == "GO TO" &&
+                            ushort.TryParse(statement[^1], out ushort target) &&
+                            target >= autoStartLine && target <= line.Number)
+                            break;
+
+                        if (counter == null && statement is ["POKE", var literal, ",", _, ..] &&
+                            !statement.Contains("USR") && ushort.TryParse(literal, out ushort pokeAddress))
+                        {
+                            if (pokeAddress >= swapStart && pokeAddress <= swapEnd)
+                                return true;
+                            continue;
+                        }
 
                         // Only recognize a straight-line, constant-bound READ/POKE setup before LOAD.
                         if (statement is ["FOR", var name, "=", var lower, "TO", var upper] &&
@@ -1934,7 +1949,9 @@ namespace Derby.Tape
                             counter = null;
                             dataVariable = null;
                         }
-                        else if (statement[0] is not ("DATA" or "CLEAR" or "BORDER" or "INK" or "PAPER" or "CLS"))
+                        else if (statement[0] is not ("DATA" or "CLEAR" or "BORDER" or "INK" or "PAPER" or "CLS") &&
+                                 (counter != null || statement[0] is not ("LET" or "PRINT") ||
+                                  statement.Contains("USR")))
                             return false;
                     }
                 }
@@ -2280,6 +2297,7 @@ namespace Derby.Tape
                     249 => "RANDOMIZE",
                     228 => "DATA",
                     235 => "FOR",
+                    236 => "GO TO",
                     175 => "CODE",
                     242 => "PAUSE",
                     243 => "NEXT",

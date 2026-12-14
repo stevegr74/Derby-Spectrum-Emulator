@@ -428,12 +428,14 @@ namespace Derby.Tests
         }
 
         [Theory]
-        [InlineData(SpectrumMachineModel.Spectrum48K, 10)]
-        [InlineData(SpectrumMachineModel.Spectrum128K, 10)]
-        [InlineData(SpectrumMachineModel.Spectrum48K, 0)]
-        [InlineData(SpectrumMachineModel.Spectrum128K, 0)]
+        [InlineData(SpectrumMachineModel.Spectrum48K, 10, false)]
+        [InlineData(SpectrumMachineModel.Spectrum128K, 10, false)]
+        [InlineData(SpectrumMachineModel.Spectrum48K, 0, false)]
+        [InlineData(SpectrumMachineModel.Spectrum128K, 0, false)]
+        [InlineData(SpectrumMachineModel.Spectrum48K, 10, true)]
+        [InlineData(SpectrumMachineModel.Spectrum128K, 10, true)]
         public void LoadWithPolicy_BasicAutorunChainingToLineZero_UsesNativeRomLoad(
-            SpectrumMachineModel model, ushort startLine)
+            SpectrumMachineModel model, ushort startLine, bool stopBetweenPrograms)
         {
             string path = Path.Combine(Path.GetTempPath(), $"line-zero-continuation-{Guid.NewGuid():N}.tzx");
             try
@@ -445,6 +447,7 @@ namespace Derby.Tests
                 File.WriteAllBytes(path, BuildTzx(
                     BuildStandardSpeedDataBlock(BuildSpectrumHeaderBlock(0, "BOOT", (ushort)bootstrap.Length, startLine, (ushort)bootstrap.Length), pauseMs: 1000),
                     BuildStandardSpeedDataBlock(BuildSpectrumDataBlock(bootstrap), pauseMs: 1000),
+                    stopBetweenPrograms ? [0x20, 0, 0] : [],
                     BuildStandardSpeedDataBlock(BuildSpectrumHeaderBlock(0, "NEXT", (ushort)continuation.Length, 0, (ushort)continuation.Length), pauseMs: 1000),
                     BuildStandardSpeedDataBlock(BuildSpectrumDataBlock(continuation), pauseMs: 1000),
                     BuildPureToneBlock(2168, 32),
@@ -457,6 +460,16 @@ namespace Derby.Tests
                 Assert.Equal(Tape.TapeLoadStrategy.RomBootstrapMounted, result.Strategy);
                 Assert.Equal(Tape.TapeLoadPlanReason.LineZeroContinuationRequiresNativeLoad, result.ReasonCode);
                 Assert.Equal(0, result.ConsumedBlockCount);
+
+                if (stopBetweenPrograms)
+                {
+                    for (int frame = 0; frame < 1000 && machine.LastTapeTransportTransition != Tape.TapeTransportTransition.StopMarker; frame++)
+                        machine.ExecuteFrame();
+
+                    Assert.Equal(Tape.TapeTransportTransition.StopMarker, machine.LastTapeTransportTransition);
+                    Assert.NotEqual(42, machine.PeekMemory(32768));
+                    Assert.Equal(Tape.TapeTransportState.Playing, machine.ToggleTapeTransport());
+                }
 
                 for (int frame = 0; frame < 2000 && machine.PeekMemory(32768) != 42; frame++)
                     machine.ExecuteFrame();

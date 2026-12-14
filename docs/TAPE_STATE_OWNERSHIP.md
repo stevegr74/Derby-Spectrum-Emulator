@@ -62,6 +62,9 @@ retain mutable tape objects for direct cross-thread control.
     game hashes. A preloaded custom-loader handoff is accepted only when BASIC
     execution changed one unique loader wait loop in live RAM; unchanged or
     ambiguous byte patterns cannot redirect execution.
+12. A recorded stop between BASIC stages still stops playback for manual
+    resume. It does not prevent the planner from recognising that the next
+    BASIC stage needs the native ROM loader.
 
 ## Public Transitions
 
