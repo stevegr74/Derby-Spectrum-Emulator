@@ -109,6 +109,78 @@ namespace Derby.Tests
         }
 
         [Fact]
+        public void F10_SavesAndRestoresAnEmptyPlus3AcrossWindowsSessions()
+        {
+            RunSta(() =>
+            {
+                string path = Path.Combine(Path.GetTempPath(), $"derby-plus3-{Guid.NewGuid():N}.dat");
+                var romSet = SpectrumRomSet.BundledPlus3(Path.Combine(AppContext.BaseDirectory, "ROMs"));
+                try
+                {
+                    using (var first = new MainForm(new QuickStateArchiveStore(path)))
+                    {
+                        first.Show();
+                        Application.DoEvents();
+                        using var pause = (IDisposable)Invoke(first, "AcquireEmulationPauseLease")!;
+                        Invoke(first, "ApplyRomSet", romSet);
+                        first.MachineForTesting.PokeMemory(0x8123, 0xA5);
+                        first.MachineForTesting.DebugWritePort(0x3FFD, 0x04);
+                        OpenWithF10(first, dialog => Find<Button>(dialog, "QuickStateSave1").PerformClick());
+                        first.MachineForTesting.PokeMemory(0x8123, 0);
+                        OpenWithF10(first, dialog => Find<Button>(dialog, "QuickStateLoad1").PerformClick());
+                        Assert.Equal(0xA5, first.MachineForTesting.PeekMemory(0x8123));
+                    }
+
+                    using var restarted = new MainForm(new QuickStateArchiveStore(path));
+                    restarted.Show();
+                    Application.DoEvents();
+                    using var restartPause = (IDisposable)Invoke(restarted, "AcquireEmulationPauseLease")!;
+                    Assert.False(restarted.MachineForTesting.HasPlus3DiskDrive);
+                    OpenWithF10(restarted, dialog => Find<Button>(dialog, "QuickStateLoad1").PerformClick());
+                    Assert.True(restarted.MachineForTesting.HasPlus3DiskDrive);
+                    Assert.False(restarted.MachineForTesting.HasMountedPlus3Disk);
+                    Assert.Equal(0xA5, restarted.MachineForTesting.PeekMemory(0x8123));
+                    Assert.Equal(0x90, restarted.MachineForTesting.DebugReadPort(0x2FFD));
+                }
+                finally
+                {
+                    File.Delete(path);
+                }
+            });
+        }
+
+        private static object? Invoke(MainForm form, string name, params object[] arguments) =>
+            typeof(MainForm).GetMethod(name, BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(form, arguments);
+
+        private static void OpenWithF10(MainForm owner, Action<QuickStateManagerForm> useDialog)
+        {
+            Exception? failure = null;
+            bool handled = false;
+            owner.BeginInvoke(() =>
+            {
+                QuickStateManagerForm? dialog = null;
+                try
+                {
+                    dialog = Application.OpenForms.OfType<QuickStateManagerForm>()
+                        .Single(candidate => candidate.Owner == owner);
+                    useDialog(dialog);
+                    handled = true;
+                }
+                catch (Exception exception)
+                {
+                    failure = exception;
+                }
+                finally
+                {
+                    if (dialog is { IsDisposed: false })
+                        dialog.Close();
+                }
+            });
+            Assert.IsType<Action>(Invoke(owner, "GetMainShortcutAction", Keys.F10))();
+            Assert.True(handled, failure?.ToString());
+        }
+
+        [Fact]
         public void ReplaceRequiresConfirmationAndLoadUsesSelectedSlot()
         {
             RunSta(() =>

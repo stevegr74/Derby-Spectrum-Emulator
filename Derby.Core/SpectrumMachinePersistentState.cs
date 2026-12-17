@@ -1,12 +1,14 @@
 using System.Text;
 using Derby.Audio;
+using Derby.Disk;
 using Derby.Z80;
 
 namespace Derby
 {
     public sealed partial class SpectrumMachine
     {
-        private const int PersistentStateVersion = 4;
+        private const int PersistentStateVersionWithoutDisk = 4;
+        private const int PersistentStateVersion = 5;
         private static readonly byte[] PersistentStateMagic = Encoding.ASCII.GetBytes("DRBQST");
 
         public byte[] CapturePersistentState()
@@ -15,7 +17,7 @@ namespace Derby
             using var stream = new MemoryStream();
             using var writer = new BinaryWriter(stream, Encoding.UTF8, leaveOpen: true);
             writer.Write(PersistentStateMagic);
-            writer.Write(PersistentStateVersion);
+            writer.Write(state.Plus3Drive == null ? PersistentStateVersionWithoutDisk : PersistentStateVersion);
             WriteCpuState(writer, state.CpuState);
             writer.Write((int)state.Model);
             writer.Write(state.AyHardwareEnabled);
@@ -59,6 +61,8 @@ namespace Derby
             WriteAmxChannel(writer, state.AmxState.Y);
             writer.Write(state.Plus3BusLatch.TStates);
             writer.Write(state.Plus3BusLatch.Value);
+            if (state.Plus3Drive is { } drive)
+                WriteEmptyPlus3Drive(writer, drive);
             writer.Flush();
             return stream.ToArray();
         }
@@ -67,6 +71,8 @@ namespace Derby
         {
             ArgumentNullException.ThrowIfNull(data);
             PersistentStateData restored = ReadPersistentState(data);
+            EnsureQuickStateMediaSupported();
+            ValidateQuickStateDrive(restored.Plus3Drive);
 
             Reset(restored.Model);
             QuickState state = CaptureQuickState();
@@ -99,6 +105,7 @@ namespace Derby
             state.FloatingBusDisplayStartAdjustTStates = restored.FloatingBusDisplayStartAdjustTStates;
             state.FloatingBusSampleAdjustTStates = restored.FloatingBusSampleAdjustTStates;
             state.Plus3BusLatch = restored.Plus3BusLatch;
+            state.Plus3Drive = restored.Plus3Drive;
             state.TStatesUntilNextInterrupt = restored.TStatesUntilNextInterrupt;
             state.RealignInterruptPhaseAfterNextAccept = restored.RealignInterruptPhaseAfterNextAccept;
             state.InterruptPulseEndTStates = restored.InterruptPulseEndTStates;
@@ -170,6 +177,8 @@ namespace Derby
                     if (restored.Plus3BusLatch.TStates > restored.CpuState.TStates)
                         throw new InvalidDataException("The Quick State ASIC bus timestamp is invalid.");
                 }
+                if (version >= 5)
+                    restored.Plus3Drive = ReadEmptyPlus3Drive(reader);
                 if (stream.Position != stream.Length)
                     throw new InvalidDataException("The Quick State payload contains unexpected trailing data.");
                 ValidatePersistentState(restored);
@@ -179,6 +188,44 @@ namespace Derby
             {
                 throw new InvalidDataException("The Quick State payload is truncated.", exception);
             }
+        }
+
+        private static void WriteEmptyPlus3Drive(BinaryWriter writer, Plus3DiskController.EmptyDriveState state)
+        {
+            writer.Write(state.MotorOn);
+            writer.Write(state.Cylinder);
+            writer.Write((byte)state.ExpectedLength);
+            writer.Write((byte)state.Command.Length);
+            writer.Write(state.Command);
+            writer.Write((byte)state.Interrupts.Length);
+            foreach (var interrupt in state.Interrupts)
+            {
+                writer.Write(interrupt.Status);
+                writer.Write(interrupt.Cylinder);
+            }
+            writer.Write((byte)state.Result.Length);
+            writer.Write(state.Result);
+        }
+
+        private static Plus3DiskController.EmptyDriveState ReadEmptyPlus3Drive(BinaryReader reader)
+        {
+            bool motorOn = reader.ReadBoolean();
+            byte cylinder = reader.ReadByte();
+            int expectedLength = reader.ReadByte();
+            int commandLength = reader.ReadByte();
+            if (expectedLength > 9 || (commandLength != 0 && commandLength >= expectedLength))
+                throw new InvalidDataException("The Quick State +3 command length is invalid.");
+            byte[] command = ReadExact(reader, commandLength);
+            int interruptCount = reader.ReadByte();
+            if (interruptCount > 4)
+                throw new InvalidDataException("The Quick State +3 interrupt count is invalid.");
+            var interrupts = new (byte Status, byte Cylinder)[interruptCount];
+            for (int index = 0; index < interrupts.Length; index++)
+                interrupts[index] = (reader.ReadByte(), reader.ReadByte());
+            int resultLength = reader.ReadByte();
+            if (resultLength > 7 || (commandLength != 0 && resultLength != 0))
+                throw new InvalidDataException("The Quick State +3 result length is invalid.");
+            return new(motorOn, cylinder, expectedLength, command, interrupts, ReadExact(reader, resultLength));
         }
 
         private static void WriteAmxChannel(BinaryWriter writer, AmxMouse.Channel channel)
@@ -286,6 +333,7 @@ namespace Derby
             public int FloatingBusDisplayStartAdjustTStates;
             public int FloatingBusSampleAdjustTStates;
             public AsicBusLatch Plus3BusLatch;
+            public Plus3DiskController.EmptyDriveState? Plus3Drive;
             public int TStatesUntilNextInterrupt;
             public bool RealignInterruptPhaseAfterNextAccept;
             public ulong? InterruptPulseEndTStates;
