@@ -6,7 +6,7 @@ internal sealed class Plus3DiskController
     private readonly byte[] command = new byte[9];
     private readonly Queue<(byte Status, byte Cylinder)> interrupts = new();
     private readonly Queue<byte> result = new();
-    private readonly Queue<ReadOnlyMemory<byte>> transfer = new();
+    private readonly Queue<SectorSlice> transfer = new();
     private readonly Dictionary<DskImage.Sector, int> nextWeakSample = new();
     private int commandLength;
     private int expectedLength;
@@ -20,13 +20,20 @@ internal sealed class Plus3DiskController
     internal byte Status => transfer.Count != 0 ? (byte)0xF0 :
         result.Count != 0 ? (byte)0xD0 : commandLength != 0 ? (byte)0x90 : (byte)0x80;
 
-    internal sealed record EmptyDriveState(bool MotorOn, byte Cylinder, int ExpectedLength,
+    internal sealed record CommandState(bool MotorOn, byte Cylinder, int ExpectedLength,
         byte[] Command, (byte Status, byte Cylinder)[] Interrupts, byte[] Result);
 
-    internal EmptyDriveState CaptureEmptyDrive() => new(MotorOn, cylinder, expectedLength,
+    internal readonly record struct SectorSlice(int SectorIndex, int Offset, int Length);
+    internal sealed record MountedDriveState(string Sha256, int SectorCursor, int ByteIndex,
+        ulong? LastAccess, SectorSlice[] Transfer, (int SectorIndex, int NextSample)[] WeakSamples);
+
+    internal CommandState CaptureCommands() => new(MotorOn, cylinder, expectedLength,
         command.AsSpan(0, commandLength).ToArray(), interrupts.ToArray(), result.ToArray());
 
-    internal void RestoreEmptyDrive(EmptyDriveState state)
+    internal MountedDriveState? CaptureMountedDrive() => Image == null ? null : new(Image.Sha256, sectorCursor,
+        byteIndex, LastAccess, transfer.ToArray(), nextWeakSample.Select(pair => (pair.Key.Index, pair.Value)).ToArray());
+
+    internal void RestoreCommands(CommandState state)
     {
         Reset();
         MotorOn = state.MotorOn;
@@ -38,6 +45,40 @@ internal sealed class Plus3DiskController
             interrupts.Enqueue(interrupt);
         foreach (byte value in state.Result)
             result.Enqueue(value);
+    }
+
+    internal static void ValidateMountedDrive(MountedDriveState state, DskImage image, ulong now)
+    {
+        if (state.Sha256 != image.Sha256)
+            throw new InvalidDataException("This is not the disk image saved in the Quick State.");
+        if (state.SectorCursor < 0 || state.LastAccess > now || state.ByteIndex < 0 ||
+            (state.Transfer.Length == 0 ? state.ByteIndex != 0 : state.ByteIndex >= state.Transfer[0].Length))
+            throw new InvalidDataException("The Quick State disk transfer position is invalid.");
+        foreach (var slice in state.Transfer)
+        {
+            var sector = image.GetSector(slice.SectorIndex);
+            if (slice.Offset < 0 || slice.Offset > sector.Data.Length || slice.Length <= 0 ||
+                slice.Length > sector.Data.Length - slice.Offset)
+                throw new InvalidDataException("The Quick State disk transfer is invalid.");
+        }
+        var seen = new HashSet<int>();
+        foreach (var entry in state.WeakSamples)
+        {
+            var sector = image.GetSector(entry.SectorIndex);
+            if (!seen.Add(entry.SectorIndex) || (uint)entry.NextSample >= (uint)WeakSampleCount(sector))
+                throw new InvalidDataException("The Quick State weak-sector position is invalid.");
+        }
+    }
+
+    internal void RestoreMountedDrive(MountedDriveState state)
+    {
+        sectorCursor = state.SectorCursor;
+        byteIndex = state.ByteIndex;
+        LastAccess = state.LastAccess;
+        foreach (var slice in state.Transfer)
+            transfer.Enqueue(slice);
+        foreach (var entry in state.WeakSamples)
+            nextWeakSample.Add(Image!.GetSector(entry.SectorIndex), entry.NextSample);
     }
 
     internal void Reset()
@@ -69,11 +110,11 @@ internal sealed class Plus3DiskController
 
     internal byte ReadData(ulong now)
     {
-        if (transfer.TryPeek(out ReadOnlyMemory<byte> sector))
+        if (transfer.TryPeek(out SectorSlice slice))
         {
             LastAccess = now;
-            byte value = sector.Span[byteIndex++];
-            if (byteIndex == sector.Length)
+            byte value = Image!.GetSector(slice.SectorIndex).Data[slice.Offset + byteIndex++];
+            if (byteIndex == slice.Length)
             {
                 byteIndex = 0;
                 transfer.Dequeue();
@@ -209,17 +250,25 @@ internal sealed class Plus3DiskController
         ReturnSectorResult(st0, st1, st2, c, h, r, n);
     }
 
-    private ReadOnlyMemory<byte> ReadSectorSample(DskImage.Sector sector, int length)
+    private SectorSlice ReadSectorSample(DskImage.Sector sector, int length)
     {
-        // Extended DSK can store consecutive samples of a sector with a data CRC error.
-        int nominalSize = 128 << sector.N;
-        if ((sector.St2 & 0x20) == 0 || sector.Data.Length <= nominalSize ||
-            sector.Data.Length % nominalSize != 0)
-            return sector.Data.AsMemory(0, length);
+        int count = WeakSampleCount(sector);
+        if (count == 0)
+            return new(sector.Index, 0, length);
 
         int sample = nextWeakSample.GetValueOrDefault(sector);
-        nextWeakSample[sector] = (sample + 1) % (sector.Data.Length / nominalSize);
-        return sector.Data.AsMemory(sample * nominalSize, length);
+        nextWeakSample[sector] = (sample + 1) % count;
+        return new(sector.Index, sample * (128 << sector.N), length);
+    }
+
+    // Extended DSK can store consecutive samples of a sector with a data CRC error.
+    private static int WeakSampleCount(DskImage.Sector sector)
+    {
+        if ((sector.St2 & 0x20) == 0 || sector.N > 7)
+            return 0;
+        int nominalSize = 128 << sector.N;
+        return sector.Data.Length > nominalSize && sector.Data.Length % nominalSize == 0
+            ? sector.Data.Length / nominalSize : 0;
     }
 
     private void ReturnSectorResult(byte st0, byte st1, byte st2, byte c, byte h, byte r, byte n)

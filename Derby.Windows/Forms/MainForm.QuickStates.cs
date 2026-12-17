@@ -1,4 +1,5 @@
 using System.Drawing.Drawing2D;
+using Derby.Disk;
 
 namespace Derby
 {
@@ -7,12 +8,10 @@ namespace Derby
         private void OpenQuickStateManager()
         {
             using IDisposable pauseLease = AcquireEmulationPauseLease();
-            if (machine.HasMountedPlus3Disk || machine.HasPlusD)
+            if (machine.HasPlusD)
             {
-                string message = machine.HasPlusD
-                    ? "Quick State is not yet supported while +D is attached. Reset the machine from the Machine menu to detach +D."
-                    : "Quick State is unavailable while a +3 disk is mounted. Eject the disk from F8 - Disk Drive to use saved slots.";
-                MessageBox.Show(this, message,
+                MessageBox.Show(this,
+                    "Quick State is not yet supported while +D is attached. Reset the machine from the Machine menu to detach +D.",
                     "Quick State Manager", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
@@ -31,10 +30,14 @@ namespace Derby
             ValidateQuickStateSlotIndex(index);
             SpectrumMachine.QuickState state;
             byte[] persistentState;
+            QuickStateDiskReference? disk;
             lock (machineLock)
             {
                 state = machine.CaptureQuickState();
                 persistentState = machine.CapturePersistentState();
+                disk = machine.MountedPlus3Disk is { } image
+                    ? new(image.SourcePath, machine.MountedDiskName ?? "+3 disk", image.Sha256)
+                    : null;
                 presentationState.Publish(machine);
             }
 
@@ -47,7 +50,7 @@ namespace Derby
                 selectedRomSet,
                 loadedMediaDisplayName,
                 loadedMediaIdentity,
-                CreateQuickStateThumbnail(presentation));
+                CreateQuickStateThumbnail(presentation), disk);
             quickStateSlots[index]?.Dispose();
             quickStateSlots[index] = slot;
             PersistQuickStateArchive();
@@ -57,30 +60,68 @@ namespace Derby
 
         private bool RestoreQuickStateSlot(int index)
         {
+            return TryRestoreQuickStateSlot(index, reference =>
+            {
+                using var picker = new OpenFileDialog
+                {
+                    Title = $"Locate Quick State disk: {reference.Name}",
+                    Filter = "+3 disks (*.dsk)|*.dsk",
+                    FileName = reference.Name,
+                    CheckFileExists = true
+                };
+                return picker.ShowDialog(ActiveForm ?? this) == DialogResult.OK ? picker.FileName : null;
+            }, message => MessageBox.Show(ActiveForm ?? this, message, "Quick State Restore",
+                MessageBoxButtons.OK, MessageBoxIcon.Warning));
+        }
+
+        internal bool TryRestoreQuickStateSlot(int index, Func<QuickStateDiskReference, string?> locate, Action<string> showError)
+        {
             ValidateQuickStateSlotIndex(index);
             QuickStateSlot? slot = quickStateSlots[index];
             if (slot == null)
                 return false;
 
-            selectedMachineModel = slot.State?.MachineModel ?? selectedMachineModel;
-            if (!SameRomSet(selectedRomSet, slot.RomSet))
+            DskImage? disk = null;
+            try
             {
-                selectedRomSet = slot.RomSet;
+                if (slot.Disk is { } reference)
+                {
+                    disk = reference.Resolve(() => locate(reference));
+                    if (disk == null)
+                        return false;
+                }
+
                 lock (machineLock)
-                    machine = CreateConfiguredMachine();
+                {
+                    // Prepare disk restores off to the side, even when the ROM set stays the same.
+                    SpectrumMachine target = disk != null || machine.HasMountedPlus3Disk || !SameRomSet(selectedRomSet, slot.RomSet)
+                        ? CreateConfiguredMachineForRomSet(slot.RomSet, slot.State?.MachineModel ?? slot.RomSet.Model)
+                        : machine;
+                    if (slot.State != null)
+                        target.RestoreQuickState(slot.State, disk);
+                    else
+                        target.RestorePersistentState(slot.PersistentState, disk);
+                    machine = target;
+                    selectedRomSet = slot.RomSet;
+                    selectedMachineModel = machine.MachineModel;
+                    selectedMouseType = machine.MouseType;
+                    presentationState.Publish(machine);
+                }
             }
+            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or
+                InvalidDataException or InvalidOperationException or NotSupportedException)
+            {
+                showError(exception.Message);
+                return false;
+            }
+
             loadedMediaDisplayName = slot.MediaDisplayName;
             loadedMediaIdentity = slot.MediaIdentity;
             pokeApplications.Clear();
-            lock (machineLock)
+            if (slot.Disk is { } relocated && disk?.SourcePath is { } newPath && newPath != relocated.Path)
             {
-                if (slot.State != null)
-                    machine.RestoreQuickState(slot.State);
-                else
-                    machine.RestorePersistentState(slot.PersistentState);
-                selectedMachineModel = machine.MachineModel;
-                selectedMouseType = machine.MouseType;
-                presentationState.Publish(machine);
+                slot.Disk = relocated with { Path = newPath, Name = Path.GetFileName(newPath) };
+                PersistQuickStateArchive();
             }
             ClearHostAndSpectrumInputState();
             ResetFrameScheduler();

@@ -21,7 +21,7 @@ namespace Derby
                 ("F7", "Insert or change a tape without resetting; the tape stays stopped"),
                 ("F8", "Open Disk Drive for read-only +3 and +D disk images"),
                 ("F9", "Load a .sna, .z80, or .szx snapshot, or play an .rzx recording"),
-                ("F10", "Open Quick State Manager (unavailable with a +3 disk mounted or +D attached)"),
+                ("F10", "Open Quick State Manager (unavailable while +D is attached)"),
                 ("F11", "Open the paused debugger and disassembler"),
                 ("F12", "Save a diagnostic dump and briefly show an on-screen badge"),
                 ("Shift+F12", "Open Debug Dumps to view saved files or locate them in Explorer"),
@@ -55,6 +55,7 @@ namespace Derby
                 ("Instant tape loading", "In the Load Tape and Choose Tape pickers. New games only; off by default."),
                 ("Disk Drive", "Use F8 to insert, replace, or eject a read-only .dsk or .mgt image"),
                 ("+3 disk loading", "After inserting a .dsk image, choose Loader in the +3 ROM menu"),
+                ("+3 Quick State", "F10 saves the disk position. If the image moved, locate the same file when loading."),
                 ("+D firmware", "Uses ROMs\\plusd.rom. If it is missing, browse when asked."),
                 ("+D disk loading", "On 128K, choose 128 BASIC and type RUN.")
             ]),

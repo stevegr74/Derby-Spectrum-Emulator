@@ -78,11 +78,11 @@ disk work need not wait if hardware access delays the EAR comparison.
 
 ## Milestone 43 - Quick States for Read-Only Disk Machines
 
-- Enable Windows F10 on the +3 with an empty drive. Preserve the controller
-  state as well as the machine state, including after a restart.
-- Add mounted read-only +3 disks separately, using the controller validation
-  from milestone 42. Verify restore during a read; reject missing or changed
-  media without changing the running machine.
+- Windows F10 supports +3 Quick States with an empty drive or a mounted
+  read-only DSK. Slots preserve the controller state across restart, including
+  pending reads. Restore checks the image contents before changing the machine
+  and can locate an identical image at a new path. Independent controller
+  validation remains in milestone 42.
 - Add +D Quick States separately. Disk writes are out of scope.
 
 ## Milestone 44 - SZX Support for More Models
