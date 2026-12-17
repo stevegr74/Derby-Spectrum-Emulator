@@ -104,7 +104,7 @@ that every level, control path, or hardware edge case has been tested.
 | 🟢 | Dynamite Dan II (Mirrorsoft original) | `.tzx` | Loading reaches the stable title screen |
 | 🟢 | Everyone's a Wally (original TZX and Wally TAP) | `.tzx`, `.tap` | Stock 48K and original 128K reach tape end on both images. Press `3` for keyboard and `4` to start; movement around the town-square fountain responds to input. |
 | 🟢 | Exolon | `.tap`, `.tzx` | Both formats reach gameplay with keyboard controls in 48K and original 128K, with the tape at end |
-| 🟠 | Exploding Fist+ (original) | `.tzx` | Both modes progress to the illustrated loading screen; gameplay not reached. |
+| 🟢 | Exploding Fist+ (original) | `.tzx` | The protected load reaches the title and tape end in stock 48K and original 128K. In both modes, a one-player bout accepts left and right movement and attacks register hits and score points (`Exploding Fist+ (orig. release).tzx`). |
 | 🟢 | Express Raider (original) | `.tzx` | Stock 48K and original 128K stop at the recorded marker. Choose a controller, resume the tape once, then confirm the controller in the game. The tape ends and the opening Gold City fight accepts input. Original 128K uses 48 BASIC for the loader without changing the hardware model. |
 | 🟠 | Fairlight (128K, ABC Soft 48K, 48K releases 1 and 2) | `.tzx` | 128K edition displays the title on its named model; the three 48K releases display artwork in stock 48K. Gameplay not confirmed. |
 | 🟠 | Fairlight (new 128K and 48K TAP copies) | `.tap` | Loading artwork observed on the named models; gameplay has not been verified. |
