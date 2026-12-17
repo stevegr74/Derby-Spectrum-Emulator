@@ -78,6 +78,92 @@ public sealed class Plus3DiskTests
     }
 
     [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void EmptyDriveQuickStateRestoresPagingAndPendingControllerState(bool persistent)
+    {
+        var romSet = SpectrumRomSet.BundledPlus3(Path.Combine(AppContext.BaseDirectory, "ROMs"));
+        var source = new SpectrumMachine(romSet);
+        source.Cpu.Regs.PC = 0x8123;
+        source.DebugWritePort(0x1FFD, 0x0F); // Motor on, all-RAM layout 4/7/6/3.
+        source.PokeMemory(0x8123, 0xA5);
+        WriteCommand(source, [0x0F, 0, 12]); // Complete a seek, leaving its interrupt queued.
+        WriteCommand(source, [0x04]); // Save halfway through Sense Drive Status.
+
+        SpectrumMachine target;
+        if (persistent)
+        {
+            target = new SpectrumMachine(romSet);
+            target.RestorePersistentState(source.CapturePersistentState());
+        }
+        else
+        {
+            var state = source.CaptureQuickState();
+            target = source;
+            target.Reset();
+            target.RestoreQuickState(state);
+        }
+
+        Assert.True(target.HasPlus3DiskDrive);
+        Assert.False(target.HasMountedPlus3Disk);
+        Assert.Equal(0x8123, target.Cpu.Regs.PC);
+        Assert.Equal(0xA5, target.PeekMemory(0x8123));
+        Assert.Equal(0xA5, target.PeekRamBank(6, 0x0123));
+        Assert.Equal(0x90, target.DebugReadPort(0x2FFD));
+        WriteCommand(target, [0]);
+        Assert.Equal(0xD0, target.DebugReadPort(0x2FFD));
+        Assert.Equal(0, target.DebugReadPort(0x3FFD));
+        WriteCommand(target, [0x08]);
+        Assert.Equal(0x20, target.DebugReadPort(0x3FFD));
+
+        // A second save halfway through the result must not repeat the first byte.
+        if (persistent)
+            target.RestorePersistentState(target.CapturePersistentState());
+        else
+            target.RestoreQuickState(target.CaptureQuickState());
+        Assert.Equal(12, target.DebugReadPort(0x3FFD));
+        Assert.Equal(0x80, target.DebugReadPort(0x2FFD));
+        target.InsertDisk(DskImage.Parse(BuildImage(true)), "controller-test.dsk");
+        WriteCommand(target, [0x04, 0]);
+        Assert.Equal(0x60, target.DebugReadPort(0x3FFD)); // Restored motor is still on.
+    }
+
+    [Fact]
+    public void MountedPlus3DiskBlocksCaptureAndRestoreWithoutChangingTheMachine()
+    {
+        var romSet = SpectrumRomSet.BundledPlus3(Path.Combine(AppContext.BaseDirectory, "ROMs"));
+        var machine = new SpectrumMachine(romSet);
+        var live = machine.CaptureQuickState();
+        byte[] persistent = machine.CapturePersistentState();
+        machine.InsertDisk(DskImage.Parse(BuildImage(true)), "mounted.dsk");
+        machine.Cpu.Regs.PC = 0x8123;
+
+        Assert.Throws<NotSupportedException>(() => machine.CaptureQuickState());
+        Assert.Throws<NotSupportedException>(() => machine.CapturePersistentState());
+        Assert.Throws<NotSupportedException>(() => machine.RestoreQuickState(live));
+        Assert.Throws<NotSupportedException>(() => machine.RestorePersistentState(persistent));
+        Assert.Equal("mounted.dsk", machine.MountedDiskName);
+        Assert.Equal(0x8123, machine.Cpu.Regs.PC);
+
+        machine.EjectDisk();
+        machine.RestorePersistentState(persistent);
+        Assert.False(machine.HasMountedPlus3Disk);
+    }
+
+    [Fact]
+    public void TruncatedPlus3DriveStateIsRejectedBeforeReset()
+    {
+        var machine = new SpectrumMachine(SpectrumRomSet.BundledPlus3(Path.Combine(AppContext.BaseDirectory, "ROMs")));
+        byte[] saved = machine.CapturePersistentState();
+        machine.Cpu.Regs.PC = 0x8123;
+        WriteCommand(machine, [0x04]);
+
+        Assert.Throws<InvalidDataException>(() => machine.RestorePersistentState(saved[..^1]));
+        Assert.Equal(0x8123, machine.Cpu.Regs.PC);
+        Assert.Equal(0x90, machine.DebugReadPort(0x2FFD));
+    }
+
+    [Theory]
     [InlineData(0x20, 0x5A)]
     [InlineData(0, 0xA5)]
     public void ExtendedDiskCyclesStoredCrcErrorSamplesButNotOrdinaryLongData(byte st2, byte secondSample)

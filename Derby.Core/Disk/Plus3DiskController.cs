@@ -20,6 +20,26 @@ internal sealed class Plus3DiskController
     internal byte Status => transfer.Count != 0 ? (byte)0xF0 :
         result.Count != 0 ? (byte)0xD0 : commandLength != 0 ? (byte)0x90 : (byte)0x80;
 
+    internal sealed record EmptyDriveState(bool MotorOn, byte Cylinder, int ExpectedLength,
+        byte[] Command, (byte Status, byte Cylinder)[] Interrupts, byte[] Result);
+
+    internal EmptyDriveState CaptureEmptyDrive() => new(MotorOn, cylinder, expectedLength,
+        command.AsSpan(0, commandLength).ToArray(), interrupts.ToArray(), result.ToArray());
+
+    internal void RestoreEmptyDrive(EmptyDriveState state)
+    {
+        Reset();
+        MotorOn = state.MotorOn;
+        cylinder = state.Cylinder;
+        expectedLength = state.ExpectedLength;
+        commandLength = state.Command.Length;
+        state.Command.CopyTo(command, 0);
+        foreach (var interrupt in state.Interrupts)
+            interrupts.Enqueue(interrupt);
+        foreach (byte value in state.Result)
+            result.Enqueue(value);
+    }
+
     internal void Reset()
     {
         ClearTransfer();

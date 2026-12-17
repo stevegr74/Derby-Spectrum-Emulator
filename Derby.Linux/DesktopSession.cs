@@ -23,7 +23,7 @@ internal sealed class DesktopSession
     internal double FrameSeconds => Machine.FrameTStates / (double)Machine.CurrentCpuClockHz;
     internal string? QuickStateUnavailableReason => Machine.HasPlusD
         ? "Quick State is not supported while +D is attached. Change the machine model to detach +D."
-        : Machine.HasPlus3DiskDrive ? "Quick State is not supported on the +3. Switch to another model to use saved slots." : null;
+        : Profile == DesktopMachineProfile.Plus3 ? "Quick State is not supported on the +3. Switch to another model to use saved slots." : null;
     internal TapeTransportState TapeStatus => Machine.HasTapeInDeck && Machine.TapeTransportState == TapeTransportState.NoTape
         ? TapeTransportState.Ended : Machine.TapeTransportState;
 

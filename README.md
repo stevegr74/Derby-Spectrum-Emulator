@@ -82,8 +82,8 @@ reached on tested releases, including games, raster demos, and audio demos.
 ## Current Limitations
 
 - The +3 supports one read-only DSK drive (A:). The separate +D interface
-  supports one read-only MGT drive on 48K, 128K, and grey +2. Quick State is
-  not available on +3 or while +D is attached.
+  supports one read-only MGT drive on 48K, 128K, and grey +2. On Windows, +3
+  Quick States require an empty drive. Quick State is unavailable while +D is attached.
 - SZX loading supports original 48K and 128K snapshots, but not all
   peripherals. See [supported snapshot state](docs/USER_GUIDE.md#szx-snapshots).
 - Some protected tapes and timing-sensitive titles have only partial coverage.
@@ -145,6 +145,8 @@ Sinclair mappings. See the [Web Player guide](docs/WEB_PLAYER.md#touch-joystick)
 | 40 | [Tape waveform and EAR timing validation](docs/ROADMAP.md#milestone-40---tape-waveform-and-ear-validation) |
 | 41 | [AY and beeper validation](docs/ROADMAP.md#milestone-41---ay-and-beeper-validation) |
 | 42 | [Read-only disk controller validation](docs/ROADMAP.md#milestone-42---read-only-disk-controller-validation) |
+| 43 | [Quick States for read-only disk machines](docs/ROADMAP.md#milestone-43---quick-states-for-read-only-disk-machines) |
+| 44 | [SZX support for more models](docs/ROADMAP.md#milestone-44---szx-support-for-more-models) |
 
 Other planned work includes broader +D compatibility, more game and demo
 validation, PAL TV calibration across the full colour range, and an optional
