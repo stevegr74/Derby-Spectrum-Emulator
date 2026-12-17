@@ -30,8 +30,8 @@ that every level, control path, or hardware edge case has been tested.
 | 🟢 | Bear Grud | `.tap` | Loading reaches the control-selection menu and remains stable through an extended execution soak |
 | 🟢 | Blade Runner (CRL TZX) | `.tzx` | In stock 48K and original 128K, the tape ends before the unskippable beeper intro finishes. The loading artwork stays up for about 74 seconds at normal speed before the control prompt. Choose `N` to keep the default keys, then use `0` for Fire and `5`–`8` to fly the skimmer on the live city map (`Blade Runner.tzx`) |
 | 🟢 | Blade Runner (TAP) | `.tap` | In stock 48K and original 128K, press a key after tape end to leave the illustrated screen and open the control prompt. Default keys move the skimmer on the live city map, and redefining the five controls also works (`BLADERUN.TAP`) |
-| 🟠 | Blue Thunder (Encore) | `.tzx` | Ends cleanly at the mission and control screen in 48K and original 128K. Keyboard selection did not establish gameplay (`Blue Thunder (Encore).tzx`) |
-| 🟠 | Blue Thunder (Richard Wilcox original) | `.tzx` | Normal loading reaches the mission and control screen with the tape at End in stock 48K and original 128K. Player-controlled flight was not verified (`Blue Thunder (Richard Wilcox, OR).tzx`) |
+| 🟢 | Blue Thunder (Encore) | `.tzx` | Tape reaches end in stock 48K and original 128K. Selecting Kempston with `2` and pressing Fire starts Mission 1. The helicopter lifts off the carrier and responds to altitude control (`Blue Thunder (Encore).tzx`). |
+| 🟢 | Blue Thunder (Richard Wilcox original) | `.tzx` | Tape reaches end in stock 48K and original 128K. Selecting Kempston with `2` and pressing Fire starts Mission 1. The helicopter lifts off the carrier and responds to altitude control (`Blue Thunder (Richard Wilcox, OR).tzx`). |
 | 🟢 | BMX Racers (Mastertronic original) | `.tzx` | Normal loading uses the ROM for the CODE transfer that overlaps BASIC workspace. In stock 48K and original 128K the tape ends at the instructions, keyboard input starts the race, and the game records a score (`BMX Racers (Mastertronic, OR).tzx`) |
 | 🟢 | Bobby Bearing (Edge) | `.tzx` | In stock 48K and original 128K, the tape ends at the animated control selector. With Keyboard selected, press the digit `0` to start. Bobby responds to movement in the opening isometric room and the game timer counts down with the tape ended (`Bobby Bearing.tzx`) |
 | 🟠 | Bobsleigh (Byte Back) | `.tzx` | In stock 48K and original 128K, uninterrupted playback misses the final record's pilot while the game draws the control selector. With the selector visible and the final record still playing, stop the tape, seek back to the start of that record, and play again. Both modes then reach tape end and run a timed Breuil-Cervinia race through the in-game crash report (`Bobsleigh (Byte Back).tzx`) |
@@ -71,9 +71,10 @@ that every level, control path, or hardware edge case has been tested.
 | 🟢 | Colosseum (Kixx, English) | `.tzx` | The tape ends and the keyboard option starts the opening arena in stock 48K and original 128K (`Colosseum (Kixx, English).tzx`). |
 | 🟢 | Contact Sam Cruise (original release) | `.tzx` | Tape ends cleanly and keyboard input moves Sam from the opening street into a building in stock 48K and original 128K (`Contact Sam Cruise (orig. release).tzx`) |
 | 🟢 | Count Duckula (Alternative original) | `.tzx` | The tape ends in stock 48K and original 128K. Advance through the credits and select keyboard with `A` to enter the first timed pyramid room. |
-| 🟠 | Crack Down (Kixx, sides 1 and 2) | `.tzx` | Side 1 displays its loading artwork then continues loading; Side 2 was mounted separately, not tested as a handoff. |
-| 🟠 | Crazy Cars (Hit Squad, Titus original and CRAZYCAR) | `.tzx`, `.tap` | Hit Squad and Titus show the title art; CRAZYCAR reaches the score/vehicle screen in both modes. |
-| 🟠 | Crazy Cars II (original) | `.tzx` | Both modes reach the starting point and destination briefing; driving not exercised. |
+| 🟢 | Crack Down (Kixx, sides 1 and 2) | `.tzx` | In stock 48K and original 128K, Side 1 reaches the Side 2 request after control selection. Inserting Side 2 without resetting, playing it, and pressing Space at the stop prompt starts the first mission. Player Two moves and fires, spending ammunition and scoring a hit. |
+| 🟢 | Crazy Cars (Hit Squad and Titus original) | `.tzx` | Both tapes reach end in stock 48K and original 128K. The first race responds to acceleration and steering, and the speed and score counters advance. |
+| 🟠 | Crazy Cars (1985, JB) | `.tap` | The separate `CRAZYCAR.TAP` reaches its score/vehicle screen in both modes. It is not the Titus racing game; gameplay has not been confirmed. |
+| 🟢 | Crazy Cars II (original) | `.tzx` | Tape reaches end in stock 48K and original 128K. The Montrose-to-Denver run responds to acceleration and steering; leaving the road causes a crash. |
 | 🟢 | Dan Dare (original and Ricochet releases) | `.tzx` | Both releases stop tape playback and enter gameplay in 48K and 128K. Ricochet uses the native ROM tape loader in 128K, so it takes longer to load |
 | 🟢 | Dan Dare II: Mekon's Revenge | `.tzx` | The generalized-pulse recording boots through the real ROM loader and reaches tape end in 48K and 128K. Selecting Dan from the player menu reaches the playable opening area in both modes |
 | 🟢 | Danger Mouse in Double Trouble (original release) | `.tzx` | Normal Load Tape keeps the initial stack intact until BASIC relocates it. The tape ends and keyboard controls start the jungle stage in stock 48K and original 128K (`Danger Mouse - In Double Trouble (orig. release).tzx`) |
@@ -107,8 +108,8 @@ that every level, control path, or hardware edge case has been tested.
 | 🟢 | Exploding Fist+ (original) | `.tzx` | The protected load reaches the title and tape end in stock 48K and original 128K. In both modes, a one-player bout accepts left and right movement and attacks register hits and score points (`Exploding Fist+ (orig. release).tzx`). |
 | 🟢 | Express Raider (original) | `.tzx` | Stock 48K and original 128K stop at the recorded marker. Choose a controller, resume the tape once, then confirm the controller in the game. The tape ends and the opening Gold City fight accepts input. Original 128K uses 48 BASIC for the loader without changing the hardware model. |
 | 🟢 | Fairlight (48K Release 1 and original 128K Alkatraz) | `.tzx` | The 48K Release 1 tape in stock 48K and the original 128K tape in original 128K both finish loading and reach tape end. In both versions, Isvar moves through the opening courtyard and crosses the doorway into the stairwell. |
-| 🟠 | Fairlight (ABC Soft 48K and 48K Release 2) | `.tzx` | Both display loading artwork in stock 48K; gameplay has not been verified. |
-| 🟠 | Fairlight (new 128K and 48K TAP copies) | `.tap` | Loading artwork observed on the named models; gameplay has not been verified. |
+| 🟢 | Fairlight (ABC Soft 48K and 48K Release 2) | `.tzx` | Both tapes reach end in stock 48K. Isvar crosses the opening courtyard and enters the stairwell. |
+| 🟢 | Fairlight (128K and 48K TAP copies) | `.tap` | Both tapes reach end on their named models. Isvar crosses the opening courtyard and enters the stairwell. |
 | 🟢 | Fairlight II (original 128K Alkatraz) | `.tzx` | Original 128K finishes loading and reaches tape end. Starting from the title, Isvar moves through the opening area and into the next forest room. |
 | 🟠 | Fairlight II (original 48K Alkatraz) | `.tzx` | Stock 48K loads Part 1, and Isvar moves from the opening area into the next forest room. Continuous playback reaches tape end but runs past Part 2 before the game requests it. Stop the tape in the gap after Part 1 to leave Part 2 unread, as the [original instructions](https://www.esp32rainbow.com/games/11261) advise. Playing through the later Part 2 handoff is unverified. |
 | 🟢 | Fairlight: A Prelude | `.tap` | Loading reaches the illustrated title screen and remains stable |
@@ -117,14 +118,14 @@ that every level, control path, or hardware edge case has been tested.
 | 🟢 | Firefly | `.tzx` | Stock 48K and original 128K finish loading and reach tape end. Both enter an occupied sector from the map and accept ship movement and fire in the scrolling combat area. |
 | 🟢 | Firelord (Players) | `.tzx` | Stock 48K and original 128K reach the control menu. Choose keyboard with `4` and start with `0`; movement responds in the opening woodland area. |
 | 🟢 | Firestorm (Noexus original) | `.tzx` | Stock 48K and original 128K reach tape end and the opening lift. Sinclair fire opens the lift choices, and the player responds to movement beside the lift after exiting the menu. Later floors were not checked. |
-| 🟠 | Fist II (Mastertronic Plus) | `.tzx` | Both modes display loading artwork. |
+| 🟢 | Fist II (Mastertronic Plus) | `.tzx` | Stock 48K and original 128K finish loading and reach tape end. With Kempston selected, movement scrolls the jungle and reaches an interior room; directional fire performs kicks in both modes. |
 | 🟢 | Flunky (Piranha and MAD/Alternative) | `.tzx` | Both releases end playback and accept movement in the starting room on stock 48K and original 128K. The protected BASIC chain runs under the native ROM, using the compatible 48 BASIC workspace when the loader calls an absolute address in its own program (`Flunky.tzx`, `Mad Flunky (Alternative).tzx`) |
 | 🟢 | Football Manager | `.tzx` | Playback ends; club, difficulty and team setup advance to a league fixture and animated match highlights in stock 48K and original 128K |
 | 🟢 | Frankie (original Speedlock 1 release) | `.tzx` | Protected Speedlock pulse playback completes in both machine modes, ends the tape cleanly, reaches the joystick-selection menu, and accepts input into keyboard definition |
 | 🟢 | Freddy Hardest (Imagine archive, Parts 1 and 2) | `.tzx` | Both unmodified recordings from the [World of Spectrum archive](https://worldofspectrum.net/item/0001860/) stop at their recorded markers and reach gameplay in stock 48K and original 128K. Part 1 reaches the moon surface; Part 2 accepts its access code and enters the base (`Freddy Hardest (Imagine archive) - Part 1.tzx`, `Freddy Hardest (Imagine archive) - Part 2.tzx`) |
 | 🔴 | Freddy Hardest (copies with silent decryption gap, Parts 1 and 2) | `.tzx` | These copies replace the decryption pulse sequence with a 26.5-second pause. The loader detects no EAR edges and resets to BASIC in stock 48K and original 128K (`Freddy Hardest - Part 1.tzx`, `Freddy Hardest - Part 2.tzx`) |
 | 🟢 | Friday the 13th (Domark original and Bug-Byte) | `.tzx` | Both releases pause at the BASIC control prompt in stock 48K and original 128K. After an extended wait, select keyboard, then press Space at the title artwork. The ROM resumes the tape and reaches gameplay with responsive movement |
-| 🟠 | Frost Byte (Mikro-Gen original) | `.tzx` | Both modes reach the define-keys/start prompt; gameplay not exercised. |
+| 🟢 | Frost Byte (Mikro-Gen original) | `.tzx` | Tape reaches end in stock 48K and original 128K. Kempston starts play and responds to movement and jumping in the opening caverns. |
 | 🟢 | Game Over (Dinamic original, side 1) | `.tzx` | Native ROM loading preserves the headerless records. Selecting Play enters the opening area in stock 48K and original 128K |
 | 🟢 | Game Over (Dinamic original, side 2) | `.tzx` | Boots independently and accepts the World 2 access code. Selecting Play enters the forest in stock 48K and original 128K |
 | 🟢 | Game Over (Imagine, sides 1 and 2) | `.tzx` | Both sides boot independently and enter gameplay by selecting Play on original 128K. Side 1 stops at a tape marker; side 2 reaches tape end |
@@ -132,12 +133,12 @@ that every level, control path, or hardware edge case has been tested.
 | 🟢 | Garfield (original Alcatraz-protected release) | `.tzx` | Protected loading completes, ends the tape cleanly, and reaches the illustrated control-selection menu |
 | 🟢 | Gauntlet (Kixx, sides 1 and 2) | `.tzx` | Verified stock 48K and original 128K. Keep side 1 mounted through setup and resume it at its stop marker when asked. At `REWIND TAPE TO START OF SIDE 2`, insert side 2, press Space and wait for `START THE TAPE` before pressing Play. The Warrior moves and scores in the opening dungeon; the first side-2 marker stops playback without consuming the next record |
 | 🟢 | Gauntlet (U.S. Gold original, sides 1 and 2) | `.tzx` | Verified stock 48K and original 128K. Keep side 1 mounted through setup and let it resume when the game requests data. Swap only at the explicit side-2 prompt, then press Space and wait for `START THE TAPE` before pressing Play. The Warrior moves and scores in the opening dungeon; playback stops automatically before the next side-2 record |
-| 🟠 | Golden Axe (Virgin original, tapes 1 and 2) | `.tzx` | Side 1 reaches the title in both modes. Side 2 was mounted separately; the handoff is unverified. |
-| 🟠 | Grange Hill (Argus Press 48K/128K and Bug-Byte sides 1/2) | `.tzx` | All four images show loading artwork; gameplay and the Bug-Byte side change were not confirmed. |
+| 🟠 | Golden Axe (Virgin original, tapes 1 and 2) | `.tzx` | Side 1 reaches character and control selection in stock 48K and original 128K. After controls are confirmed, the game remains on the loading prompt at tape end in the tested sequence. First-stage gameplay and the Side 2 handoff remain unverified. |
+| 🟠 | Grange Hill (Argus Press 48K/128K and Bug-Byte sides 1/2) | `.tzx` | The 128K original and Bug-Byte Side 1 reach the opening school scene and command menu. Bug-Byte movement works in both modes. The 48K original reaches the opening dialogue but returned to BASIC during the tested inputs; the Bug-Byte side change is unverified. |
 | 🟠 | Gremlins 2: The New Batch (English 128K TAP) | `.tap` | Original 128K reaches playable Level 1. Stock 48K reaches the menu but returns to the Sinclair screen after starting, on both the baseline and the current loader. |
 | 🟢 | Gremlins 2: The New Batch (Elite) | `.tzx` | Stock 48K and original 128K reach Level 1 with responsive keyboard controls. Start the game, resume the tape once at the tape prompt, then press Fire when the level is ready. The deck stops at the next recorded marker before reading Level 2. |
 | 🟢 | Gremlins: The Adventure | `.tzx` | Stock 48K and original 128K reach the bedroom. At the adventure prompt, enter `GO DOWN` to reach the living room and continue the game. |
-| 🟠 | Gutz | `.tzx` | Both modes reach the illustrated title; gameplay not exercised. |
+| 🟢 | Gutz | `.tzx` | Tape reaches end in stock 48K and original 128K. Starting from the menu enters the first cavern, where keyboard input moves the player and scrolls the playfield. |
 | 🟢 | Head Over Heels | `.tap` | Loading reaches the complete illustrated title screen and remains stable |
 | 🟢 | Glider Rider (Bug-Byte and Quicksilva original) | `.tzx` | The Bug-Byte release reaches its complete title screen in 48K mode; the Quicksilva 128K release completes native ROM pulse loading, reaches its control menu, accepts Kempston selection, and enters gameplay |
 | 🟢 | Harrier Attack | `.tzx` | Standard loading completes and reaches the illustrated skill-selection screen |
@@ -148,7 +149,7 @@ that every level, control path, or hardware edge case has been tested.
 | 🟢 | Herbert's Dummy Run | `.tzx` | 128K loading reaches the illustrated title and press-any-key prompt |
 | 🟢 | How to Be a Complete Bastard (128K TAP and TZX) | `.tap`, `.tzx` | Both images reach the control menu in 128K. The TZX automatically pauses near its end (`Bastard 128k.tap`) |
 | 🟢 | Hunchback | `.tzx` | 128K loading reaches the illustrated title. Space advances to the control menu |
-| 🟠 | Hybrid | `.tzx` | Both modes reach the Starlight artwork while loading; gameplay not reached. |
+| 🟠 | Hybrid | `.tzx` | The tape reaches end in both modes. Stock 48K enters the opening room and cursor-joystick input moves the droid. Original 128K returns to BASIC after selecting controls in the tested sequence. |
 | 🟢 | Hydrofool (original and Rack-It) | `.tzx` | Both releases complete their mounted continuation, end the tape cleanly, and reach the control-selection menu |
 | 🟢 | Ikari Warriors | `.tzx` | Both the original and Encore releases load and run; transport stops after loading |
 | 🟢 | Impossible Mission | `.tap`, `.tzx` | The TAP plus primary, Bugfix, and Ricochet TZX releases complete protected loading and reach the control menu; protected chained BASIC stages retain exact ROM interpreter-cursor handling |
@@ -169,18 +170,18 @@ that every level, control path, or hardware edge case has been tested.
 | 🟢 | Knight Rider | `.tzx` | In 48K, the tape stops at its marker and reaches the mission menu. Choosing keyboard and starting reaches the in-game briefing and destination map |
 | 🟢 | Kung-Fu Master (Americana and US Gold/Ocean original) | `.tzx` | Both releases reach their complete illustrated title screens; the original accepts input into its start/demonstration menu after its padded two-stage BASIC prefix and protected loader complete |
 | 🟢 | Kwah! (Melbourne House original) | `.tzx` | In 48K mode, the ROM-driven continuation completes, ends the tape cleanly, accepts SPACE at the start prompt, and enters the game |
-| 🟠 | Last Ninja 2 (Hit Squad and System 3, sides 1/2) | `.tzx` | Both Side 1 images reach the title/loading screen. Both Side 2 images mount separately; gameplay and side changes not confirmed. |
-| 🟠 | Lotus Esprit Turbo Challenge (Gremlin sides 1/2) | `.tzx` | 128K Side 1 advances to game options; 48K shows loading artwork. Side 2 mounts separately; racing and the handoff are unverified. |
+| 🟠 | Last Ninja 2 (Hit Squad and System 3, sides 1/2) | `.tzx` | Both Side 1 images stop at a recorded marker in stock 48K and original 128K. Fire opens the park and starts the timer; player movement and the Side 2 handoff remain unverified. |
+| 🟠 | Lotus Esprit Turbo Challenge (Gremlin sides 1/2) | `.tzx` | Side 1 reaches tape end in stock 48K and original 128K. Starting via the options and race briefings reaches the first race, where speed advances and steering responds. Side 2 was mounted separately; the handoff remains unverified. |
 | 🟢 | Lunar Jetman (Ultimate) | `.tap`, `.tzx` | Both tape formats reach the stable game-selection menu |
 | 🟢 | Magician | `.tap` | Loading reaches the illustrated adventure opening and remains stable |
 | 🟢 | Manic Miner | `.tzx` | Standard header/data loading completes in 48K mode and reaches the stable animated game/attract screen |
-| 🟠 | Marauder | `.tzx` | Both modes display the illustrated title/loading screen; gameplay not exercised. |
-| 🟠 | Marble Madness Deluxe Edition (both sides) | `.tzx` | Both sides reach the title separately; gameplay and the side change were not confirmed. |
+| 🟢 | Marauder | `.tzx` | Tape reaches end in stock 48K and original 128K. Starting from the title enters the first stage; steering moves the battlecar across the scrolling playfield. |
+| 🟠 | Marble Madness Deluxe Edition (both sides) | `.tzx` | Side 1 reaches tape end in stock 48K and original 128K. Both start the first course and respond to steering. Side 2 was mounted separately; the handoff remains unverified. |
 | 🟢 | Mario Bros (Hit Squad and Ocean original) | `.tzx` | Both editions reach the first pipe-platform stage after selecting one player, in stock 48K and original 128K. The Ocean tape ends and the Hit Squad tape stops at the handoff. The Ocean original also cleared Phase 1 in stock 48K using the default movement and jump keys (`Mario Bros (Hit Squad (_)).tzx`, `Mario Bros (Ocean, OR).tzx`) |
 | 🟢 | Marsport | `.tzx` | Ends in both modes and the entry option opens the first corridor with responsive keyboard actions (`Marsport.tzx`) |
 | 🟢 | MASK II (Gremlin original) | `.tzx` | In 48K and 128K, the tape stops at its explicit marker and the controls menu accepts input into the mission briefings. Mission gameplay was not checked (`Mask II (Gremlin, OR).tzx`) |
 | 🟢 | Match Day II (original and Hit Squad releases) | `.tzx` | Both releases reach their stable joystick-selection menus |
-| 🟠 | Micronaut One | `.tzx` | Both modes reach the Fire/Space/N prompt; gameplay not exercised. |
+| 🟢 | Micronaut One | `.tzx` | The tape reaches end in stock 48K and original 128K. Both start Level 1 from the Play and View menus, and the ship responds to flight controls in the Tunnels of Ceres. |
 | 🟢 | Mikie (Hit Squad) | `.tzx` | Tape reaches End and Interface II movement works in the first classroom in stock 48K and original 128K (`Mikie (Hit Squad).tzx`) |
 | 🟢 | Mikie (Imagine original) | `.tzx` | Tape reaches End and Interface II movement works in the first classroom in stock 48K and original 128K. On 128K, the loader starts in 48 BASIC without changing 128K timing or paging (`Mikie (Imagine, OR).tzx`) |
 | 🟢 | Milk Race (Mastertronic original) | `.tzx` | Ends in both modes. Keyboard input advances past the route map into the timed cyclist race (`Milk Race (Mastertronic, OR).tzx`) |
@@ -315,7 +316,7 @@ that every level, control path, or hardware edge case has been tested.
 | 🟢 | Classic Adventure 1 | `.sna` | Restores the roadside prompt; `EAST` moves into the building and opens the next prompt (`Classic Adventure 1.sna`). |
 | 🟢 | Codename Mat | `.sna`, `.z80` | Both formats restore the control menu. Selecting the controls and difficulty starts the cockpit simulation (`Codename Mat.sna`, `mat.z80`). |
 | 🟢 | Codename Mat II | `.z80` | Restores the control menu and starts the cockpit. Keyboard throttle responds, as on the original tape (`mat2.z80`). |
-| 🟠 | Crazy Cars (Kempston selection) | `.sna` | Restores the Level 1 start prompt; driving not exercised. |
+| 🟢 | Crazy Cars (Kempston selection) | `.sna` | Restores the Level 1 start prompt. Kempston fire starts the race; acceleration and steering move the car and advance the score. |
 | 🟢 | Dark Castle (+2A/+3 snapshot) | `.z80` | The unmodified snapshot restores the title and enters the first room in +2A and +3 modes. Verified walking and lighting a match in both modes, and jumping in +3. Its version 3 header uses +3-family mode 7 with the +2A modifier (`Dark Castle.z80`). |
 | 🟢 | Dark Star | `.sna` | Restores the options menu; starting a session opens the cockpit (`Dark Star.sna`). |
 | 🟠 | Deus Ex Machina (parts 1 and 2) | `.sna` | Both snapshots restore programme screens; the audio-synchronised sequence and part handoff were not checked. |
@@ -323,16 +324,16 @@ that every level, control path, or hardware edge case has been tested.
 | 🟢 | Dream Warrior | `.sna`, `.z80` | Both formats restore to the title and start the first stage. Left and right movement scroll the arena as on tape (`dream warrior.sna`, `dream.z80`). |
 | 🟢 | Dun Darach | `.sna` | Restores the options menu in stock 48K. Selecting option 1 enters the city, and walking scrolls the street. |
 | 🟢 | Everyone's a Wally | `.sna` | Keyboard selection and start enter the game and show Wally's inventory and endurance display. |
-| 🟠 | Excalibur (exalibur) | `.sna` | Restores the text-adventure room and prompt; commands not exercised. |
-| 🟠 | Fairlight | `.z80` | Restores the illustrated title; gameplay not exercised. |
-| 🟠 | Fairlight II (Z80 and two SNA snapshots) | `.z80`, `.sna` | Both title snapshots and the in-game SNA restore visible screens; movement not verified. |
+| 🟠 | Excalibur (exalibur) | `.sna` | Restores the opening hut and accepts `LOOK`. Entering `NORTH` in stock 48K returns to the Sinclair start screen instead of reaching the next room. |
+| 🟢 | Fairlight | `.z80` | Restores the title. Isvar crosses the opening courtyard and enters the stairwell. |
+| 🟢 | Fairlight II (Z80 and two SNA snapshots) | `.z80`, `.sna` | Both title snapshots start play and allow a room transition. The in-game SNA resumes with responsive movement. |
 | 🟢 | Firelord | `.sna` | Restores the selection menu. Keyboard selection and Start lead to responsive movement in the opening woodland area. |
-| 🟠 | Fist II | `.sna` | Restores the player options. |
+| 🟢 | Fist II | `.sna` | Restores the player options. Selecting Kempston and Play starts the jungle, where movement and kicks respond. |
 | 🟢 | Gremlins: The Adventure | `.sna` | Restores the bedroom. Entering `GO DOWN` moves to the living room and opens the next command prompt. |
-| 🟠 | Gutz | `.z80` | Restores the illustrated title; gameplay not exercised. |
+| 🟢 | Gutz | `.z80` | Restores the title and starts the first cavern. Keyboard movement scrolls the playfield. |
 | 🟠 | Lotus Esprit Turbo Challenge | `.sna` | Restores the title; racing not verified. |
-| 🟠 | Marble Madness Deluxe Edition | `.sna` | Restores the options menu; gameplay not confirmed. |
-| 🟠 | Micronaut One | `.z80` | Restores the Fire/Space/N prompt; gameplay not exercised. |
+| 🟢 | Marble Madness Deluxe Edition | `.sna` | Restores the options menu, starts the first course, and responds to steering with the timer running. |
+| 🟢 | Micronaut One | `.z80` | Restores the opening prompt, starts Level 1, and responds to flight controls in the Tunnels of Ceres. |
 | 🟢 | Moon Magic 2: Sponge | `.z80`, `.sna` | Both formats restore the main control room. Entering `WEST` moves to the bridge and leaves the adventure at a new command prompt. |
 | 🟢 | The Artist II | `.sna` | Resumes in keyboard mode despite the retained LOADING banner. Kempston pointer movement and button reads are verified after selecting **Extras → KEMPS MOUSE**. The snapshot was saved without the program's AMX startup flag; use the verified +3 disk for AMX (`artist2.sna`) |
 | 🟢 | Athena | `.sna` | Snapshot reaches the active title/game screen and remains stable for 2,000 frames (`athena.sna`) |
@@ -403,20 +404,20 @@ that every level, control path, or hardware edge case has been tested.
 | 🟢 | Lunar Jetman | `.z80` | Snapshot reaches the game-selection menu and remains stable for 2,000 frames (`Lunar Jetman (1983)(Ultimate).z80`) |
 | 🟢 | Mario Bros | `.sna` | Stock 48K starts a one-player game from the Ocean splash. Default movement and jumping work, and clearing Phase 1 advances to `PHASE 2`, as on the Ocean tape (`Mario Bros.sna`) |
 | 🟢 | Marsport | `.sna` | Choosing `1` opens the first corridor and keyboard actions update the viewport (`marsport.sna`) |
-| 🟠 | Mikie | `.sna` | Stock 48K advances to the keyboard/joystick selector; the classroom was not confirmed for this snapshot (`Mikie.sna`) |
+| 🟢 | Mikie | `.sna` | In stock 48K, choosing Kempston and pressing Fire starts the classroom. Movement responds during play (`Mikie.sna`). |
 | 🟢 | Milk Race | `.z80` | Advances from the route map into the timed cycle race (`Milk Race.z80`) |
 | 🟢 | Shao Lin's Road | `.sna` | In stock 48K, `1` selects keyboard and `5` starts the first arena (`shaolinr.sna`) |
 | 🟢 | Sherlock | `.sna` | Both 48K snapshots enter the opening sitting-room scene and accept command input (`sherloc.sna`, `sherlock.sna`) |
 | 🟢 | Starbike | `.sna` | In stock 48K, the same control-options sequence as the tape starts one-player flight. The bike responds to thrust and steering in both directions, and combat increases the score (`starbike.sna`) |
 | 🟢 | Terrormolinos | `.sna` | In stock 48K, input advances past the introduction to the hallway and reaches the command prompt (`termolin.sna`) |
 | 🟠 | The Fall Guy | `.sna` | Restores the title/credits screen; gameplay not exercised. |
-| 🟠 | The Incredible Shrinking Fireman | `.sna`, `.z80` | Both snapshot formats restore the control/start screen. |
+| 🟢 | The Incredible Shrinking Fireman | `.sna`, `.z80` | Both snapshots restore the control menu and start the first room. Kempston movement progresses to The Stretching Plant room. |
 | 🟢 | Through the Trapdoor | `.sna` | In stock 48K, `S` starts the first room and keyboard input changes the scene (`tttdoor.sna`) |
 | 🟠 | Thrust | `.z80` | Restores to the key setup and reaches the in-game HUD or high-score screen. Sustained flight was not confirmed for the snapshot (`thrust.z80`) |
-| 🟠 | Thrust II (thrust2 snapshot) | `.sna` | Stock 48K resumes the attract demo and returns to the start menu; player-controlled flight was not confirmed on this snapshot (`thrust2.sna`) |
+| 🟢 | Thrust II (thrust2 snapshot) | `.sna` | Stock 48K starts a player-controlled run from the attract screen. Thrust and turning change the ship's position and heading compared with an idle run (`thrust2.sna`). |
 | 🟢 | Thrust II (thrustii snapshot) | `.sna` | Stock 48K reaches the first field with a live HUD; `P` thrusts and `Q` turns the ship, matching the Firebird tape in 48K (`thrustii.sna`) |
-| 🟠 | Thundercats (128K snapshot) | `.z80` | Both filenames contain the same SHA-256 content. The original 128K snapshot reaches the title/control menu, but first-stage gameplay was not confirmed (`Thundercats 128.z80`, `TCATS128.Z80`) |
-| 🟠 | Thundercats (48K snapshots) | `.sna` | Both 48K copies reach the control menu; the first also opens keyboard redefinition. Starting gameplay not confirmed (`thuncats.sna`, `thunderc.sna`) |
+| 🟢 | Thundercats (128K snapshot) | `.z80` | Both filenames contain the same SHA-256 content. In original 128K, choose joystick and Kempston at the title, then press Fire. Level 1 starts and responds to movement and jumping (`Thundercats 128.z80`, `TCATS128.Z80`). |
+| 🟢 | Thundercats (48K snapshots) | `.sna` | Both stock 48K snapshots start Level 1 after keyboard setup and respond to movement during the first enemy encounter (`thuncats.sna`, `thunderc.sna`). |
 | 🟢 | Tokyo Gang (Spanish snapshot) | `.sna` | Stock 48K accepts `1` and reaches the first street scene with the running countdown (`Tokyo Gang (Spanish).sna`) |
 | 🟢 | Top Gun | `.sna` | Stock 48K reaches the cockpit after selecting the players and controls (`topgun.sna`) |
 | 🟢 | Total Eclipse II: The Sphinx Jinx | `.sna` | Select keyboard and press Enter in stock 48K to enter the 3D opening area (`totalec2.sna`) |
@@ -503,7 +504,7 @@ that every level, control path, or hardware edge case has been tested.
 | 🟢 | Carrier Command (original) | `.dsk` | Boots through the +3 Loader. The manual-word challenge accepts the correct answer and the Action Game starts at Taksaven. |
 | 🟢 | Castle Master (original) | `.dsk` | The +3 Loader reaches the character selector. Choosing the Prince and pressing Enter starts the exterior with responsive movement and turning. |
 | 🟢 | Chain Reaction (original) | `.dsk` | Boots through the +3 Loader. The Spectrum +2 control option responds to movement in the timed containment room. |
-| 🟠 | Crazy Cars (Titus original) | `.dsk` | The +3 reaches the Level 1 start prompt; driving not exercised. |
+| 🟢 | Crazy Cars (Titus original) | `.dsk` | Boots on +3 and starts the first race. Acceleration and steering work, and the speed and score counters advance. |
 | 🟢 | Dark Side (original release) | `.dsk` | Boots through the +3 Loader from read-only drive A:. Keyboard controls start the Regulus mission and change the player's position and heading (`Dark Side (orig. release).dsk`) |
 | 🔴 | DragonNinja (Imagine, single-sample dump) | `.dsk` | The +3 loader repeatedly reads a CRC-error sector, but this dump stores only one sample of it. The protection check leaves a striped screen; use the separate preservation copy (`DragonNinja (Imagine).dsk`) |
 | 🟢 | DragonNinja (Imagine, preservation copy) | `.dsk` | [The archived fixed dump](https://explorer.specnext.dev/zxdb/releases/1488/0) includes a second sample of the weak sector. The +3 Loader boots it from read-only drive A:, and keyboard controls start timed first-stage gameplay (`DragonNinja(Fixed).dsk`) |
