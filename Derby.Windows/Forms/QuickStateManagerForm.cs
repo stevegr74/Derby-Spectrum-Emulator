@@ -316,7 +316,7 @@ namespace Derby
                 emptyLabel.Visible = !occupied;
                 if (!occupied)
                     emptyLabel.BringToFront();
-                media.Text = occupied ? slot!.MediaDisplayName ?? "No media loaded" : "Empty slot";
+                media.Text = occupied ? slot!.Disk?.Name ?? slot.MediaDisplayName ?? "No media loaded" : "Empty slot";
                 machine.Text = occupied ? CleanProfileName(slot!.RomSet.Name) : "No machine state captured";
                 captured.Text = occupied
                     ? slot!.CapturedAtUtc.ToLocalTime().ToString("g")

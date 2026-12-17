@@ -7,6 +7,7 @@ public sealed partial class SpectrumMachine
     private readonly Plus3DiskController diskController = new();
     public bool HasPlus3DiskDrive => RomSet.HasPlus3DiskDrive && MachineModel == SpectrumMachineModel.Spectrum128K;
     public bool HasMountedPlus3Disk => diskController.Image != null;
+    public DskImage? MountedPlus3Disk => diskController.Image;
     public string? MountedDiskName { get; private set; }
     public bool IsDiskAccessActive =>
         HasPlus3DiskDrive && diskController.LastAccess is ulong last &&

@@ -128,25 +128,102 @@ public sealed class Plus3DiskTests
         Assert.Equal(0x60, target.DebugReadPort(0x3FFD)); // Restored motor is still on.
     }
 
-    [Fact]
-    public void MountedPlus3DiskBlocksCaptureAndRestoreWithoutChangingTheMachine()
+    [Theory]
+    [InlineData(false, false, 17)]
+    [InlineData(false, false, 145)]
+    [InlineData(false, true, 17)]
+    [InlineData(true, false, 17)]
+    [InlineData(true, false, 145)]
+    [InlineData(true, true, 17)]
+    public void MountedPlus3QuickStateRestoresTheTransferAndNextWeakSample(bool persistent, bool weakSector, int firstRead)
     {
         var romSet = SpectrumRomSet.BundledPlus3(Path.Combine(AppContext.BaseDirectory, "ROMs"));
-        var machine = new SpectrumMachine(romSet);
-        var live = machine.CaptureQuickState();
-        byte[] persistent = machine.CapturePersistentState();
-        machine.InsertDisk(DskImage.Parse(BuildImage(true)), "mounted.dsk");
+        byte[] bytes = BuildImage(true);
+        if (weakSector)
+        {
+            bytes[256 + 24 + 5] = 0x20;
+            bytes[256 + 24 + 6] = 0;
+            bytes[256 + 24 + 7] = 1;
+        }
+        else
+        {
+            bytes[256 + 21] = 2;
+            new byte[] { 0, 0, 2, 0, 0, 0, 128, 0 }.CopyTo(bytes, 256 + 32);
+        }
+        for (int i = 0; i < 256; i++)
+            bytes[512 + i] = (byte)i;
+
+        var source = new SpectrumMachine(romSet);
+        source.InsertDisk(DskImage.Parse(bytes), "mounted.dsk");
+        source.DebugWritePort(0x1FFD, 8);
+        byte[] command = [0x46, 0, 0, 0, 1, 0, (byte)(weakSector ? 1 : 2), 0x2A, 128];
+        WriteCommand(source, command);
+        for (int i = 0; i < firstRead; i++)
+            Assert.Equal(i, source.DebugReadPort(0x3FFD));
+        var live = source.CaptureQuickState();
+        byte[] saved = source.CapturePersistentState();
+        int total = weakSector ? 128 : 256;
+        byte[] expected = Drain(source);
+
+        SpectrumMachine target;
+        if (persistent)
+        {
+            target = new SpectrumMachine(romSet);
+            target.RestorePersistentState(saved, DskImage.Parse(bytes));
+        }
+        else
+        {
+            target = source;
+            target.EjectDisk();
+            target.RestoreQuickState(live);
+            Assert.Equal("mounted.dsk", target.MountedDiskName);
+        }
+        Assert.Equal(DskImage.Parse(bytes).Sha256, target.MountedPlus3Disk?.Sha256);
+        Assert.Equal(0xF0, target.DebugReadPort(0x2FFD));
+        Assert.Equal(expected, Drain(target));
+
+        byte[] Drain(SpectrumMachine machine)
+        {
+            byte[] rest = Enumerable.Range(firstRead, total - firstRead).Select(i =>
+            {
+                byte actual = machine.DebugReadPort(0x3FFD);
+                Assert.Equal(i, actual);
+                return actual;
+            }).ToArray();
+            Assert.Equal(0xD0, machine.DebugReadPort(0x2FFD));
+            byte[] result = ReadResult(machine);
+            Assert.Equal(0x80, machine.DebugReadPort(0x2FFD));
+            if (weakSector)
+            {
+                WriteCommand(machine, command);
+                Assert.Equal(128, machine.DebugReadPort(0x3FFD));
+            }
+            return [.. rest, .. result];
+        }
+    }
+
+    [Fact]
+    public void MountedPlus3QuickStateRejectsMissingOrWrongImagesBeforeReset()
+    {
+        var machine = new SpectrumMachine(SpectrumRomSet.BundledPlus3(Path.Combine(AppContext.BaseDirectory, "ROMs")));
+        byte[] empty = machine.CapturePersistentState();
+        machine.InsertDisk(DskImage.Parse(BuildImage(true)), "saved.dsk");
+        byte[] saved = machine.CapturePersistentState();
+        byte[] otherBytes = BuildImage(true);
+        otherBytes[^1] ^= 1;
+        DskImage other = DskImage.Parse(otherBytes);
+        machine.InsertDisk(other, "other.dsk");
         machine.Cpu.Regs.PC = 0x8123;
+        WriteCommand(machine, [0x04]);
 
-        Assert.Throws<NotSupportedException>(() => machine.CaptureQuickState());
-        Assert.Throws<NotSupportedException>(() => machine.CapturePersistentState());
-        Assert.Throws<NotSupportedException>(() => machine.RestoreQuickState(live));
-        Assert.Throws<NotSupportedException>(() => machine.RestorePersistentState(persistent));
-        Assert.Equal("mounted.dsk", machine.MountedDiskName);
+        Assert.Throws<InvalidDataException>(() => machine.RestorePersistentState(saved));
+        Assert.Throws<InvalidDataException>(() => machine.RestorePersistentState(saved, other));
+        Assert.Same(other, machine.MountedPlus3Disk);
+        Assert.Equal("other.dsk", machine.MountedDiskName);
         Assert.Equal(0x8123, machine.Cpu.Regs.PC);
+        Assert.Equal(0x90, machine.DebugReadPort(0x2FFD));
 
-        machine.EjectDisk();
-        machine.RestorePersistentState(persistent);
+        machine.RestorePersistentState(empty);
         Assert.False(machine.HasMountedPlus3Disk);
     }
 
