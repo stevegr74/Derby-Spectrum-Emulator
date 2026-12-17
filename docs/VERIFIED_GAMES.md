@@ -114,7 +114,7 @@ that every level, control path, or hardware edge case has been tested.
 | 🟢 | Fairlight: A Prelude | `.tap` | Loading reaches the illustrated title screen and remains stable |
 | 🟢 | Fernandez Must Die | `.tap` | The tape ends in stock 48K and original 128K. Start a one-player run with `1`; the Sinclair controls move the player and fire in the opening area. |
 | 🟢 | Feud (Bulldog original release) | `.tzx` | Loading reaches the control-selection menu and remains stable |
-| 🟠 | Firefly | `.tzx` | Both modes reach the illustrated title; gameplay not exercised. |
+| 🟢 | Firefly | `.tzx` | Stock 48K and original 128K finish loading and reach tape end. Both enter an occupied sector from the map and accept ship movement and fire in the scrolling combat area. |
 | 🟢 | Firelord (Players) | `.tzx` | Stock 48K and original 128K reach the control menu. Choose keyboard with `4` and start with `0`; movement responds in the opening woodland area. |
 | 🟢 | Firestorm (Noexus original) | `.tzx` | Stock 48K and original 128K reach tape end and the opening lift. Sinclair fire opens the lift choices, and the player responds to movement beside the lift after exiting the menu. Later floors were not checked. |
 | 🟠 | Fist II (Mastertronic Plus) | `.tzx` | Both modes display loading artwork. |
@@ -508,7 +508,7 @@ that every level, control path, or hardware edge case has been tested.
 | 🔴 | DragonNinja (Imagine, single-sample dump) | `.dsk` | The +3 loader repeatedly reads a CRC-error sector, but this dump stores only one sample of it. The protection check leaves a striped screen; use the separate preservation copy (`DragonNinja (Imagine).dsk`) |
 | 🟢 | DragonNinja (Imagine, preservation copy) | `.dsk` | [The archived fixed dump](https://explorer.specnext.dev/zxdb/releases/1488/0) includes a second sample of the weak sector. The +3 Loader boots it from read-only drive A:, and keyboard controls start timed first-stage gameplay (`DragonNinja(Fixed).dsk`) |
 | 🟢 | Driller (original release) | `.dsk` | Boots through the +3 Loader from read-only drive A:. The original manual-word challenge accepts the correct answer; the Amethyst mission starts and responds to movement (`Driller (OR).dsk`) |
-| 🟠 | Firefly | `.dsk` | The +3 reaches the audio selection; gameplay not exercised. |
+| 🟢 | Firefly | `.dsk` | Boots on +3, passes the music and control screens, and enters combat from the sector map. Ship movement, scrolling, and firing work as on tape; a hit registers on the score. |
 | 🟢 | Football Manager | `.dsk` | Boots through the +3 Loader, accepts manager setup, and reaches animated league match highlights |
 | 🟢 | Garfield | `.dsk` | Loads through the +3 Loader from read-only drive A: and enters gameplay |
 | 🟢 | Gauntlet | `.dsk` | Boots through the +3 Loader from read-only drive A:. Character selection and movement in the opening dungeon were verified |
