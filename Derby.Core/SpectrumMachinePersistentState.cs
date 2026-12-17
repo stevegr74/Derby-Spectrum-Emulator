@@ -8,7 +8,8 @@ namespace Derby
     public sealed partial class SpectrumMachine
     {
         private const int PersistentStateVersionWithoutDisk = 4;
-        private const int PersistentStateVersion = 5;
+        private const int PersistentStateVersionEmptyDrive = 5;
+        private const int PersistentStateVersion = 6;
         private static readonly byte[] PersistentStateMagic = Encoding.ASCII.GetBytes("DRBQST");
 
         public byte[] CapturePersistentState()
@@ -17,7 +18,8 @@ namespace Derby
             using var stream = new MemoryStream();
             using var writer = new BinaryWriter(stream, Encoding.UTF8, leaveOpen: true);
             writer.Write(PersistentStateMagic);
-            writer.Write(state.Plus3Drive == null ? PersistentStateVersionWithoutDisk : PersistentStateVersion);
+            writer.Write(state.MountedPlus3Drive != null ? PersistentStateVersion :
+                state.Plus3Drive != null ? PersistentStateVersionEmptyDrive : PersistentStateVersionWithoutDisk);
             WriteCpuState(writer, state.CpuState);
             writer.Write((int)state.Model);
             writer.Write(state.AyHardwareEnabled);
@@ -62,17 +64,19 @@ namespace Derby
             writer.Write(state.Plus3BusLatch.TStates);
             writer.Write(state.Plus3BusLatch.Value);
             if (state.Plus3Drive is { } drive)
-                WriteEmptyPlus3Drive(writer, drive);
+                WritePlus3Commands(writer, drive);
+            if (state.MountedPlus3Drive is { } mounted)
+                WriteMountedPlus3Drive(writer, mounted);
             writer.Flush();
             return stream.ToArray();
         }
 
-        public void RestorePersistentState(byte[] data)
+        public void RestorePersistentState(byte[] data, DskImage? disk = null)
         {
             ArgumentNullException.ThrowIfNull(data);
             PersistentStateData restored = ReadPersistentState(data);
             EnsureQuickStateMediaSupported();
-            ValidateQuickStateDrive(restored.Plus3Drive);
+            ValidateQuickStateDrive(restored.Plus3Drive, restored.MountedPlus3Drive, disk, restored.CpuState.TStates);
 
             Reset(restored.Model);
             QuickState state = CaptureQuickState();
@@ -106,11 +110,14 @@ namespace Derby
             state.FloatingBusSampleAdjustTStates = restored.FloatingBusSampleAdjustTStates;
             state.Plus3BusLatch = restored.Plus3BusLatch;
             state.Plus3Drive = restored.Plus3Drive;
+            state.MountedPlus3Drive = restored.MountedPlus3Drive;
+            state.Plus3Image = disk;
+            state.Plus3DiskName = null;
             state.TStatesUntilNextInterrupt = restored.TStatesUntilNextInterrupt;
             state.RealignInterruptPhaseAfterNextAccept = restored.RealignInterruptPhaseAfterNextAccept;
             state.InterruptPulseEndTStates = restored.InterruptPulseEndTStates;
             state.AyState = new Ay8912.QuickState(restored.AyRegisters, restored.AySelectedRegister);
-            RestoreQuickState(state);
+            RestoreQuickState(state, disk);
         }
 
         private static PersistentStateData ReadPersistentState(byte[] data)
@@ -178,7 +185,9 @@ namespace Derby
                         throw new InvalidDataException("The Quick State ASIC bus timestamp is invalid.");
                 }
                 if (version >= 5)
-                    restored.Plus3Drive = ReadEmptyPlus3Drive(reader);
+                    restored.Plus3Drive = ReadPlus3Commands(reader);
+                if (version >= 6)
+                    restored.MountedPlus3Drive = ReadMountedPlus3Drive(reader);
                 if (stream.Position != stream.Length)
                     throw new InvalidDataException("The Quick State payload contains unexpected trailing data.");
                 ValidatePersistentState(restored);
@@ -190,7 +199,7 @@ namespace Derby
             }
         }
 
-        private static void WriteEmptyPlus3Drive(BinaryWriter writer, Plus3DiskController.EmptyDriveState state)
+        private static void WritePlus3Commands(BinaryWriter writer, Plus3DiskController.CommandState state)
         {
             writer.Write(state.MotorOn);
             writer.Write(state.Cylinder);
@@ -207,7 +216,7 @@ namespace Derby
             writer.Write(state.Result);
         }
 
-        private static Plus3DiskController.EmptyDriveState ReadEmptyPlus3Drive(BinaryReader reader)
+        private static Plus3DiskController.CommandState ReadPlus3Commands(BinaryReader reader)
         {
             bool motorOn = reader.ReadBoolean();
             byte cylinder = reader.ReadByte();
@@ -226,6 +235,50 @@ namespace Derby
             if (resultLength > 7 || (commandLength != 0 && resultLength != 0))
                 throw new InvalidDataException("The Quick State +3 result length is invalid.");
             return new(motorOn, cylinder, expectedLength, command, interrupts, ReadExact(reader, resultLength));
+        }
+
+        private static void WriteMountedPlus3Drive(BinaryWriter writer, Plus3DiskController.MountedDriveState state)
+        {
+            writer.Write(Convert.FromHexString(state.Sha256));
+            writer.Write(state.SectorCursor);
+            writer.Write(state.ByteIndex);
+            writer.Write(state.LastAccess.HasValue);
+            if (state.LastAccess.HasValue)
+                writer.Write(state.LastAccess.Value);
+            writer.Write((ushort)state.Transfer.Length);
+            foreach (var slice in state.Transfer)
+            {
+                writer.Write((ushort)slice.SectorIndex);
+                writer.Write(slice.Offset);
+                writer.Write(slice.Length);
+            }
+            writer.Write((ushort)state.WeakSamples.Length);
+            foreach (var entry in state.WeakSamples)
+            {
+                writer.Write((ushort)entry.SectorIndex);
+                writer.Write(entry.NextSample);
+            }
+        }
+
+        private static Plus3DiskController.MountedDriveState ReadMountedPlus3Drive(BinaryReader reader)
+        {
+            string sha256 = Convert.ToHexString(ReadExact(reader, 32));
+            int sectorCursor = reader.ReadInt32();
+            int byteIndex = reader.ReadInt32();
+            ulong? lastAccess = reader.ReadBoolean() ? reader.ReadUInt64() : null;
+            int transferCount = reader.ReadUInt16();
+            if (transferCount > 256)
+                throw new InvalidDataException("The Quick State +3 transfer count is invalid.");
+            var transfer = new Plus3DiskController.SectorSlice[transferCount];
+            for (int i = 0; i < transfer.Length; i++)
+                transfer[i] = new(reader.ReadUInt16(), reader.ReadInt32(), reader.ReadInt32());
+            int sampleCount = reader.ReadUInt16();
+            if (sampleCount > DskImage.MaximumSectors)
+                throw new InvalidDataException("The Quick State +3 weak-sector count is invalid.");
+            var samples = new (int SectorIndex, int NextSample)[sampleCount];
+            for (int i = 0; i < samples.Length; i++)
+                samples[i] = (reader.ReadUInt16(), reader.ReadInt32());
+            return new(sha256, sectorCursor, byteIndex, lastAccess, transfer, samples);
         }
 
         private static void WriteAmxChannel(BinaryWriter writer, AmxMouse.Channel channel)
@@ -333,7 +386,8 @@ namespace Derby
             public int FloatingBusDisplayStartAdjustTStates;
             public int FloatingBusSampleAdjustTStates;
             public AsicBusLatch Plus3BusLatch;
-            public Plus3DiskController.EmptyDriveState? Plus3Drive;
+            public Plus3DiskController.CommandState? Plus3Drive;
+            public Plus3DiskController.MountedDriveState? MountedPlus3Drive;
             public int TStatesUntilNextInterrupt;
             public bool RealignInterruptPhaseAfterNextAccept;
             public ulong? InterruptPulseEndTStates;

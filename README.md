@@ -82,8 +82,9 @@ reached on tested releases, including games, raster demos, and audio demos.
 ## Current Limitations
 
 - The +3 supports one read-only DSK drive (A:). The separate +D interface
-  supports one read-only MGT drive on 48K, 128K, and grey +2. On Windows, +3
-  Quick States require an empty drive. Quick State is unavailable while +D is attached.
+  supports one read-only MGT drive on 48K, 128K, and grey +2. Windows +3
+  Quick States support mounted disks and require the original image bytes on restore.
+  Quick State is unavailable while +D is attached.
 - SZX loading supports original 48K and 128K snapshots, but not all
   peripherals. See [supported snapshot state](docs/USER_GUIDE.md#szx-snapshots).
 - Some protected tapes and timing-sensitive titles have only partial coverage.

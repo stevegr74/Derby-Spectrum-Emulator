@@ -1,6 +1,7 @@
 using System.Drawing;
 using System.Reflection;
 using System.Windows.Forms;
+using Derby.Disk;
 using Xunit;
 
 namespace Derby.Tests
@@ -178,6 +179,129 @@ namespace Derby.Tests
             });
             Assert.IsType<Action>(Invoke(owner, "GetMainShortcutAction", Keys.F10))();
             Assert.True(handled, failure?.ToString());
+        }
+
+        [Fact]
+        public void F10_RestoresAMountedPlus3ReadAndRelocatesOnlyTheMatchingDisk()
+        {
+            RunSta(() =>
+            {
+                string directory = Path.Combine(Path.GetTempPath(), $"derby-mounted-plus3-{Guid.NewGuid():N}");
+                Directory.CreateDirectory(directory);
+                string original = Path.Combine(directory, "original.dsk");
+                string moved = Path.Combine(directory, "moved.dsk");
+                var store = new QuickStateArchiveStore(Path.Combine(directory, "quick-states.dat"));
+                var romSet = SpectrumRomSet.BundledPlus3(Path.Combine(AppContext.BaseDirectory, "ROMs"));
+                byte[] image = BuildTestDisk();
+                File.WriteAllBytes(original, image);
+                try
+                {
+                    using (var first = new MainForm(store))
+                    {
+                        first.Show();
+                        Application.DoEvents();
+                        using var pause = (IDisposable)Invoke(first, "AcquireEmulationPauseLease")!;
+                        Invoke(first, "ApplyRomSet", romSet);
+                        var machine = first.MachineForTesting;
+                        machine.InsertDisk(DskImage.Load(original), "original.dsk");
+                        machine.DebugWritePort(0x1FFD, 8);
+                        foreach (byte value in new byte[] { 0x46, 0, 0, 0, 1, 0, 1, 0x2A, 128 })
+                            machine.DebugWritePort(0x3FFD, value);
+                        for (int i = 0; i < 31; i++)
+                            Assert.Equal(i, machine.DebugReadPort(0x3FFD));
+                        OpenWithF10(first, dialog =>
+                        {
+                            Find<Button>(dialog, "QuickStateSave1").PerformClick();
+                            Assert.Equal("original.dsk", Find<Label>(dialog, "QuickStateMedia1").Text);
+                        });
+                        VerifyRemainder(machine);
+                        OpenWithF10(first, dialog => Find<Button>(dialog, "QuickStateLoad1").PerformClick());
+                        VerifyRemainder(first.MachineForTesting);
+                    }
+
+                    File.Move(original, moved);
+                    using (var restarted = new MainForm(store))
+                    {
+                        restarted.Show();
+                        Application.DoEvents();
+                        using var pause = (IDisposable)Invoke(restarted, "AcquireEmulationPauseLease")!;
+                        var current = restarted.MachineForTesting;
+                        current.PokeMemory(0x8123, 0x5A);
+                        int prompts = 0;
+                        Assert.False(restarted.TryRestoreQuickStateSlot(0, disk =>
+                        {
+                            Assert.Equal("original.dsk", disk.Name);
+                            prompts++;
+                            return null;
+                        }, error => throw new InvalidOperationException(error)));
+                        VerifyUnchanged();
+
+                        image[^1] ^= 1; // Identical filename and geometry, different bytes.
+                        File.WriteAllBytes(original, image);
+                        var errors = new List<string>();
+                        Assert.False(restarted.TryRestoreQuickStateSlot(0, _ =>
+                        {
+                            prompts++;
+                            return original;
+                        }, errors.Add));
+                        Assert.Contains("does not match", Assert.Single(errors));
+                        VerifyUnchanged();
+
+                        Assert.True(restarted.TryRestoreQuickStateSlot(0, _ =>
+                        {
+                            prompts++;
+                            return moved;
+                        }, error => throw new InvalidOperationException(error)));
+                        Assert.Equal(3, prompts);
+                        Assert.Equal("moved.dsk", restarted.MachineForTesting.MountedDiskName);
+                        VerifyRemainder(restarted.MachineForTesting);
+
+                        void VerifyUnchanged()
+                        {
+                            Assert.Same(current, restarted.MachineForTesting);
+                            Assert.Equal(0x5A, current.PeekMemory(0x8123));
+                            Assert.False(current.HasMountedPlus3Disk);
+                        }
+                    }
+
+                    using var reopened = new MainForm(store);
+                    reopened.Show();
+                    Application.DoEvents();
+                    using var reopenedPause = (IDisposable)Invoke(reopened, "AcquireEmulationPauseLease")!;
+                    Assert.True(reopened.TryRestoreQuickStateSlot(0, _ => throw new InvalidOperationException("Disk path was not saved."),
+                        error => throw new InvalidOperationException(error)));
+                    VerifyRemainder(reopened.MachineForTesting);
+                }
+                finally
+                {
+                    Directory.Delete(directory, recursive: true);
+                }
+            });
+
+            static void VerifyRemainder(SpectrumMachine machine)
+            {
+                Assert.Equal(0xF0, machine.DebugReadPort(0x2FFD));
+                for (int i = 31; i < 128; i++)
+                    Assert.Equal(i, machine.DebugReadPort(0x3FFD));
+                Assert.Equal(0xD0, machine.DebugReadPort(0x2FFD));
+                Assert.Equal(new byte[] { 0x40, 0x80, 0, 0, 0, 1, 0 },
+                    Enumerable.Range(0, 7).Select(_ => machine.DebugReadPort(0x3FFD)).ToArray());
+            }
+        }
+
+        private static byte[] BuildTestDisk()
+        {
+            byte[] image = new byte[768];
+            "EXTENDED CPC DSK File\r\nDisk-Info\r\n"u8.CopyTo(image);
+            image[48] = image[49] = 1;
+            image[52] = 2;
+            "Track-Info\r\n"u8.CopyTo(image.AsSpan(256));
+            image[256 + 21] = 1;
+            image[256 + 24 + 2] = 1;
+            image[256 + 24 + 6] = 128;
+            for (int i = 0; i < 128; i++)
+                image[512 + i] = (byte)i;
+            return image;
         }
 
         [Fact]

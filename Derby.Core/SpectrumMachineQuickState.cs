@@ -49,7 +49,10 @@ namespace Derby
             internal int FloatingBusDisplayStartAdjustTStates;
             internal int FloatingBusSampleAdjustTStates;
             internal AsicBusLatch Plus3BusLatch;
-            internal Plus3DiskController.EmptyDriveState? Plus3Drive;
+            internal Plus3DiskController.CommandState? Plus3Drive;
+            internal Plus3DiskController.MountedDriveState? MountedPlus3Drive;
+            internal DskImage? Plus3Image;
+            internal string? Plus3DiskName;
             internal int TStatesUntilNextInterrupt;
             internal bool RealignInterruptPhaseAfterNextAccept;
             internal ulong? InterruptPulseEndTStates;
@@ -119,7 +122,10 @@ namespace Derby
                 FloatingBusDisplayStartAdjustTStates = floatingBusDisplayStartAdjustTStates,
                 FloatingBusSampleAdjustTStates = floatingBusSampleAdjustTStates,
                 Plus3BusLatch = plus3BusLatch,
-                Plus3Drive = RomSet.HasPlus3DiskDrive ? diskController.CaptureEmptyDrive() : null,
+                Plus3Drive = RomSet.HasPlus3DiskDrive ? diskController.CaptureCommands() : null,
+                MountedPlus3Drive = diskController.CaptureMountedDrive(),
+                Plus3Image = diskController.Image,
+                Plus3DiskName = MountedDiskName,
                 TStatesUntilNextInterrupt = tStatesUntilNextInterrupt,
                 RealignInterruptPhaseAfterNextAccept = realignInterruptPhaseAfterNextAccept,
                 InterruptPulseEndTStates = interruptPulseEndTStates,
@@ -133,11 +139,12 @@ namespace Derby
             return state;
         }
 
-        public void RestoreQuickState(QuickState state)
+        public void RestoreQuickState(QuickState state, DskImage? disk = null)
         {
             ArgumentNullException.ThrowIfNull(state);
             EnsureQuickStateMediaSupported();
-            ValidateQuickStateDrive(state.Plus3Drive);
+            disk ??= state.Plus3Image;
+            ValidateQuickStateDrive(state.Plus3Drive, state.MountedPlus3Drive, disk, state.CpuState.TStates);
             ValidateQuickState(state);
 
             ClearLogs();
@@ -187,23 +194,39 @@ namespace Derby
             RestoreFrameCaptureState(state);
             RestoreMediaState(state);
             if (state.Plus3Drive is { } drive)
-                diskController.RestoreEmptyDrive(drive);
+            {
+                diskController.SetDisk(disk);
+                diskController.RestoreCommands(drive);
+                if (state.MountedPlus3Drive is { } mounted)
+                    diskController.RestoreMountedDrive(mounted);
+                MountedDiskName = disk == null ? null : DiskDisplayName(disk, state.Plus3DiskName);
+            }
             RestoreMountedLoadContinuation(state);
         }
 
         private void EnsureQuickStateMediaSupported()
         {
-            if (HasMountedPlus3Disk)
-                throw new NotSupportedException("Quick State is not supported while a +3 disk is mounted.");
             if (HasPlusD)
                 throw new NotSupportedException("Quick State does not capture the +D interface.");
         }
 
-        private void ValidateQuickStateDrive(Plus3DiskController.EmptyDriveState? state)
+        private void ValidateQuickStateDrive(Plus3DiskController.CommandState? state,
+            Plus3DiskController.MountedDriveState? mounted, DskImage? disk, ulong now)
         {
             if ((state != null) != RomSet.HasPlus3DiskDrive)
                 throw new InvalidOperationException("The Quick State does not match the current +3 drive configuration.");
+            if ((mounted == null) != (disk == null) || (mounted != null && state == null))
+                throw new InvalidDataException("The Quick State requires its original mounted disk image.");
+            if (mounted != null)
+            {
+                if (mounted.Transfer.Length != 0 && (state!.Command.Length != 0 || state.Result.Length == 0))
+                    throw new InvalidDataException("The Quick State disk command does not match its pending transfer.");
+                Plus3DiskController.ValidateMountedDrive(mounted, disk!, now);
+            }
         }
+
+        private static string DiskDisplayName(DskImage disk, string? fallback) =>
+            Path.GetFileName(disk.SourcePath) ?? fallback ?? "+3 disk";
 
         private void RestoreFrameCaptureState(QuickState state)
         {
