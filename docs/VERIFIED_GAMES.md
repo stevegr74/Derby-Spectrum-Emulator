@@ -98,7 +98,7 @@ that every level, control path, or hardware edge case has been tested.
 | 🟢 | Dream Warrior (original) | `.tzx` | Stock 48K and original 128K reach tape end and start the first stage. `Z` and `X` move the player left and right and scroll the arena (`Dream Warrior (orig. release).tzx`). |
 | 🟢 | Dream Warrior (128K TAP) | `.tap` | On original 128K, press Space to dismiss the loading picture, then press Space again at the title to start. First-stage movement and scrolling match the original TZX and snapshots. The tape stays at end during play (`DREAM 128K.TAP`). |
 | 🟢 | Driller (original release) | `.tzx` | Tape ends in stock 48K. The original manual-word challenge accepts the correct answer; keyboard input starts the Amethyst mission and changes the viewpoint (`Driller (orig. release).tzx`) |
-| 🟠 | Dun Darach (Gargoyle original and Rebound) | `.tzx` | Both editions display the loading artwork in both modes; gameplay not reached. |
+| 🟢 | Dun Darach (Gargoyle original and Rebound) | `.tzx` | Both editions finish the ROM-driven load and reach the options menu in stock 48K and original 128K. Tape transport reaches Ended. Selecting option 1 enters the city, and walking scrolls the street. |
 | 🟢 | Dustin (English) | `.tap` | In stock 48K the tape stops before the following record. Starting a game reaches the prison cell and keyboard input changes the view. Later records were not tested (`DUSTIN (English).TAP`) |
 | 🟢 | Dynamite Dan (original release) | `.tzx` | Loading reaches the stable control-selection menu |
 | 🟢 | Dynamite Dan II (Mirrorsoft original) | `.tzx` | Loading reaches the stable title screen |
@@ -319,7 +319,7 @@ that every level, control path, or hardware edge case has been tested.
 | 🟠 | Deus Ex Machina (parts 1 and 2) | `.sna` | Both snapshots restore programme screens; the audio-synchronised sequence and part handoff were not checked. |
 | 🟢 | Doomdark's Revenge | `.sna` | Advances from the title to Luxor's character view at the Gate of Varenorn (`Doomdark's Revenge.sna`). |
 | 🟢 | Dream Warrior | `.sna`, `.z80` | Both formats restore to the title and start the first stage. Left and right movement scroll the arena as on tape (`dream warrior.sna`, `dream.z80`). |
-| 🟠 | Dun Darach | `.sna` | Restores the options screen; gameplay not exercised. |
+| 🟢 | Dun Darach | `.sna` | Restores the options menu in stock 48K. Selecting option 1 enters the city, and walking scrolls the street. |
 | 🟢 | Everyone's a Wally | `.sna` | Keyboard selection and start enter the game and show Wally's inventory and endurance display. |
 | 🟠 | Excalibur (exalibur) | `.sna` | Restores the text-adventure room and prompt; commands not exercised. |
 | 🟠 | Fairlight | `.z80` | Restores the illustrated title; gameplay not exercised. |
