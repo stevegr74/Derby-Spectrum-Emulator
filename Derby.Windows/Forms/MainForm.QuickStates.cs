@@ -7,11 +7,11 @@ namespace Derby
         private void OpenQuickStateManager()
         {
             using IDisposable pauseLease = AcquireEmulationPauseLease();
-            if (selectedRomSet.HasPlus3DiskDrive || machine.HasPlusD)
+            if (machine.HasMountedPlus3Disk || machine.HasPlusD)
             {
                 string message = machine.HasPlusD
                     ? "Quick State is not yet supported while +D is attached. Reset the machine from the Machine menu to detach +D."
-                    : "Quick State is not yet supported for the +3. Switch to another model to use saved slots.";
+                    : "Quick State is unavailable while a +3 disk is mounted. Eject the disk from F8 - Disk Drive to use saved slots.";
                 MessageBox.Show(this, message,
                     "Quick State Manager", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
@@ -153,7 +153,7 @@ namespace Derby
         }
 
         private SpectrumRomSet? ResolveBundledRomSet(string name) =>
-            new[] { bundled128RomSet, bundled48RomSet, bundledPlus2RomSet, bundledPlus2ARomSet }
+            new[] { bundled128RomSet, bundled48RomSet, bundledPlus2RomSet, bundledPlus2ARomSet, bundledPlus3RomSet }
                 .FirstOrDefault(candidate => string.Equals(candidate.Name, name, StringComparison.Ordinal));
 
         private void PersistQuickStateArchive()

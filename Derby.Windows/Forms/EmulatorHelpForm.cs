@@ -21,7 +21,7 @@ namespace Derby
                 ("F7", "Insert or change a tape without resetting; the tape stays stopped"),
                 ("F8", "Open Disk Drive for read-only +3 and +D disk images"),
                 ("F9", "Load a .sna, .z80, or .szx snapshot, or play an .rzx recording"),
-                ("F10", "Open Quick State Manager (not on +3 or with +D attached)"),
+                ("F10", "Open Quick State Manager (unavailable with a +3 disk mounted or +D attached)"),
                 ("F11", "Open the paused debugger and disassembler"),
                 ("F12", "Save a diagnostic dump and briefly show an on-screen badge"),
                 ("Shift+F12", "Open Debug Dumps to view saved files or locate them in Explorer"),
