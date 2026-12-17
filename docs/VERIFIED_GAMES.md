@@ -106,7 +106,8 @@ that every level, control path, or hardware edge case has been tested.
 | 🟢 | Exolon | `.tap`, `.tzx` | Both formats reach gameplay with keyboard controls in 48K and original 128K, with the tape at end |
 | 🟢 | Exploding Fist+ (original) | `.tzx` | The protected load reaches the title and tape end in stock 48K and original 128K. In both modes, a one-player bout accepts left and right movement and attacks register hits and score points (`Exploding Fist+ (orig. release).tzx`). |
 | 🟢 | Express Raider (original) | `.tzx` | Stock 48K and original 128K stop at the recorded marker. Choose a controller, resume the tape once, then confirm the controller in the game. The tape ends and the opening Gold City fight accepts input. Original 128K uses 48 BASIC for the loader without changing the hardware model. |
-| 🟠 | Fairlight (128K, ABC Soft 48K, 48K releases 1 and 2) | `.tzx` | 128K edition displays the title on its named model; the three 48K releases display artwork in stock 48K. Gameplay not confirmed. |
+| 🟢 | Fairlight (48K Release 1 and original 128K Alkatraz) | `.tzx` | The 48K Release 1 tape in stock 48K and the original 128K tape in original 128K both finish loading and reach tape end. In both versions, Isvar moves through the opening courtyard and crosses the doorway into the stairwell. |
+| 🟠 | Fairlight (ABC Soft 48K and 48K Release 2) | `.tzx` | Both display loading artwork in stock 48K; gameplay has not been verified. |
 | 🟠 | Fairlight (new 128K and 48K TAP copies) | `.tap` | Loading artwork observed on the named models; gameplay has not been verified. |
 | 🟠 | Fairlight II (original 128K and 48K Alkatraz) | `.tzx` | Loading artwork observed; later loading and gameplay not confirmed. |
 | 🟢 | Fairlight: A Prelude | `.tap` | Loading reaches the illustrated title screen and remains stable |
