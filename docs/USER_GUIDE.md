@@ -105,7 +105,7 @@ Press `F1` to open Help. Emulation pauses while it is open. The first page lists
 | `F7` | Insert or change tape without resetting; press Play or `F5` when ready |
 | `F8` | Open Disk Drive for read-only +3 `.dsk` and +D `.mgt` images |
 | `F9` | Load a `.sna`, `.z80`, or `.szx` snapshot, or play an `.rzx` recording |
-| `F10` | Open the paused eight-slot Quick State Manager (unavailable with a +3 disk mounted or while +D is attached) |
+| `F10` | Open the paused eight-slot Quick State Manager (unavailable while +D is attached) |
 | `F11` | Open the paused debugger and disassembler |
 | `F12` | Save a machine diagnostic dump and briefly show an on-screen badge |
 | `Shift+F12` | Open Debug Dumps to open saved reports or locate them in File Explorer |
@@ -459,10 +459,9 @@ Disk writes and a second drive are not supported.
 
 Press `F10` to open the paused Quick State Manager. It provides eight persistent
 slots in a compact two-column window. It scrolls only when the full layout
-does not fit the monitor's work area. On the +3, eject any disk with `F8`
-before saving or restoring. The slot preserves the empty drive and its controller
-state, including after a restart. Quick State remains unavailable while +D is
-attached, even with no disk inserted.
+does not fit the monitor's work area. Windows +3 slots preserve the drive and
+controller state, whether the drive is empty or has a read-only `.dsk` mounted.
+Quick State remains unavailable while +D is attached, even with no disk inserted.
 
 ![Fixed Quick State Manager showing all eight persistent slots](images/quick-state-manager.png)
 
@@ -471,6 +470,13 @@ attached, even with no disk inserted.
 Each slot shows a clean Spectrum-frame thumbnail, the loaded media name, the
 captured machine profile, and the local capture date and time. Empty slots are
 clearly labelled and cannot be loaded.
+
+A mounted +3 slot shows the disk filename and stores a reference to the file,
+not a copy. On load, DERBY checks the image's contents before restoring. If the
+file is missing or has changed, choose **Locate Quick State disk** and select
+an identical copy, even if renamed. Selecting a different image or cancelling
+leaves the current machine and disk untouched. A successful relocation updates
+the slot's saved path.
 
 1. Choose **Save** on an empty slot to capture the current machine.
 2. Choose **Load** on an occupied slot to restore it and close the manager.
@@ -491,6 +497,7 @@ reinstates the captured ROM set and paging family.
 
 After DERBY is restarted, a persisted slot restores CPU registers, RAM, paging,
 machine profile, border/video-visible state, AY registers, and interrupt timing.
+A mounted +3 slot also reopens the verified disk and resumes any pending read.
 An active tape or RZX stream is not reopened after a restart. Its exact position
 and continuation are only available from the live slot in the original session.
 If the tape had ended when you saved, it remains in the deck after a same-session
@@ -760,7 +767,7 @@ Press `F5` once. If loading fails immediately, capture the exact error rather th
 ## Appendix A - Current Limitations
 
 - SZX support targets original 48K and 128K machine state. Other Spectrum models and unsupported peripheral states are rejected; see [SZX Snapshots](#szx-snapshots).
-- +3 emulates one read-only drive. Disk writes, formatting, and Quick State with a disk mounted are not supported.
+- +3 emulates one read-only drive. Disk writes and formatting are not supported.
 - +D emulates one read-only drive for double-sided 80-track `.mgt` images. Quick State is unavailable while +D is attached.
 - SZX snapshots that carry mouse peripheral state are not supported. Quick State preserves emulated mouse state but does not recapture the Windows pointer.
 - Broader protected/custom TZX compatibility remains ongoing.

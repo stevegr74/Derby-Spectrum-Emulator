@@ -56,7 +56,8 @@ namespace Derby
                         saved.MediaDisplayName,
                         identity,
                         thumbnail,
-                        saved.CapturedAtUtc);
+                        saved.CapturedAtUtc,
+                        saved.Disk);
                 }
             }
             catch
@@ -89,7 +90,8 @@ namespace Derby
                     MediaSha256 = slot.MediaIdentity?.Sha256,
                     CapturedAtUtc = slot.CapturedAtUtc,
                     PersistentState = slot.PersistentState,
-                    ThumbnailPng = thumbnail.ToArray()
+                    ThumbnailPng = thumbnail.ToArray(),
+                    Disk = slot.Disk
                 });
             }
 
@@ -127,6 +129,7 @@ namespace Derby
             public DateTime CapturedAtUtc { get; set; }
             public byte[]? PersistentState { get; set; }
             public byte[]? ThumbnailPng { get; set; }
+            public QuickStateDiskReference? Disk { get; set; }
         }
     }
 }

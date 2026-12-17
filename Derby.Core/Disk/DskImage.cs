@@ -1,13 +1,19 @@
 using System.Buffers.Binary;
+using System.Security.Cryptography;
 
 namespace Derby.Disk;
 
 public sealed class DskImage
 {
     private readonly Dictionary<(int Cylinder, int Head), Sector[]> tracks = new();
-    internal sealed record Sector(byte C, byte H, byte R, byte N, byte St1, byte St2, byte[] Data);
+    private readonly List<Sector> allSectors = new();
+    internal const int MaximumSectors = 204 * 29;
+    internal sealed record Sector(int Index, byte C, byte H, byte R, byte N, byte St1, byte St2, byte[] Data);
 
-    private DskImage() { }
+    private DskImage(ReadOnlySpan<byte> data) => Sha256 = Convert.ToHexString(SHA256.HashData(data));
+
+    public string Sha256 { get; }
+    public string? SourcePath { get; private set; }
 
     public static DskImage Load(string path)
     {
@@ -16,7 +22,9 @@ public sealed class DskImage
             throw new InvalidDataException("The disk image exceeds the supported size.");
         byte[] data = new byte[(int)stream.Length];
         stream.ReadExactly(data);
-        return Parse(data);
+        DskImage image = Parse(data);
+        image.SourcePath = Path.GetFullPath(path);
+        return image;
     }
 
     public static DskImage Parse(ReadOnlySpan<byte> data)
@@ -29,7 +37,7 @@ public sealed class DskImage
         if (cylinders == 0 || heads is not (1 or 2) || cylinders * heads > 204)
             throw new InvalidDataException("Unsupported DSK track geometry.");
 
-        var image = new DskImage();
+        var image = new DskImage(data);
         int offset = 256;
         for (int slot = 0; slot < cylinders * heads; slot++)
         {
@@ -53,7 +61,9 @@ public sealed class DskImage
                 int length = extended ? BinaryPrimitives.ReadUInt16LittleEndian(id[6..]) : 128 << track[20];
                 if (length > size - position)
                     throw new InvalidDataException("Truncated DSK sector data.");
-                sectors[i] = new Sector(id[0], id[1], id[2], id[3], id[4], id[5], track.Slice(position, length).ToArray());
+                sectors[i] = new Sector(image.allSectors.Count, id[0], id[1], id[2], id[3], id[4], id[5],
+                    track.Slice(position, length).ToArray());
+                image.allSectors.Add(sectors[i]);
                 position += length;
             }
             image.tracks.Add((slot / heads, slot % heads), sectors);
@@ -63,4 +73,8 @@ public sealed class DskImage
 
     internal Sector[] GetTrack(int cylinder, int head) =>
         tracks.TryGetValue((cylinder, head), out Sector[]? sectors) ? sectors : [];
+
+    internal Sector GetSector(int index) => (uint)index < (uint)allSectors.Count
+        ? allSectors[index]
+        : throw new InvalidDataException("The Quick State refers to a sector not in the disk image.");
 }
