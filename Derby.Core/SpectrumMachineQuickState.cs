@@ -1,4 +1,5 @@
 using Derby.Audio;
+using Derby.Disk;
 using Derby.Tape;
 using Derby.Z80;
 
@@ -48,6 +49,7 @@ namespace Derby
             internal int FloatingBusDisplayStartAdjustTStates;
             internal int FloatingBusSampleAdjustTStates;
             internal AsicBusLatch Plus3BusLatch;
+            internal Plus3DiskController.EmptyDriveState? Plus3Drive;
             internal int TStatesUntilNextInterrupt;
             internal bool RealignInterruptPhaseAfterNextAccept;
             internal ulong? InterruptPulseEndTStates;
@@ -71,10 +73,7 @@ namespace Derby
 
         public QuickState CaptureQuickState()
         {
-            if (RomSet.HasPlus3DiskDrive)
-                throw new NotSupportedException("Quick State does not capture the +3 disk controller.");
-            if (HasPlusD)
-                throw new NotSupportedException("Quick State does not capture the +D interface.");
+            EnsureQuickStateMediaSupported();
 
             var state = new QuickState(DateTime.UtcNow, MachineModel, cpu.Regs.PC)
             {
@@ -120,6 +119,7 @@ namespace Derby
                 FloatingBusDisplayStartAdjustTStates = floatingBusDisplayStartAdjustTStates,
                 FloatingBusSampleAdjustTStates = floatingBusSampleAdjustTStates,
                 Plus3BusLatch = plus3BusLatch,
+                Plus3Drive = RomSet.HasPlus3DiskDrive ? diskController.CaptureEmptyDrive() : null,
                 TStatesUntilNextInterrupt = tStatesUntilNextInterrupt,
                 RealignInterruptPhaseAfterNextAccept = realignInterruptPhaseAfterNextAccept,
                 InterruptPulseEndTStates = interruptPulseEndTStates,
@@ -136,8 +136,8 @@ namespace Derby
         public void RestoreQuickState(QuickState state)
         {
             ArgumentNullException.ThrowIfNull(state);
-            if (HasPlusD)
-                throw new NotSupportedException("Quick State does not capture the +D interface.");
+            EnsureQuickStateMediaSupported();
+            ValidateQuickStateDrive(state.Plus3Drive);
             ValidateQuickState(state);
 
             ClearLogs();
@@ -186,7 +186,23 @@ namespace Derby
             ulaRaster.RestoreQuickState(state.UlaRasterState);
             RestoreFrameCaptureState(state);
             RestoreMediaState(state);
+            if (state.Plus3Drive is { } drive)
+                diskController.RestoreEmptyDrive(drive);
             RestoreMountedLoadContinuation(state);
+        }
+
+        private void EnsureQuickStateMediaSupported()
+        {
+            if (HasMountedPlus3Disk)
+                throw new NotSupportedException("Quick State is not supported while a +3 disk is mounted.");
+            if (HasPlusD)
+                throw new NotSupportedException("Quick State does not capture the +D interface.");
+        }
+
+        private void ValidateQuickStateDrive(Plus3DiskController.EmptyDriveState? state)
+        {
+            if ((state != null) != RomSet.HasPlus3DiskDrive)
+                throw new InvalidOperationException("The Quick State does not match the current +3 drive configuration.");
         }
 
         private void RestoreFrameCaptureState(QuickState state)
