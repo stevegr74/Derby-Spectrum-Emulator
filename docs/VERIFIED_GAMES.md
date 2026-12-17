@@ -109,7 +109,8 @@ that every level, control path, or hardware edge case has been tested.
 | 🟢 | Fairlight (48K Release 1 and original 128K Alkatraz) | `.tzx` | The 48K Release 1 tape in stock 48K and the original 128K tape in original 128K both finish loading and reach tape end. In both versions, Isvar moves through the opening courtyard and crosses the doorway into the stairwell. |
 | 🟠 | Fairlight (ABC Soft 48K and 48K Release 2) | `.tzx` | Both display loading artwork in stock 48K; gameplay has not been verified. |
 | 🟠 | Fairlight (new 128K and 48K TAP copies) | `.tap` | Loading artwork observed on the named models; gameplay has not been verified. |
-| 🟠 | Fairlight II (original 128K and 48K Alkatraz) | `.tzx` | Loading artwork observed; later loading and gameplay not confirmed. |
+| 🟢 | Fairlight II (original 128K Alkatraz) | `.tzx` | Original 128K finishes loading and reaches tape end. Starting from the title, Isvar moves through the opening area and into the next forest room. |
+| 🟠 | Fairlight II (original 48K Alkatraz) | `.tzx` | Stock 48K loads Part 1, and Isvar moves from the opening area into the next forest room. Continuous playback reaches tape end but runs past Part 2 before the game requests it. Stop the tape in the gap after Part 1 to leave Part 2 unread, as the [original instructions](https://www.esp32rainbow.com/games/11261) advise. Playing through the later Part 2 handoff is unverified. |
 | 🟢 | Fairlight: A Prelude | `.tap` | Loading reaches the illustrated title screen and remains stable |
 | 🟢 | Fernandez Must Die | `.tap` | The tape ends in stock 48K and original 128K. Start a one-player run with `1`; the Sinclair controls move the player and fire in the opening area. |
 | 🟢 | Feud (Bulldog original release) | `.tzx` | Loading reaches the control-selection menu and remains stable |
