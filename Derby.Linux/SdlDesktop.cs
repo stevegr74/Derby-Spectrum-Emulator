@@ -206,6 +206,7 @@ internal sealed class SdlDesktop : IDisposable
         "F6 loads tape. F7 inserts or changes tape without starting it.\n" +
         "F8 opens Disk Drive (read-only +3 DSK and +D MGT).\n" +
         "F9 loads SNA, Z80 or SZX snapshots or plays an RZX recording.\n" +
+        "SZX selects the saved machine profile; +3 snapshots need an empty drive.\n" +
         "F10 opens eight Quick State slots (unavailable on +3 or while +D is attached).\n" +
         "Shift is Caps Shift. Ctrl or Alt is Symbol Shift. Esc is Break.\n" +
         "Drop a supported file to open it.");

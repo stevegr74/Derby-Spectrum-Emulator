@@ -189,7 +189,6 @@ namespace Derby
         {
             ExecuteWithEmulationPaused(() =>
             {
-                ClearHostAndSpectrumInputState();
                 lock (machineLock)
                 {
                     string extension = Path.GetExtension(path).ToLowerInvariant();
@@ -203,15 +202,31 @@ namespace Derby
                         model = romSet.Model;
                     }
 
-                    SpectrumMachine newMachine = CreateConfiguredMachineForRomSet(romSet, model);
+                    SpectrumMachine newMachine = extension == ".szx"
+                        ? SzxSnapshotLoader.LoadDesktop(File.ReadAllBytes(path), profile =>
+                        {
+                            romSet = profile switch
+                            {
+                                SzxMachineProfile.Spectrum48K => bundled48RomSet,
+                                SzxMachineProfile.Spectrum128K => bundled128RomSet,
+                                SzxMachineProfile.Plus2 => bundledPlus2RomSet,
+                                SzxMachineProfile.Plus2A => bundledPlus2ARomSet,
+                                SzxMachineProfile.Plus3 => bundledPlus3RomSet,
+                                _ => throw new NotSupportedException("The SZX machine profile is not available.")
+                            };
+                            model = romSet.Model;
+                            return CreateConfiguredMachineForRomSet(romSet, model);
+                        })
+                        : CreateConfiguredMachineForRomSet(romSet, model);
                     switch (extension)
                     {
                         case ".sna": SnapshotLoader.Load(newMachine, path, model); break;
                         case ".z80": Z80SnapshotLoader.Load(newMachine, z80!, model); break;
-                        case ".szx": SzxSnapshotLoader.Load(newMachine, path); break;
+                        case ".szx": break; // Loaded using the profile declared by the snapshot.
                         case ".rzx": RzxLoader.Load(newMachine, path); break;
                         default: throw new InvalidOperationException("Select a .sna, .z80 or .szx snapshot, or an .rzx recording.");
                     }
+                    ClearHostAndSpectrumInputState();
                     machine = newMachine;
                     selectedRomSet = romSet;
                     selectedMachineModel = model;

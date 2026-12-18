@@ -82,11 +82,11 @@ reached on tested releases, including games, raster demos, and audio demos.
 ## Current Limitations
 
 - The +3 supports one read-only DSK drive (A:). The separate +D interface
-  supports one read-only MGT drive on 48K, 128K, and grey +2. Windows +3
+  supports one read-only MGT drive on 48K, 128K, and grey +2.
   Windows Quick States support both drives, empty or mounted. Restore requires
   the matching disk image if one was mounted and the matching G+DOS ROM for +D.
-- SZX loading supports original 48K and 128K snapshots, but not all
-  peripherals. See [supported snapshot state](docs/USER_GUIDE.md#szx-snapshots).
+- Desktop SZX import supports 48K, original 128K, grey +2, +2A, and +3 with
+  an empty drive. See [supported snapshot state](docs/USER_GUIDE.md#szx-snapshots).
 - Some protected tapes and timing-sensitive titles have only partial coverage.
   The [compatibility list](docs/VERIFIED_GAMES.md) records known gaps.
 - The browser player has no +2, +2A, +3, or disk support. See the
@@ -146,7 +146,6 @@ Sinclair mappings. See the [Web Player guide](docs/WEB_PLAYER.md#touch-joystick)
 | 40 | [Tape waveform and EAR timing validation](docs/ROADMAP.md#milestone-40---tape-waveform-and-ear-validation) |
 | 41 | [AY and beeper validation](docs/ROADMAP.md#milestone-41---ay-and-beeper-validation) |
 | 42 | [Read-only disk controller validation](docs/ROADMAP.md#milestone-42---read-only-disk-controller-validation) |
-| 44 | [SZX support for more models](docs/ROADMAP.md#milestone-44---szx-support-for-more-models) |
 
 Other planned work includes broader +D compatibility, more game and demo
 validation, PAL TV calibration across the full colour range, and an optional

@@ -70,8 +70,21 @@ and their SHA-256 files.
 | 36 | Standalone WebAssembly player with original 48K/128K, local tapes and snapshots, tape controls, and keyboard and audio support |
 | 38 | Documentation audit corrections: Quick State restart behaviour, release versus source features, hardware validation scope, and guide navigation |
 | 43 | Windows F10 Quick States for empty and mounted read-only +3 and +D drives, including in-flight reads after restart |
+| 44 | Windows and Linux SZX import for grey +2, +2A, and +3, with model selection from the snapshot |
 
 ## Implementation And Validation Notes
+
+### Milestone 44 - SZX Support for More Models
+
+- Windows and Linux select the bundled model declared by the SZX header and
+  restore CPU, timing, video, AY, and paging state, including +2A/+3 all-RAM
+  mappings. Web and SZX embedded in RZX remain limited to 48K and original 128K.
+- The +3 opens with an empty drive. A snapshot with a mounted disk, custom ROM,
+  unsupported peripheral or alternate timing is rejected without replacing
+  the running machine.
+- [Shared fixtures](../test-assets/snapshots/README.md) checked continued
+  execution, model selection and drive handling on Windows and Debian.
+  An independently converted Dark Castle snapshot also resumed on +2A on both.
 
 ### Milestone 43 - Quick States for Read-Only Disk Machines
 

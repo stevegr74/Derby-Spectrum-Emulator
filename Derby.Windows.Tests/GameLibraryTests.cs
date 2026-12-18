@@ -1,12 +1,64 @@
 using System.Reflection;
 using System.Runtime.ExceptionServices;
 using System.Windows.Forms;
+using Derby.Disk;
+using Derby.TestFixtures;
 using Xunit;
 
 namespace Derby.Tests;
 
 public sealed class GameLibraryTests
 {
+    [Theory]
+    [InlineData(3, 0, "+2 Grey", 2)]
+    [InlineData(4, 5, "+2A", 6)]
+    [InlineData(5, 7, "+3", 6)]
+    public void DesktopSzxSelectsItsOwnModelAndResumes(byte id, byte port, string profile, int bank)
+    {
+        WithFolder(root => RunSta(() =>
+        {
+            var library = CreateLibrary(root);
+            using var form = new MainForm(new QuickStateArchiveStore(Path.Combine(root, "states.dat")), library);
+            const BindingFlags privateInstance = BindingFlags.Instance | BindingFlags.NonPublic;
+            using var pause = (IDisposable)typeof(MainForm).GetMethod("AcquireEmulationPauseLease", privateInstance)!
+                .Invoke(form, null)!;
+            string path = Write(root, "Desktop.szx", SzxDesktopFixture.Create(id, port));
+            form.OpenLibraryMedia(new(path));
+            var machine = form.MachineForTesting;
+            Assert.Contains(profile, machine.RomSet.Name);
+            Assert.Equal(bank, machine.GetMappedRamBankForSlot(2));
+            Assert.Equal(id == 5, machine.HasPlus3DiskDrive);
+            Assert.False(machine.HasMountedPlus3Disk);
+            Assert.Equal(0x8000, machine.Cpu.Regs.PC);
+            machine.ExecuteFrame();
+            Assert.Equal(0x5A, machine.PeekMemory(0x9000));
+            DskImage? disk = null;
+            if (id == 5)
+            {
+                disk = DskImage.Load(Write(root, "Live.dsk", BuildDisk()));
+                machine.InsertDisk(disk, "Live.dsk");
+            }
+
+            string invalid = Write(root, "Mounted.szx", SzxDesktopFixture.Create(5, 0, "DSK\0"));
+            var load = typeof(MainForm).GetMethod("LoadSnapshotOrRecording", privateInstance)!;
+            ulong ticks = machine.Cpu.TStates;
+            Assert.IsType<NotSupportedException>(Assert.Throws<TargetInvocationException>(() =>
+                load.Invoke(form, [invalid])).InnerException);
+            Assert.Same(machine, form.MachineForTesting);
+            Assert.Equal(ticks, machine.Cpu.TStates);
+            Assert.Same(disk, machine.MountedPlus3Disk);
+            Assert.Equal(path, Assert.Single(library.Recent).Path);
+
+            if (disk != null)
+            {
+                form.OpenLibraryMedia(new(path));
+                Assert.NotSame(machine, form.MachineForTesting);
+                Assert.True(form.MachineForTesting.HasPlus3DiskDrive);
+                Assert.False(form.MachineForTesting.HasMountedPlus3Disk);
+            }
+        }));
+    }
+
     [Fact]
     public void FolderAndRecentsPersist_WithTwelveDistinctPathsInOpenedOrder()
     {
