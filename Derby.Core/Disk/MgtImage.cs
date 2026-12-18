@@ -1,3 +1,5 @@
+using System.Security.Cryptography;
+
 namespace Derby.Disk;
 
 public sealed class MgtImage
@@ -10,7 +12,15 @@ public sealed class MgtImage
 
     private readonly byte[] bytes;
 
-    private MgtImage(byte[] bytes) => this.bytes = bytes;
+    private MgtImage(byte[] bytes, string? sourcePath = null)
+    {
+        this.bytes = bytes;
+        SourcePath = sourcePath;
+        Sha256 = Convert.ToHexString(SHA256.HashData(bytes));
+    }
+
+    public string? SourcePath { get; }
+    public string Sha256 { get; }
 
     public static MgtImage Load(string path)
     {
@@ -18,7 +28,7 @@ public sealed class MgtImage
         ValidateSize(stream.Length);
         byte[] bytes = new byte[ImageSize];
         stream.ReadExactly(bytes);
-        return new MgtImage(bytes);
+        return new MgtImage(bytes, Path.GetFullPath(path));
     }
 
     public static MgtImage Parse(ReadOnlySpan<byte> bytes)

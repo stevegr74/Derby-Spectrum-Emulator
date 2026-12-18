@@ -7,6 +7,8 @@ public sealed partial class SpectrumMachine
     private PlusDInterface? plusD;
     public bool HasPlusD => plusD != null;
     public string? MountedPlusDDiskName => plusD?.DiskName;
+    public MgtImage? MountedPlusDDisk => plusD?.Disk;
+    public string? PlusDFirmwareSha256 => plusD?.FirmwareSha256;
     private int PlusDByteTime => CurrentCpuClockHz / 31_250;
     private bool IsPlusDOverlay(ushort address) => address < 0x4000 && plusD?.PagedIn == true;
 

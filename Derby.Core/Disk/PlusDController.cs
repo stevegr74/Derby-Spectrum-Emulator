@@ -28,6 +28,32 @@ internal sealed class PlusDController
     private bool typeOneStatus;
     private ulong readyAt;
 
+    internal readonly record struct State(byte DriveControl, byte Track, byte Sector, byte Data, byte Status,
+        int Head, int StepDirection, int ReadOffset, int TransferSide, int TransferSector,
+        bool Multiple, bool TypeOneStatus, ulong ReadyAt);
+
+    internal State Capture() => new(driveControl, track, sector, data, status, head, stepDirection,
+        readOffset, transferSide, transferSector, multiple, typeOneStatus, readyAt);
+
+    internal static void Validate(State state, MgtImage? image)
+    {
+        if (state.Head is < 0 or > 255 || state.StepDirection is not (1 or -1) ||
+            state.ReadOffset is < -1 or >= MgtImage.SectorSize || state.TransferSide is < 0 or >= MgtImage.Sides ||
+            state.TransferSector is < 0 or > 255 ||
+            (state.ReadOffset >= 0 && (state.TypeOneStatus || (state.DriveControl & 1) == 0 ||
+                state.TransferSide != ((state.DriveControl >> 7) & 1) || image == null ||
+                image.GetSector(state.Head, state.TransferSide, state.TransferSector).IsEmpty)))
+            throw new InvalidDataException("The Quick State +D controller state is invalid.");
+    }
+
+    internal void Restore(State state)
+    {
+        (driveControl, track, sector, data, status) = (state.DriveControl, state.Track, state.Sector, state.Data, state.Status);
+        (head, stepDirection, readOffset, transferSide, transferSector) =
+            (state.Head, state.StepDirection, state.ReadOffset, state.TransferSide, state.TransferSector);
+        (multiple, typeOneStatus, readyAt) = (state.Multiple, state.TypeOneStatus, state.ReadyAt);
+    }
+
     public void SetDisk(MgtImage? image)
     {
         disk = image;

@@ -49,11 +49,93 @@ public sealed class PlusDTests
         machine.DebugReadPort(0x12E7);
         Assert.Equal(0xA5, machine.PeekMemory(0x2000));
 
-        Assert.Throws<NotSupportedException>(() => machine.CaptureQuickState());
         Assert.False(machine.HasPlus3DiskDrive);
         var plus3 = new SpectrumMachine(SpectrumRomSet.BundledPlus3(RomFolder));
         Assert.Throws<InvalidOperationException>(() => plus3.AttachPlusD(rom));
         Assert.True(plus3.HasPlus3DiskDrive);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void PlusDQuickStatesRestoreOverlayAndPacedMultiSectorReads(bool mounted)
+    {
+        var machine = new SpectrumMachine(RomFolder);
+        byte[] rom = new byte[8192];
+        rom[8] = 0x3E;
+        rom[9] = 0x42;
+        machine.AttachPlusD(rom);
+        machine.DebugReadPort(0x00E7);
+        machine.PokeMemory(0x2345, 0xA6);
+        byte[] bytes = new byte[MgtImage.ImageSize];
+        for (int i = 0; i < 1024; i++)
+            bytes[i] = (byte)(i ^ (i >> 8));
+        MgtImage? disk = mounted ? MgtImage.Parse(bytes) : null;
+        if (disk != null)
+            machine.InsertPlusDDisk(disk, "fixture.mgt");
+        machine.DebugWritePort(0x00EF, 1);
+        machine.DebugWritePort(0x00F3, 1);
+        machine.DebugWritePort(0x00E3, 0x90);
+        ulong byteTime = (ulong)(machine.CurrentCpuClockHz / 31_250);
+        if (mounted)
+        {
+            for (int i = 0; i < 73; i++)
+            {
+                machine.Cpu.AddTStates(byteTime);
+                Assert.Equal(bytes[i], machine.DebugReadPort(0x00FB));
+            }
+            machine.Cpu.AddTStates(byteTime - 1);
+        }
+
+        byte[] payload = machine.CapturePersistentState();
+        var live = machine.CaptureQuickState();
+        var restarted = new SpectrumMachine(RomFolder);
+        restarted.PokeMemory(0x9000, 0x5A);
+        Assert.Throws<InvalidDataException>(() => restarted.RestorePersistentState(payload, plusDDisk: disk));
+        byte[] wrongRom = (byte[])rom.Clone();
+        wrongRom[^1]++;
+        Assert.Throws<InvalidDataException>(() =>
+            restarted.RestorePersistentState(payload, plusDFirmware: wrongRom, plusDDisk: disk));
+        if (mounted)
+        {
+            Assert.Throws<InvalidDataException>(() => restarted.RestorePersistentState(payload, plusDFirmware: rom));
+            Assert.Throws<InvalidDataException>(() => restarted.RestorePersistentState(payload, plusDFirmware: rom,
+                plusDDisk: MgtImage.Parse(new byte[MgtImage.ImageSize])));
+        }
+        Assert.Equal(0x5A, restarted.PeekMemory(0x9000));
+        Assert.False(restarted.HasPlusD);
+
+        restarted.RestorePersistentState(payload, plusDFirmware: rom, plusDDisk: disk);
+        Verify(restarted);
+        machine.Reset();
+        machine.RestoreQuickState(live);
+        Verify(machine);
+        machine.RestorePersistentState(new SpectrumMachine(RomFolder).CapturePersistentState());
+        Assert.False(machine.HasPlusD);
+        Assert.NotEqual(0x3E, machine.PeekMemory(8));
+
+        void Verify(SpectrumMachine restored)
+        {
+            Assert.True(restored.HasPlusD);
+            Assert.Equal(0x3E, restored.PeekMemory(8));
+            Assert.Equal(0xA6, restored.PeekMemory(0x2345));
+            Assert.Equal(mounted, restored.MountedPlusDDisk != null);
+            if (!mounted)
+            {
+                Assert.Equal(0x10, restored.DebugReadPort(0x00E3) & 0x10);
+                return;
+            }
+
+            Assert.Equal(1, restored.DebugReadPort(0x00E3) & 3);
+            restored.Cpu.AddTStates(1);
+            for (int i = 73; i < 1024; i++)
+            {
+                Assert.Equal(3, restored.DebugReadPort(0x00E3) & 3);
+                Assert.Equal(bytes[i], restored.DebugReadPort(0x00FB));
+                restored.Cpu.AddTStates(byteTime);
+            }
+            Assert.Equal(3, restored.DebugReadPort(0x00F3));
+        }
     }
 
     [Fact]

@@ -53,6 +53,10 @@ namespace Derby
             internal Plus3DiskController.MountedDriveState? MountedPlus3Drive;
             internal DskImage? Plus3Image;
             internal string? Plus3DiskName;
+            internal PlusDInterface.State? PlusD;
+            internal ReadOnlyMemory<byte> PlusDFirmware;
+            internal MgtImage? PlusDImage;
+            internal string? PlusDDiskName;
             internal int TStatesUntilNextInterrupt;
             internal bool RealignInterruptPhaseAfterNextAccept;
             internal ulong? InterruptPulseEndTStates;
@@ -76,7 +80,6 @@ namespace Derby
 
         public QuickState CaptureQuickState()
         {
-            EnsureQuickStateMediaSupported();
 
             var state = new QuickState(DateTime.UtcNow, MachineModel, cpu.Regs.PC)
             {
@@ -126,6 +129,10 @@ namespace Derby
                 MountedPlus3Drive = diskController.CaptureMountedDrive(),
                 Plus3Image = diskController.Image,
                 Plus3DiskName = MountedDiskName,
+                PlusD = plusD?.Capture(),
+                PlusDFirmware = plusD?.Firmware ?? default,
+                PlusDImage = plusD?.Disk,
+                PlusDDiskName = MountedPlusDDiskName,
                 TStatesUntilNextInterrupt = tStatesUntilNextInterrupt,
                 RealignInterruptPhaseAfterNextAccept = realignInterruptPhaseAfterNextAccept,
                 InterruptPulseEndTStates = interruptPulseEndTStates,
@@ -139,12 +146,15 @@ namespace Derby
             return state;
         }
 
-        public void RestoreQuickState(QuickState state, DskImage? disk = null)
+        public void RestoreQuickState(QuickState state, DskImage? disk = null,
+            ReadOnlyMemory<byte> plusDFirmware = default, MgtImage? plusDDisk = null)
         {
             ArgumentNullException.ThrowIfNull(state);
-            EnsureQuickStateMediaSupported();
             disk ??= state.Plus3Image;
             ValidateQuickStateDrive(state.Plus3Drive, state.MountedPlus3Drive, disk, state.CpuState.TStates);
+            plusDFirmware = plusDFirmware.IsEmpty ? state.PlusDFirmware : plusDFirmware;
+            plusDDisk ??= state.PlusDImage;
+            ValidateQuickStatePlusD(state.PlusD, plusDFirmware.Span, plusDDisk);
             ValidateQuickState(state);
 
             ClearLogs();
@@ -193,6 +203,18 @@ namespace Derby
             ulaRaster.RestoreQuickState(state.UlaRasterState);
             RestoreFrameCaptureState(state);
             RestoreMediaState(state);
+            if (state.PlusD is { } plusDState)
+            {
+                AttachPlusD(plusDFirmware.Span);
+                plusD!.Insert(plusDDisk, Path.GetFileName(plusDDisk?.SourcePath) ??
+                    (plusDDisk == null ? null : state.PlusDDiskName ?? "+D disk"));
+                plusD.Restore(plusDState);
+            }
+            else if (plusD != null)
+            {
+                plusD = null;
+                cpu.BeforeOpcodeFetch = null;
+            }
             if (state.Plus3Drive is { } drive)
             {
                 diskController.SetDisk(disk);
@@ -204,10 +226,16 @@ namespace Derby
             RestoreMountedLoadContinuation(state);
         }
 
-        private void EnsureQuickStateMediaSupported()
+        private void ValidateQuickStatePlusD(PlusDInterface.State? state, ReadOnlySpan<byte> firmware, MgtImage? disk)
         {
-            if (HasPlusD)
-                throw new NotSupportedException("Quick State does not capture the +D interface.");
+            if (state != null)
+            {
+                if (MemoryPagingModel == SpectrumMemoryPagingModel.Plus2APlus3)
+                    throw new InvalidDataException("The Quick State +D interface does not match the machine profile.");
+                PlusDInterface.Validate(state, firmware, disk);
+            }
+            else if (!firmware.IsEmpty || disk != null)
+                throw new InvalidDataException("The Quick State does not contain a +D interface.");
         }
 
         private void ValidateQuickStateDrive(Plus3DiskController.CommandState? state,
