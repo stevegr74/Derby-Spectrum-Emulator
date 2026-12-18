@@ -4,7 +4,8 @@ Milestones 39 and 40 are in progress; milestones 41 and 42 have not started.
 Physical hardware verification is parked.
 [Milestone 37](../README.md#roadmap) remains in progress.
 [Milestone 43](MILESTONE_HISTORY.md#milestone-43---quick-states-for-read-only-disk-machines)
-is complete; milestone 44 has not started.
+and [milestone 44](MILESTONE_HISTORY.md#milestone-44---szx-support-for-more-models)
+are complete.
 [Milestone 38](MILESTONE_HISTORY.md#completed-milestones)
 closed the documentation audit. Milestones 7, 16, and 17 stay closed: they
 delivered the audio, ULA timing, and beam-aware video baselines. The work below
@@ -76,13 +77,6 @@ disk work need not wait if hardware access delays the EAR comparison.
   or reopen parked Monkey Island gameplay handoffs as part of this milestone.
 - Done when each supported read-only path has reproducible expected results and
   the remaining controller or hardware gaps are documented.
-
-## Milestone 44 - SZX Support for More Models
-
-- Add import for grey +2 and +2A first, then +3, using snapshots with known
-  paging, ROM selection and timing state.
-- Verify against real snapshot files and keep rejecting timing variants and
-  peripheral state that cannot yet be restored accurately.
 
 ## Evidence and Regression Tests
 

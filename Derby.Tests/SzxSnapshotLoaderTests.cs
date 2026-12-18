@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
 using System.Text;
+using Derby.TestFixtures;
 using Xunit;
 
 namespace Derby.Tests
@@ -10,6 +11,84 @@ namespace Derby.Tests
     public class SzxSnapshotLoaderTests
     {
         private const int RamBankSize = 16 * 1024;
+
+        [Theory]
+        [InlineData(3, 0, 1, -1, 5, 2, 7)]
+        [InlineData(4, 4, 3, -1, 5, 2, 7)]
+        [InlineData(4, 1, 1, 0, 1, 2, 3)]
+        [InlineData(4, 3, 1, 4, 5, 6, 7)]
+        [InlineData(4, 5, 3, 4, 5, 6, 3)]
+        [InlineData(5, 7, 3, 4, 7, 6, 3)]
+        [InlineData(5, 12, 3, -1, 5, 2, 7)]
+        public void DesktopRestoresExactProfileAndPaging(byte id, byte port1ffd, int rom,
+            int slot0, int slot1, int slot2, int slot3)
+        {
+            string folder = Path.Combine(AppContext.BaseDirectory, "ROMs");
+            byte[] data = SzxDesktopFixture.Create(id, port1ffd, id == 5 ? "+3\0\0" : "ZXPR",
+                id == 5 ? [1, (byte)((port1ffd >> 3) & 1)] : [0, 0], ayFlags: port1ffd == 4 ? (byte)2 : (byte)0);
+            SpectrumMachine machine = SzxSnapshotLoader.LoadDesktop(data, profile =>
+            {
+                Assert.Equal(id, (byte)profile);
+                return new SpectrumMachine(profile switch
+                {
+                    SzxMachineProfile.Plus2 => SpectrumRomSet.BundledPlus2(folder),
+                    SzxMachineProfile.Plus2A => SpectrumRomSet.BundledPlus2A(folder),
+                    SzxMachineProfile.Plus3 => SpectrumRomSet.BundledPlus3(folder),
+                    _ => throw new InvalidOperationException()
+                });
+            });
+            Assert.Equal(id == 5, machine.HasPlus3DiskDrive);
+            Assert.False(machine.HasMountedPlus3Disk);
+            Assert.Equal(rom, machine.CurrentRomBank);
+            Assert.Equal(new[] { slot0, slot1, slot2, slot3 }, MappedSlots());
+            Assert.Equal(7, machine.ScreenBank);
+            Assert.True(machine.PagingLocked);
+            Assert.Equal((byte)7, machine.Ay.CurrentRegister);
+            Assert.Equal((byte)0x3F, machine.Ay.ReadRegister(7));
+            Assert.Equal(123UL, machine.Cpu.TStates);
+            Assert.Equal(130UL, machine.CaptureQuickState().InterruptPulseEndTStates);
+            if (id == 5)
+                Assert.Equal((port1ffd & 8) != 0, machine.CaptureQuickState().Plus3Drive!.MotorOn);
+            machine.DebugWritePort(0x7FFD, 0);
+            machine.DebugWritePort(0x1FFD, 0);
+            Assert.Equal(new[] { slot0, slot1, slot2, slot3 }, MappedSlots());
+            machine.ExecuteFrame();
+            Assert.Equal(0x5A, machine.PeekMemory(0x9000));
+
+            IEnumerable<int> MappedSlots() => Enumerable.Range(0, 4).Select(slot =>
+                machine.IsMappedSlotRom(slot) ? -1 : machine.GetMappedRamBankForSlot(slot));
+        }
+
+        [Fact]
+        public void DesktopRejectsUnsupportedStateBeforeConstructingAMachine()
+        {
+            foreach (var data in new[]
+            {
+                SzxDesktopFixture.Create(3, 1),
+                SzxDesktopFixture.Create(3, 0, headerFlags: 1),
+                SzxDesktopFixture.Create(4, 0, "ROM\0"),
+                SzxDesktopFixture.Create(4, 0, "ZXPR", [1, 0]),
+                SzxDesktopFixture.Create(5, 0, "DSK\0"),
+                SzxDesktopFixture.Create(5, 0, "+3\0\0", [2, 0]),
+                SzxDesktopFixture.Create(6, 0)
+            })
+                Assert.Throws<NotSupportedException>(() => SzxSnapshotLoader.LoadDesktop(data,
+                    _ => throw new InvalidOperationException("The invalid snapshot reached the machine factory.")));
+            Assert.Throws<InvalidOperationException>(() => SzxSnapshotLoader.LoadDesktop(
+                SzxDesktopFixture.Create(5, 0, "+3\0\0", [1, 1]), _ => throw new Exception("Factory called.")));
+            Assert.Throws<InvalidOperationException>(() => SzxSnapshotLoader.LoadDesktop(
+                SzxDesktopFixture.Create(4, 0, ayFlags: 1), _ => throw new Exception("Factory called.")));
+        }
+
+        [Theory]
+        [InlineData(3)]
+        [InlineData(4)]
+        [InlineData(5)]
+        public void LegacyLoaderKeepsWebAndEmbeddedSnapshotModelLimits(byte id)
+        {
+            var machine = new SpectrumMachine(Path.Combine(AppContext.BaseDirectory, "ROMs"));
+            Assert.Throws<NotSupportedException>(() => SzxSnapshotLoader.Load(machine, SzxDesktopFixture.Create(id, 0)));
+        }
 
         [Fact]
         public void Load48k_RestoresCpuMemoryUlaAndFramePhaseRegardlessOfChunkOrder()

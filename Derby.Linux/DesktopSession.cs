@@ -122,6 +122,27 @@ internal sealed class DesktopSession
     internal void LoadSnapshotOrRecording(string path)
     {
         string extension = Extension(path);
+        if (extension == ".szx")
+        {
+            var snapshotProfile = DesktopMachineProfile.Spectrum128K;
+            var snapshotMachine = SzxSnapshotLoader.LoadDesktop(File.ReadAllBytes(path), profile =>
+            {
+                snapshotProfile = profile switch
+                {
+                    SzxMachineProfile.Spectrum48K => DesktopMachineProfile.Spectrum48K,
+                    SzxMachineProfile.Spectrum128K => DesktopMachineProfile.Spectrum128K,
+                    SzxMachineProfile.Plus2 => DesktopMachineProfile.Plus2,
+                    SzxMachineProfile.Plus2A => DesktopMachineProfile.Plus2A,
+                    SzxMachineProfile.Plus3 => DesktopMachineProfile.Plus3,
+                    _ => throw new NotSupportedException("The SZX machine profile is not available.")
+                };
+                return CreateMachine(snapshotProfile);
+            });
+            ReplaceMachine(snapshotMachine, snapshotProfile, Path.GetFileName(path));
+            Library.Remember(path);
+            return;
+        }
+
         Action<SpectrumMachine> load;
         var profile = DesktopMachineProfile.Spectrum128K;
         if (extension == ".rzx")
@@ -132,7 +153,6 @@ internal sealed class DesktopSession
             {
                 ".sna" => SnapshotLoader.Load,
                 ".z80" => Z80SnapshotLoader.Load,
-                ".szx" => SzxSnapshotLoader.Load,
                 _ => throw new InvalidDataException("Choose an SNA, Z80 or SZX snapshot or an RZX recording.")
             };
             byte[] data = File.ReadAllBytes(path);

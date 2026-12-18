@@ -5,6 +5,7 @@ using Derby;
 using Derby.Disk;
 using Derby.Linux;
 using Derby.Tape;
+using Derby.TestFixtures;
 
 if (!OperatingSystem.IsLinux())
     throw new PlatformNotSupportedException("Run the desktop smoke test on Linux.");
@@ -26,6 +27,27 @@ if (args is ["--quick-state-restart", string quickPhase, string quickDirectory])
 if (args is ["--library-restart", string libraryPhase, string restartLibraryDirectory])
 {
     RunLibraryPhase(libraryPhase, restartLibraryDirectory);
+    return;
+}
+if (args is ["--szx-headless", .. var snapshots])
+{
+    string testDirectory = Directory.CreateTempSubdirectory("derby-szx-").FullName;
+    try
+    {
+        Environment.SetEnvironmentVariable("XDG_DATA_HOME", testDirectory);
+        var testSession = new DesktopSession(Path.Combine(AppContext.BaseDirectory, "ROMs"), DesktopMachineProfile.Spectrum48K);
+        TestSzx(testSession, testDirectory, testSession.LoadSnapshotOrRecording, () => testSession.StepFrame(_ => { }));
+        foreach (string snapshot in snapshots)
+        {
+            testSession.LoadSnapshotOrRecording(snapshot);
+            testSession.StepFrame(_ => { });
+            Console.WriteLine($"PASS: {Path.GetFileName(snapshot)} resumed on {testSession.Profile}.");
+        }
+    }
+    finally
+    {
+        Directory.Delete(testDirectory, recursive: true);
+    }
     return;
 }
 if (args.Length is not (0 or 2 or 5))
@@ -85,6 +107,25 @@ try
     }
     Require(nonzero > 0 && queuedAudio > 0, "Snapshot beeper PCM did not reach SDL audio.");
     Console.WriteLine($"PASS: SNA restored via SDL drop; {nonzero} nonzero beeper samples and audio queued.");
+
+    TestSzx(session, directory, path =>
+    {
+        if (!Path.GetFileName(path).Equals("profile-5.szx", StringComparison.Ordinal))
+        {
+            Drop(path);
+            return;
+        }
+
+        dialogs.Files.Enqueue(path);
+        Send(Sdl.KeyDown, 66);
+        Send(Sdl.KeyUp, 66);
+        Require(dialogs.LastFilter?.Contains("*.szx") == true, "F9 did not use the snapshot picker for +3 SZX.");
+    }, () =>
+    {
+        Step(1);
+        desktop.Present();
+    });
+    Drop(sna);
 
     string tap = Path.Combine(directory, "basic.tap");
     WriteTape(tap);
@@ -411,6 +452,54 @@ try
 finally
 {
     Directory.Delete(directory, recursive: true);
+}
+
+static void TestSzx(DesktopSession session, string directory, Action<string> load, Action step)
+{
+    foreach (var (id, port, expected, bank) in new[]
+    {
+        (3, 0, DesktopMachineProfile.Plus2, 2),
+        (4, 5, DesktopMachineProfile.Plus2A, 6),
+        (5, 7, DesktopMachineProfile.Plus3, 6)
+    })
+    {
+        string szx = Path.Combine(directory, $"profile-{id}.szx");
+        File.WriteAllBytes(szx, SzxDesktopFixture.Create((byte)id, (byte)port));
+        load(szx);
+        Require(session.Profile == expected && session.Machine.Cpu.Regs.PC == 0x8000 &&
+            session.Machine.GetMappedRamBankForSlot(2) == bank && session.Machine.ScreenBank == 7 &&
+            session.Machine.HasPlus3DiskDrive == (id == 5) && !session.Machine.HasMountedPlus3Disk,
+            $"{expected} SZX did not restore its model and paging.");
+        step();
+        Require(session.Machine.PeekMemory(0x9000) == 0x5A, $"{expected} SZX did not resume Z80 execution.");
+        Console.WriteLine($"PASS: {expected} SZX selected its profile and resumed execution.");
+    }
+    string mountedSzx = Path.Combine(directory, "mounted.szx");
+    File.WriteAllBytes(mountedSzx, SzxDesktopFixture.Create(5, 0, "DSK\0"));
+    SpectrumMachine original = session.Machine;
+    string liveDisk = Path.Combine(directory, "Live.dsk");
+    WriteDisk(liveDisk, 0xA5);
+    var disk = DskImage.Load(liveDisk);
+    original.InsertDisk(disk, Path.GetFileName(liveDisk));
+    ulong ticks = original.Cpu.TStates;
+    string? media = session.MediaName;
+    try
+    {
+        session.LoadSnapshotOrRecording(mountedSzx);
+        throw new InvalidOperationException("SZX with a mounted disk was accepted.");
+    }
+    catch (NotSupportedException)
+    {
+        Require(ReferenceEquals(original, session.Machine) && ReferenceEquals(disk, original.MountedPlus3Disk) &&
+            original.Cpu.TStates == ticks && session.MediaName == media &&
+            !session.Library.Recent.Any(entry => entry.Path == mountedSzx),
+            "Rejected SZX changed the session, its disk or its recent files.");
+        Console.WriteLine("PASS: Rejected SZX preserved the running +3 session and its mounted disk.");
+    }
+    load(Path.Combine(directory, "profile-5.szx"));
+    Require(!ReferenceEquals(original, session.Machine) && session.Machine.HasPlus3DiskDrive &&
+        !session.Machine.HasMountedPlus3Disk, "Supported +3 SZX carried an old disk into the replacement machine.");
+    Console.WriteLine("PASS: Supported +3 SZX replaced the running session with an empty drive.");
 }
 
 static void TestBookmarkRestart(string directory)
