@@ -1,3 +1,5 @@
+using System.Security.Cryptography;
+
 namespace Derby;
 
 internal sealed class PlusDFirmwareSettings(string? settingsPath = null)
@@ -8,6 +10,19 @@ internal sealed class PlusDFirmwareSettings(string? settingsPath = null)
     public byte[]? TryLoad(string romFolder) =>
         TryRead(() => Path.Combine(romFolder, "plusd.rom")) ??
         TryRead(() => File.ReadAllText(path));
+
+    public string? TryFindMatchingPath(string romFolder, string sha256)
+    {
+        return Match(() => Path.Combine(romFolder, "plusd.rom")) ??
+            Match(() => File.ReadAllText(path));
+
+        string? Match(Func<string> getPath)
+        {
+            string? candidate = null;
+            byte[]? bytes = TryRead(() => candidate = getPath());
+            return bytes != null && Convert.ToHexString(SHA256.HashData(bytes)) == sha256 ? candidate : null;
+        }
+    }
 
     public byte[]? ResolveForAttachment(string romFolder, Func<string?> browse, Func<bool> confirmReset)
     {

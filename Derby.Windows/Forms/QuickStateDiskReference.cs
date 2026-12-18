@@ -1,10 +1,9 @@
-using Derby.Disk;
-
 namespace Derby;
 
 internal sealed record QuickStateDiskReference(string? Path, string Name, string Sha256)
 {
-    internal DskImage? Resolve(Func<string?> locate)
+    internal T? Resolve<T>(Func<string?> locate, Func<string, T> load, Func<T, string> hash, string kind = "disk image")
+        where T : class
     {
         if (Path is { Length: > 0 } path)
         {
@@ -16,13 +15,13 @@ internal sealed record QuickStateDiskReference(string? Path, string Name, string
         }
 
         return locate() is { } selected ? LoadMatching(selected) : null;
-    }
 
-    private DskImage LoadMatching(string path)
-    {
-        DskImage image = DskImage.Load(path);
-        if (image.Sha256 != Sha256)
-            throw new InvalidDataException($"This image does not match the disk saved in the slot ({Name}).");
-        return image;
+        T LoadMatching(string file)
+        {
+            T value = load(file);
+            if (hash(value) != Sha256)
+                throw new InvalidDataException($"This {kind} does not match the one saved in the slot ({Name}).");
+            return value;
+        }
     }
 }

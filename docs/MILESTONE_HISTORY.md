@@ -69,8 +69,22 @@ and their SHA-256 files.
 | 35 | Separate Linux desktop frontend with original 48K/128K, keyboard input, audio, snapshots, and tape controls |
 | 36 | Standalone WebAssembly player with original 48K/128K, local tapes and snapshots, tape controls, and keyboard and audio support |
 | 38 | Documentation audit corrections: Quick State restart behaviour, release versus source features, hardware validation scope, and guide navigation |
+| 43 | Windows F10 Quick States for empty and mounted read-only +3 and +D drives, including in-flight reads after restart |
 
 ## Implementation And Validation Notes
+
+### Milestone 43 - Quick States for Read-Only Disk Machines
+
+- The existing eight Windows F10 slots restore +3 and +D drives, even during
+  a pending read. +D slots also restore interface RAM and ROM paging.
+- Slots reference the original disk and, for +D, the G+DOS ROM. An identical
+  file can be found at a new path. Missing or changed files and cancelled
+  lookups leave the running session intact.
+- Mid-read restores in-session and after restart matched uninterrupted runs
+  with Firefly on +3 and Monkey Island Disc 1 on +D. Automated tests also
+  cover empty drives and disk and firmware identity checks.
+- Independent controller validation remains in [milestone 42](ROADMAP.md#milestone-42---read-only-disk-controller-validation).
+  Disk writes and Monkey Island's unverified gameplay-triggered swap were not part of this work.
 
 ### Milestone 6 - Verified Tape-Loading Baseline
 
@@ -99,7 +113,7 @@ and their SHA-256 files.
 - The distinct +3 profile provides a read-only, polled uPD765 controller subset and standard/Extended CPC DSK media. Drive A: is driven by the native +3 ROM and games, not the host tape transport.
 - Use `F8 - Disk Drive` for Insert, Replace, and Eject. Disk swaps preserve the running machine; switching to +3 from another model requires confirmation.
 - Use the ROM's **Loader** to boot after inserting a disk. A small transient `A:` badge shows disk activity without adding a title-bar status.
-- Captain Blood (Exxos), Garfield, and Into the Eagle's Nest load through the native Loader and enter gameplay. Disk writes, formatting, additional drives, full controller fidelity, and +3 Quick State are outside this read-only scope.
+- Captain Blood (Exxos), Garfield, and Into the Eagle's Nest load through the native Loader and enter gameplay. Disk writes, formatting, additional drives, and full controller fidelity remain outside this read-only scope. +3 Quick State followed in milestone 43.
 
 ### Milestone 28 - Tape Transport v1
 - Open the modeless Tape Transport window with `Shift+F5`. It has a single Choose tape action, playback controls, and a progress bar with sections and bookmarks.

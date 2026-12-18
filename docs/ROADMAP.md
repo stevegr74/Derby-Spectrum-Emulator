@@ -3,7 +3,8 @@
 Milestones 39 and 40 are in progress; milestones 41 and 42 have not started.
 Physical hardware verification is parked.
 [Milestone 37](../README.md#roadmap) remains in progress.
-Milestone 43 is in progress; milestone 44 has not started.
+[Milestone 43](MILESTONE_HISTORY.md#milestone-43---quick-states-for-read-only-disk-machines)
+is complete; milestone 44 has not started.
 [Milestone 38](MILESTONE_HISTORY.md#completed-milestones)
 closed the documentation audit. Milestones 7, 16, and 17 stay closed: they
 delivered the audio, ULA timing, and beam-aware video baselines. The work below
@@ -75,15 +76,6 @@ disk work need not wait if hardware access delays the EAR comparison.
   or reopen parked Monkey Island gameplay handoffs as part of this milestone.
 - Done when each supported read-only path has reproducible expected results and
   the remaining controller or hardware gaps are documented.
-
-## Milestone 43 - Quick States for Read-Only Disk Machines
-
-- Windows F10 supports +3 Quick States with an empty drive or a mounted
-  read-only DSK. Slots preserve the controller state across restart, including
-  pending reads. Restore checks the image contents before changing the machine
-  and can locate an identical image at a new path. Independent controller
-  validation remains in milestone 42.
-- Add +D Quick States separately. Disk writes are out of scope.
 
 ## Milestone 44 - SZX Support for More Models
 
