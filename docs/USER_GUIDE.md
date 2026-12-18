@@ -288,9 +288,10 @@ hardware, DERBY restores all 16 AY registers and which register was selected.
 
 Press `F9` and choose an `.szx` file.
 
-SZX 1.x snapshots for the exact 48K and original 128K models restore supported
-CPU execution state, including the undocumented Z80 WZ/MEMPTR latch, RAM,
-frame phase, ULA state, 128K paging, and AY state.
+On Windows and Linux, SZX 1.x import selects the bundled profile declared by
+the file: 48K, original 128K, grey +2, +2A, or +3. It restores supported CPU
+execution state (including WZ/MEMPTR), RAM, frame phase, ULA state, paging,
+and AY. This includes the +2A/+3 four-ROM selection and all-RAM paging.
 RAM pages can be compressed or uncompressed, and chunks can appear in any
 order. DERBY skips unrecognised optional chunks, but rejects chunks it
 recognises as requiring unsupported hardware. The file is checked before
@@ -303,9 +304,14 @@ undocumented flag and addressing behavior.
 SZX can also describe hardware that this emulator does not provide. The
 Melodik/128-compatible AY interface is supported for 48K snapshots, and dormant
 unpaged Multiface metadata is harmless. Fuller AY routing, paged Multiface
-memory, another Spectrum model, alternate timing, Issue 2 behavior, or another
-unsupported peripheral is rejected with an explanatory message rather than
-loaded inaccurately.
+memory, custom ROMs, other models, alternate timing, Issue 2 behavior, and
+unsupported peripherals are rejected rather than loaded inaccurately. A +3
+snapshot opens with an empty drive. SZX files that reference or embed a disk,
+or specify a second drive, are not supported. Use Quick States on Windows
+to preserve a mounted +3 disk and its controller state.
+
+The Web player and SZX snapshots embedded in RZX recordings still accept
+only supported 48K and original 128K state.
 
 ### RZX Recordings
 
@@ -771,7 +777,7 @@ Press `F5` once. If loading fails immediately, capture the exact error rather th
 
 ## Appendix A - Current Limitations
 
-- SZX support targets original 48K and 128K machine state. Other Spectrum models and unsupported peripheral states are rejected; see [SZX Snapshots](#szx-snapshots).
+- Desktop SZX import supports the five bundled profiles, not mounted disk images or arbitrary peripheral states; see [SZX Snapshots](#szx-snapshots).
 - +3 emulates one read-only drive. Disk writes and formatting are not supported.
 - +D emulates one read-only drive for double-sided 80-track `.mgt` images. Windows Quick States require the matching G+DOS ROM and, if mounted, the matching disk image.
 - SZX snapshots that carry mouse peripheral state are not supported. Quick State preserves emulated mouse state but does not recapture the Windows pointer.
