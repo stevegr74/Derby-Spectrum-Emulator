@@ -1,6 +1,6 @@
 # Planned Milestones
 
-Milestones 39 and 40 are in progress; milestones 41 and 42 have not started.
+Milestones 39, 40, and 42 are in progress; milestone 41 has not started.
 Physical hardware verification is parked.
 [Milestone 37](../README.md#roadmap) remains in progress.
 [Milestone 43](MILESTONE_HISTORY.md#milestone-43---quick-states-for-read-only-disk-machines)
@@ -66,6 +66,11 @@ disk work need not wait if hardware access delays the EAR comparison.
 
 ## Milestone 42 - Read-Only Disk Controller Validation
 
+- The first [+3 controller comparison](../test-assets/disk/README.md)
+  covers IDs, sector data, no-data results, and command/result phases.
+  Published status definitions and the original +3DOS ROM support retaining
+  end-of-track and missing-mark handling. Exact disputed result bytes still
+  need a raw +3 capture before changing controller behaviour.
 - Adapt applicable read-only cases from the independent
   [CPC FDC tests](https://oldwiki.cpcwiki.eu/index.php/Emulator_evaluation_tools) to the
   +3's uPD765 interface. Check sector IDs and reads, missing sectors, no-media
