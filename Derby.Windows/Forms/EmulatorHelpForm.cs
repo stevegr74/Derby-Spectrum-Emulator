@@ -41,6 +41,7 @@ namespace Derby
                 ("Open a game", "Use the action button, double-click, or press Enter in the list."),
                 ("Tape", "Library tapes start a new game. Swap sides in Tape Transport."),
                 ("Disk", "Open Disk Drive to confirm insertion or replace a disk."),
+                ("SZX snapshots", "F9 and Game Library select the saved model. A +3 snapshot needs an empty drive."),
                 ("File pickers", "F6, F7, F8, and F9 still work as before.")
             ]),
             new("Tape and disk",

@@ -7,14 +7,21 @@ using Derby.Z80;
 
 namespace Derby
 {
+    public enum SzxMachineProfile
+    {
+        Spectrum48K = 1,
+        Spectrum128K = 2,
+        Plus2 = 3,
+        Plus2A = 4,
+        Plus3 = 5
+    }
+
     public static class SzxSnapshotLoader
     {
         private const int FileHeaderSize = 8;
         private const int BlockHeaderSize = 8;
         private const int RamBankSize = 16 * 1024;
         private const byte SupportedMajorVersion = 1;
-        private const byte Machine48K = 1;
-        private const byte Machine128K = 2;
         private const byte AlternateTimingsFlag = 0x01;
         private const ushort CompressedRamFlag = 0x0001;
         private const byte FullerBoxAyFlag = 0x01;
@@ -24,7 +31,7 @@ namespace Derby
         private static readonly HashSet<string> UnsupportedHardwareBlocks = new(StringComparer.Ordinal)
         {
             "ROM\0", "USPE", "DRUM", "TAPE", "IF2R", "AMXM",
-            "ZXPR", "IF1\0", "MDRV", "+3\0\0", "DSK\0", "LEC\0", "LCRP",
+            "IF1\0", "MDRV", "DSK\0", "LEC\0", "LCRP",
             "SCLD", "B128", "BDSK", "GS\0\0", "GSRP", "COVX", "DOCK",
             "ZXAT", "ATRP", "ZXCF", "CFRP", "PLSD", "PDSK", "OPUS",
             "ODSK", "SIDE", "DIDE", "DIRP", "DMMC", "DMRP", "SNET",
@@ -45,11 +52,21 @@ namespace Derby
             ArgumentNullException.ThrowIfNull(machine);
             ArgumentNullException.ThrowIfNull(data);
 
-            ParsedSnapshot snapshot = Parse(data);
+            ParsedSnapshot snapshot = Parse(data, desktop: false);
             Apply(machine, snapshot);
         }
 
-        private static ParsedSnapshot Parse(byte[] data)
+        public static SpectrumMachine LoadDesktop(byte[] data, Func<SzxMachineProfile, SpectrumMachine> createMachine)
+        {
+            ArgumentNullException.ThrowIfNull(data);
+            ArgumentNullException.ThrowIfNull(createMachine);
+            ParsedSnapshot snapshot = Parse(data, desktop: true);
+            SpectrumMachine machine = createMachine(snapshot.Profile);
+            Apply(machine, snapshot);
+            return machine;
+        }
+
+        private static ParsedSnapshot Parse(byte[] data, bool desktop)
         {
             if (data.Length < FileHeaderSize)
                 throw new InvalidOperationException("File is too small to be a valid .szx snapshot.");
@@ -62,16 +79,16 @@ namespace Derby
             if ((data[7] & ~AlternateTimingsFlag) != 0)
                 throw new NotSupportedException($"SZX header flags 0x{data[7]:X2} are not supported.");
 
-            SpectrumMachineModel model = data[6] switch
-            {
-                Machine48K => SpectrumMachineModel.Spectrum48K,
-                Machine128K => SpectrumMachineModel.Spectrum128K,
-                _ => throw new NotSupportedException($"SZX machine id {data[6]} is not supported; only 48K and original 128K snapshots are accepted.")
-            };
+            var profile = (SzxMachineProfile)data[6];
+            if (!Enum.IsDefined(profile) || (!desktop && profile is not (SzxMachineProfile.Spectrum48K or SzxMachineProfile.Spectrum128K)))
+                throw new NotSupportedException($"SZX machine id {data[6]} is not supported by this loader.");
+            SpectrumMachineModel model = profile == SzxMachineProfile.Spectrum48K
+                ? SpectrumMachineModel.Spectrum48K : SpectrumMachineModel.Spectrum128K;
 
             CpuState? cpu = null;
             SpectrumState? spectrum = null;
             AyState? ay = null;
+            bool? plus3Motor = null;
             var ramBanks = new Dictionary<int, byte[]>();
             int offset = FileHeaderSize;
 
@@ -101,7 +118,7 @@ namespace Derby
                     case "SPCR":
                         if (spectrum != null)
                             throw new InvalidOperationException("SZX snapshot contains more than one SPCR block.");
-                        spectrum = ParseSpectrum(data, offset, length, model);
+                        spectrum = ParseSpectrum(data, offset, length, profile);
                         break;
 
                     case "RAMP":
@@ -113,11 +130,28 @@ namespace Derby
                     case "AY\0\0":
                         if (ay != null)
                             throw new InvalidOperationException("SZX snapshot contains more than one AY block.");
-                        ay = ParseAy(data, offset, length, model);
+                        ay = ParseAy(data, offset, length, profile);
+                        break;
+
+                    case "+3\0\0":
+                        if (profile != SzxMachineProfile.Plus3)
+                            throw new NotSupportedException("SZX +3 drive metadata requires the +3 machine profile.");
+                        if (plus3Motor.HasValue || length != 2 || data[offset + 1] > 1)
+                            throw new InvalidOperationException("SZX +3 drive metadata is invalid.");
+                        if (data[offset] != 1)
+                            throw new NotSupportedException("Only a single empty +3 drive can be restored from SZX.");
+                        plus3Motor = data[offset + 1] != 0;
                         break;
 
                     case "MFCE":
                         ValidateDormantMultiface(data, offset, length);
+                        break;
+
+                    case "ZXPR":
+                        if (length < 2 && desktop)
+                            throw new InvalidOperationException("SZX ZX Printer block is too short.");
+                        if (!desktop || ReadWord(data, offset) != 0)
+                            throw new NotSupportedException("SZX ZX Printer block requires unsupported hardware state.");
                         break;
 
                     case "KEYB":
@@ -136,6 +170,8 @@ namespace Derby
                 throw new InvalidOperationException("SZX snapshot is missing the required Z80R block.");
             if (spectrum == null)
                 throw new InvalidOperationException("SZX snapshot is missing the required SPCR block.");
+            if (plus3Motor.HasValue && plus3Motor.Value != ((spectrum.Port1ffd & 8) != 0))
+                throw new InvalidOperationException("SZX +3 drive motor state disagrees with port 1FFD.");
 
             int[] requiredBanks = model == SpectrumMachineModel.Spectrum48K
                 ? new[] { 5, 2, 0 }
@@ -167,7 +203,7 @@ namespace Derby
                     $"SZX CPU frame position {cpu.FrameCycles} exceeds the supported end-of-frame instruction overrun.");
             }
 
-            return new ParsedSnapshot(model, cpu, spectrum, ay, ramBanks);
+            return new ParsedSnapshot(profile, model, cpu, spectrum, ay, ramBanks);
         }
 
         private static CpuState ParseCpu(byte[] data, int offset, int length)
@@ -199,15 +235,15 @@ namespace Derby
                 ReadDword(data, offset + 29), holdInterruptCycles, flags, ReadWord(data, offset + 35));
         }
 
-        private static SpectrumState ParseSpectrum(byte[] data, int offset, int length, SpectrumMachineModel model)
+        private static SpectrumState ParseSpectrum(byte[] data, int offset, int length, SzxMachineProfile profile)
         {
             if (length < 8)
                 throw new InvalidOperationException("SZX SPCR block is too short.");
             if (data[offset] > 7)
                 throw new InvalidOperationException($"SZX SPCR block contains invalid border colour {data[offset]}.");
-            if (model == SpectrumMachineModel.Spectrum48K && data[offset + 1] != 0)
+            if (profile == SzxMachineProfile.Spectrum48K && data[offset + 1] != 0)
                 throw new InvalidOperationException("48K SZX snapshot contains a non-zero 7FFD paging value.");
-            if (data[offset + 2] != 0)
+            if (profile is not (SzxMachineProfile.Plus2A or SzxMachineProfile.Plus3) && data[offset + 2] != 0)
                 throw new NotSupportedException("SZX snapshot requires +2A/+3 or clone paging through port 1FFD/EFF7.");
             for (int reservedOffset = 4; reservedOffset < 8; reservedOffset++)
             {
@@ -215,7 +251,7 @@ namespace Derby
                     throw new InvalidOperationException("SZX SPCR block contains non-zero reserved data.");
             }
 
-            return new SpectrumState(data[offset], data[offset + 1], data[offset + 3]);
+            return new SpectrumState(data[offset], data[offset + 1], data[offset + 2], data[offset + 3]);
         }
 
         private static (int Bank, byte[] Data) ParseRamPage(byte[] data, int offset, int length)
@@ -249,21 +285,24 @@ namespace Derby
             return (bank, page);
         }
 
-        private static AyState ParseAy(byte[] data, int offset, int length, SpectrumMachineModel model)
+        private static AyState ParseAy(byte[] data, int offset, int length, SzxMachineProfile profile)
         {
             if (length < 18)
                 throw new InvalidOperationException("SZX AY block is too short.");
             byte peripheralFlags = data[offset];
             if ((peripheralFlags & ~(FullerBoxAyFlag | MelodikAyFlag)) != 0)
                 throw new NotSupportedException($"SZX AY peripheral flags 0x{peripheralFlags:X2} are not supported.");
-            if (model == SpectrumMachineModel.Spectrum48K && peripheralFlags != MelodikAyFlag)
+            if (profile == SzxMachineProfile.Spectrum48K && peripheralFlags != MelodikAyFlag)
             {
                 throw new NotSupportedException(
                     peripheralFlags == FullerBoxAyFlag
                         ? "48K SZX snapshots using Fuller Box AY port routing are not supported."
                         : $"48K SZX AY peripheral flags 0x{peripheralFlags:X2} do not select the supported Melodik/128-compatible interface.");
             }
-            if (model == SpectrumMachineModel.Spectrum128K && peripheralFlags != 0)
+            // Some writers mark built-in AY with the 128K-compatible routing flag.
+            bool compatibleDesktopFlag = (profile is SzxMachineProfile.Plus2 or SzxMachineProfile.Plus2A or SzxMachineProfile.Plus3) &&
+                peripheralFlags == MelodikAyFlag;
+            if (profile != SzxMachineProfile.Spectrum48K && peripheralFlags != 0 && !compatibleDesktopFlag)
                 throw new InvalidOperationException("128K SZX snapshots must use the machine's built-in AY interface.");
             if (data[offset + 1] > 15)
                 throw new InvalidOperationException("SZX AY block selects an invalid register.");
@@ -405,7 +444,8 @@ namespace Derby
             {
                 foreach ((int bank, byte[] page) in snapshot.RamBanks)
                     machine.LoadRamBank(bank, page);
-                machine.ConfigureFor128kSnapshot(snapshot.Spectrum.Port7ffd, snapshot.Spectrum.Border);
+                machine.ConfigureFor128kSnapshot(snapshot.Spectrum.Port7ffd, snapshot.Spectrum.Border,
+                    snapshot.Spectrum.Port1ffd);
             }
 
             RestoreCpu(machine.Cpu, snapshot.Cpu);
@@ -465,6 +505,7 @@ namespace Derby
         private static string DisplayId(string id) => id.Replace("\0", "\\0", StringComparison.Ordinal);
 
         private sealed record ParsedSnapshot(
+            SzxMachineProfile Profile,
             SpectrumMachineModel Model,
             CpuState Cpu,
             SpectrumState Spectrum,
@@ -478,7 +519,7 @@ namespace Derby
             byte I, byte R, bool IFF1, bool IFF2, byte InterruptMode,
             uint FrameCycles, byte HoldInterruptCycles, byte Flags, ushort Memptr);
 
-        private sealed record SpectrumState(byte Border, byte Port7ffd, byte PortFe);
+        private sealed record SpectrumState(byte Border, byte Port7ffd, byte Port1ffd, byte PortFe);
         private sealed record AyState(byte SelectedRegister, byte[] Registers);
     }
 }

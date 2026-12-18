@@ -6,6 +6,7 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="../test-assets/snapshots/SzxDesktopFixture.cs" Link="SzxDesktopFixture.cs" />
     <ProjectReference Include="../Derby.Linux/Derby.Linux.csproj" />
   </ItemGroup>
 </Project>

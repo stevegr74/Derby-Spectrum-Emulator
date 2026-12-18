@@ -70,6 +70,14 @@ recent entry. The folder and recents are saved in
 `$XDG_DATA_HOME/derby/game-library.json` (normally
 `~/.local/share/derby/game-library.json`).
 
+## SZX Snapshots
+
+In current source builds, F9 and drag-and-drop select the machine profile
+declared by a supported SZX snapshot: 48K, original 128K, grey +2, +2A, or +3.
+The +3 starts with an empty drive. Snapshots containing mounted disks,
+custom ROMs or unsupported hardware state are rejected without replacing
+the current session. See [SZX Snapshots](USER_GUIDE.md#szx-snapshots).
+
 ## Tape Transport
 
 Press `Shift+F5` to see the mounted filename, playback state, and position.
