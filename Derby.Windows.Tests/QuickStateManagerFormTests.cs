@@ -289,6 +289,131 @@ namespace Derby.Tests
             }
         }
 
+        [Fact]
+        public void F10_RestoresPlusDEmptyAndMidReadAcrossWindowsSessionsWithVerifiedFiles()
+        {
+            RunSta(() =>
+            {
+                string directory = Directory.CreateTempSubdirectory("derby-plusd-").FullName;
+                string original = Path.Combine(directory, "original.mgt");
+                string moved = Path.Combine(directory, "moved.mgt");
+                string rom = Path.Combine(directory, "test.rom");
+                string movedRom = Path.Combine(directory, "moved.rom");
+                byte[] firmware = new byte[8192];
+                firmware[9] = 0xB7;
+                byte[] data = new byte[MgtImage.ImageSize];
+                for (int i = 0; i < MgtImage.SectorSize; i++)
+                    data[i] = (byte)i;
+                File.WriteAllBytes(rom, firmware);
+                File.WriteAllBytes(original, data);
+                string archive = Path.Combine(directory, "slots.dat");
+                try
+                {
+                    using (var first = new MainForm(new QuickStateArchiveStore(archive)))
+                    {
+                        first.Show();
+                        Application.DoEvents();
+                        using var pause = (IDisposable)Invoke(first, "AcquireEmulationPauseLease")!;
+                        var machine = first.MachineForTesting;
+                        machine.AttachPlusD(firmware);
+                        machine.DebugReadPort(0xE7);
+                        machine.PokeMemory(0x2100, 0xA5);
+                        OpenWithF10(first, dialog => Find<Button>(dialog, "QuickStateSave1").PerformClick());
+                        machine.InsertPlusDDisk(MgtImage.Load(original), "original.mgt");
+                        machine.DebugWritePort(0xEF, 1);
+                        machine.DebugWritePort(0xF3, 1);
+                        machine.DebugWritePort(0xE3, 0x80);
+                        for (int i = 0; i < 37; i++)
+                            Assert.Equal((byte)i, ReadNext(machine));
+                        OpenWithF10(first, dialog =>
+                        {
+                            Find<Button>(dialog, "QuickStateSave2").PerformClick();
+                            Assert.Equal("original.mgt", Find<Label>(dialog, "QuickStateMedia2").Text);
+                        });
+                        Assert.Equal(37, ReadNext(machine));
+                        Assert.True(first.TryRestoreQuickStateSlot(1, _ => throw new InvalidOperationException(),
+                            error => throw new InvalidOperationException(error), _ => rom));
+                        VerifyRemainder(first.MachineForTesting);
+                    }
+
+                    File.Move(rom, movedRom);
+                    File.Move(original, moved);
+                    using (var restarted = new MainForm(new QuickStateArchiveStore(archive)))
+                    {
+                        restarted.Show();
+                        Application.DoEvents();
+                        using var pause = (IDisposable)Invoke(restarted, "AcquireEmulationPauseLease")!;
+                        var current = restarted.MachineForTesting;
+                        current.PokeMemory(0x9000, 0x5A);
+                        var errors = new List<string>();
+                        Assert.False(restarted.TryRestoreQuickStateSlot(1, _ => throw new InvalidOperationException(),
+                            errors.Add, _ => null));
+                        Unchanged();
+                        firmware[^1]++;
+                        File.WriteAllBytes(rom, firmware);
+                        Assert.False(restarted.TryRestoreQuickStateSlot(1, _ => throw new InvalidOperationException(),
+                            errors.Add, _ => rom));
+                        Assert.Contains("+D ROM", Assert.Single(errors));
+                        Unchanged();
+
+                        errors.Clear();
+                        Assert.False(restarted.TryRestoreQuickStateSlot(1, _ => null, errors.Add, _ => movedRom));
+                        Unchanged();
+                        data[^1]++;
+                        File.WriteAllBytes(original, data);
+                        Assert.False(restarted.TryRestoreQuickStateSlot(1, _ => original, errors.Add, _ => movedRom));
+                        Assert.Contains("disk image", Assert.Single(errors));
+                        Unchanged();
+
+                        Assert.True(restarted.TryRestoreQuickStateSlot(1, _ => moved,
+                            error => throw new InvalidOperationException(error), _ => movedRom));
+                        Assert.Equal("moved.mgt", restarted.MachineForTesting.MountedPlusDDiskName);
+                        VerifyRemainder(restarted.MachineForTesting);
+                        Assert.True(restarted.TryRestoreQuickStateSlot(0, _ => throw new InvalidOperationException(),
+                            error => throw new InvalidOperationException(error), _ => movedRom));
+                        Assert.True(restarted.MachineForTesting.HasPlusD);
+                        Assert.Null(restarted.MachineForTesting.MountedPlusDDisk);
+                        Assert.Equal(0xA5, restarted.MachineForTesting.PeekMemory(0x2100));
+
+                        void Unchanged()
+                        {
+                            Assert.Same(current, restarted.MachineForTesting);
+                            Assert.False(current.HasPlusD);
+                            Assert.Equal(0x5A, current.PeekMemory(0x9000));
+                        }
+                    }
+
+                    using var reopened = new MainForm(new QuickStateArchiveStore(archive));
+                    reopened.Show();
+                    Application.DoEvents();
+                    using var reopenedPause = (IDisposable)Invoke(reopened, "AcquireEmulationPauseLease")!;
+                    Assert.True(reopened.TryRestoreQuickStateSlot(1, _ => throw new InvalidOperationException("Disk path was not saved."),
+                        error => throw new InvalidOperationException(error), _ => throw new InvalidOperationException("ROM path was not saved.")));
+                    VerifyRemainder(reopened.MachineForTesting);
+                }
+                finally
+                {
+                    Directory.Delete(directory, recursive: true);
+                }
+            });
+
+            static byte ReadNext(SpectrumMachine machine)
+            {
+                machine.Cpu.AddTStates((ulong)(machine.CurrentCpuClockHz / 31_250));
+                Assert.Equal(3, machine.DebugReadPort(0xE3) & 3);
+                return machine.DebugReadPort(0xFB);
+            }
+
+            static void VerifyRemainder(SpectrumMachine machine)
+            {
+                Assert.Equal(0xA5, machine.PeekMemory(0x2100));
+                Assert.Equal(1, machine.DebugReadPort(0xE3) & 3);
+                for (int i = 37; i < MgtImage.SectorSize; i++)
+                    Assert.Equal((byte)i, ReadNext(machine));
+                Assert.Equal(0, machine.DebugReadPort(0xE3) & 3);
+            }
+        }
+
         private static byte[] BuildTestDisk()
         {
             byte[] image = new byte[768];

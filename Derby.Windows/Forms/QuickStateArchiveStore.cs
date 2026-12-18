@@ -57,7 +57,7 @@ namespace Derby
                         identity,
                         thumbnail,
                         saved.CapturedAtUtc,
-                        saved.Disk);
+                        saved.Disk, saved.PlusDFirmware);
                 }
             }
             catch
@@ -91,7 +91,8 @@ namespace Derby
                     CapturedAtUtc = slot.CapturedAtUtc,
                     PersistentState = slot.PersistentState,
                     ThumbnailPng = thumbnail.ToArray(),
-                    Disk = slot.Disk
+                    Disk = slot.Disk,
+                    PlusDFirmware = slot.PlusDFirmware
                 });
             }
 
@@ -130,6 +131,7 @@ namespace Derby
             public byte[]? PersistentState { get; set; }
             public byte[]? ThumbnailPng { get; set; }
             public QuickStateDiskReference? Disk { get; set; }
+            public QuickStateDiskReference? PlusDFirmware { get; set; }
         }
     }
 }

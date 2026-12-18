@@ -11,7 +11,7 @@ namespace Derby
             string? mediaDisplayName,
             PokeMediaIdentity? mediaIdentity,
             Bitmap thumbnail,
-            QuickStateDiskReference? disk = null)
+            QuickStateDiskReference? disk = null, QuickStateDiskReference? plusDFirmware = null)
         {
             State = state ?? throw new ArgumentNullException(nameof(state));
             PersistentState = persistentState ?? throw new ArgumentNullException(nameof(persistentState));
@@ -21,6 +21,7 @@ namespace Derby
             Thumbnail = thumbnail ?? throw new ArgumentNullException(nameof(thumbnail));
             CapturedAtUtc = state.CapturedAtUtc;
             Disk = disk;
+            PlusDFirmware = plusDFirmware;
         }
 
         private QuickStateSlot(
@@ -30,7 +31,7 @@ namespace Derby
             PokeMediaIdentity? mediaIdentity,
             Bitmap thumbnail,
             DateTime capturedAtUtc,
-            QuickStateDiskReference? disk)
+            QuickStateDiskReference? disk, QuickStateDiskReference? plusDFirmware)
         {
             PersistentState = persistentState ?? throw new ArgumentNullException(nameof(persistentState));
             RomSet = romSet ?? throw new ArgumentNullException(nameof(romSet));
@@ -39,6 +40,7 @@ namespace Derby
             Thumbnail = thumbnail ?? throw new ArgumentNullException(nameof(thumbnail));
             CapturedAtUtc = capturedAtUtc;
             Disk = disk;
+            PlusDFirmware = plusDFirmware;
         }
 
         public SpectrumMachine.QuickState? State { get; }
@@ -49,6 +51,7 @@ namespace Derby
         public Bitmap Thumbnail { get; }
         public DateTime CapturedAtUtc { get; }
         public QuickStateDiskReference? Disk { get; set; }
+        public QuickStateDiskReference? PlusDFirmware { get; set; }
 
         public static QuickStateSlot FromPersistent(
             byte[] persistentState,
@@ -57,8 +60,8 @@ namespace Derby
             PokeMediaIdentity? mediaIdentity,
             Bitmap thumbnail,
             DateTime capturedAtUtc,
-            QuickStateDiskReference? disk = null) =>
-            new(persistentState, romSet, mediaDisplayName, mediaIdentity, thumbnail, capturedAtUtc, disk);
+            QuickStateDiskReference? disk = null, QuickStateDiskReference? plusDFirmware = null) =>
+            new(persistentState, romSet, mediaDisplayName, mediaIdentity, thumbnail, capturedAtUtc, disk, plusDFirmware);
 
         public void Dispose() => Thumbnail.Dispose();
     }

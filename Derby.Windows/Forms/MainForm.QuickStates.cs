@@ -1,4 +1,5 @@
 using System.Drawing.Drawing2D;
+using System.Security.Cryptography;
 using Derby.Disk;
 
 namespace Derby
@@ -8,13 +9,6 @@ namespace Derby
         private void OpenQuickStateManager()
         {
             using IDisposable pauseLease = AcquireEmulationPauseLease();
-            if (machine.HasPlusD)
-            {
-                MessageBox.Show(this,
-                    "Quick State is not yet supported while +D is attached. Reset the machine from the Machine menu to detach +D.",
-                    "Quick State Manager", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                return;
-            }
             using var form = new QuickStateManagerForm(
                 index => quickStateSlots[index],
                 SaveQuickStateSlot,
@@ -31,12 +25,18 @@ namespace Derby
             SpectrumMachine.QuickState state;
             byte[] persistentState;
             QuickStateDiskReference? disk;
+            QuickStateDiskReference? firmware;
             lock (machineLock)
             {
                 state = machine.CaptureQuickState();
                 persistentState = machine.CapturePersistentState();
                 disk = machine.MountedPlus3Disk is { } image
                     ? new(image.SourcePath, machine.MountedDiskName ?? "+3 disk", image.Sha256)
+                    : machine.MountedPlusDDisk is { } mgt
+                        ? new(mgt.SourcePath, machine.MountedPlusDDiskName ?? "+D disk", mgt.Sha256)
+                        : null;
+                firmware = machine.PlusDFirmwareSha256 is { } hash
+                    ? new(null, "G+DOS ROM", hash)
                     : null;
                 presentationState.Publish(machine);
             }
@@ -50,7 +50,7 @@ namespace Derby
                 selectedRomSet,
                 loadedMediaDisplayName,
                 loadedMediaIdentity,
-                CreateQuickStateThumbnail(presentation), disk);
+                CreateQuickStateThumbnail(presentation), disk, firmware);
             quickStateSlots[index]?.Dispose();
             quickStateSlots[index] = slot;
             PersistQuickStateArchive();
@@ -60,21 +60,32 @@ namespace Derby
 
         private bool RestoreQuickStateSlot(int index)
         {
+            bool plusD = quickStateSlots[index]?.PlusDFirmware != null;
             return TryRestoreQuickStateSlot(index, reference =>
             {
                 using var picker = new OpenFileDialog
                 {
                     Title = $"Locate Quick State disk: {reference.Name}",
-                    Filter = "+3 disks (*.dsk)|*.dsk",
+                    Filter = plusD ? "+D disks (*.mgt)|*.mgt" : "+3 disks (*.dsk)|*.dsk",
                     FileName = reference.Name,
                     CheckFileExists = true
                 };
                 return picker.ShowDialog(ActiveForm ?? this) == DialogResult.OK ? picker.FileName : null;
             }, message => MessageBox.Show(ActiveForm ?? this, message, "Quick State Restore",
-                MessageBoxButtons.OK, MessageBoxIcon.Warning));
+                MessageBoxButtons.OK, MessageBoxIcon.Warning), _ =>
+            {
+                using var picker = new OpenFileDialog
+                {
+                    Title = "Locate the matching +D G+DOS ROM for this Quick State",
+                    Filter = "ROM files (*.rom; *.bin)|*.rom;*.bin|All files (*.*)|*.*",
+                    CheckFileExists = true
+                };
+                return picker.ShowDialog(ActiveForm ?? this) == DialogResult.OK ? picker.FileName : null;
+            });
         }
 
-        internal bool TryRestoreQuickStateSlot(int index, Func<QuickStateDiskReference, string?> locate, Action<string> showError)
+        internal bool TryRestoreQuickStateSlot(int index, Func<QuickStateDiskReference, string?> locate, Action<string> showError,
+            Func<QuickStateDiskReference, string?>? locateFirmware = null)
         {
             ValidateQuickStateSlotIndex(index);
             QuickStateSlot? slot = quickStateSlots[index];
@@ -82,25 +93,43 @@ namespace Derby
                 return false;
 
             DskImage? disk = null;
+            MgtImage? plusDDisk = null;
+            byte[]? firmware = null;
+            string? firmwarePath = null;
             try
             {
+                if (slot.PlusDFirmware is { } rom)
+                {
+                    firmware = rom.Resolve(() =>
+                    {
+                        if (plusDFirmwareSettings.TryFindMatchingPath(romFolder, rom.Sha256) is { } known)
+                            return known;
+                        return firmwarePath = locateFirmware?.Invoke(rom);
+                    }, PlusDFirmwareSettings.ReadFirmware, HashFirmware, "+D ROM");
+                    if (firmware == null)
+                        return false;
+                }
                 if (slot.Disk is { } reference)
                 {
-                    disk = reference.Resolve(() => locate(reference));
-                    if (disk == null)
+                    if (firmware != null)
+                        plusDDisk = reference.Resolve(() => locate(reference), MgtImage.Load, image => image.Sha256);
+                    else
+                        disk = reference.Resolve(() => locate(reference), DskImage.Load, image => image.Sha256);
+                    if (disk == null && plusDDisk == null)
                         return false;
                 }
 
                 lock (machineLock)
                 {
                     // Prepare disk restores off to the side, even when the ROM set stays the same.
-                    SpectrumMachine target = disk != null || machine.HasMountedPlus3Disk || !SameRomSet(selectedRomSet, slot.RomSet)
+                    SpectrumMachine target = disk != null || machine.HasMountedPlus3Disk || firmware != null ||
+                        machine.HasPlusD || !SameRomSet(selectedRomSet, slot.RomSet)
                         ? CreateConfiguredMachineForRomSet(slot.RomSet, slot.State?.MachineModel ?? slot.RomSet.Model)
                         : machine;
                     if (slot.State != null)
-                        target.RestoreQuickState(slot.State, disk);
+                        target.RestoreQuickState(slot.State, disk, firmware, plusDDisk);
                     else
-                        target.RestorePersistentState(slot.PersistentState, disk);
+                        target.RestorePersistentState(slot.PersistentState, disk, firmware, plusDDisk);
                     machine = target;
                     selectedRomSet = slot.RomSet;
                     selectedMachineModel = machine.MachineModel;
@@ -118,11 +147,20 @@ namespace Derby
             loadedMediaDisplayName = slot.MediaDisplayName;
             loadedMediaIdentity = slot.MediaIdentity;
             pokeApplications.Clear();
-            if (slot.Disk is { } relocated && disk?.SourcePath is { } newPath && newPath != relocated.Path)
+            bool updatedReference = false;
+            if (slot.Disk is { } relocated && (disk?.SourcePath ?? plusDDisk?.SourcePath) is { } newPath &&
+                newPath != relocated.Path)
             {
                 slot.Disk = relocated with { Path = newPath, Name = Path.GetFileName(newPath) };
-                PersistQuickStateArchive();
+                updatedReference = true;
             }
+            if (slot.PlusDFirmware is { } relocatedRom && firmwarePath != null)
+            {
+                slot.PlusDFirmware = relocatedRom with { Path = Path.GetFullPath(firmwarePath) };
+                updatedReference = true;
+            }
+            if (updatedReference)
+                PersistQuickStateArchive();
             ClearHostAndSpectrumInputState();
             ResetFrameScheduler();
             RecreateAudioPipeline();
@@ -133,6 +171,8 @@ namespace Derby
             SuppressSpectrumHostInputForMilliseconds(PostLoadInputSuppressionMilliseconds);
             return true;
         }
+
+        private static string HashFirmware(byte[] bytes) => Convert.ToHexString(SHA256.HashData(bytes));
 
         private bool DeleteQuickStateSlot(int index)
         {
