@@ -9,7 +9,8 @@ namespace Derby
     {
         private const int PersistentStateVersionWithoutDisk = 4;
         private const int PersistentStateVersionEmptyDrive = 5;
-        private const int PersistentStateVersion = 6;
+        private const int PersistentStateVersionMountedPlus3 = 6;
+        private const int PersistentStateVersionPlusD = 7;
         private static readonly byte[] PersistentStateMagic = Encoding.ASCII.GetBytes("DRBQST");
 
         public byte[] CapturePersistentState()
@@ -18,7 +19,8 @@ namespace Derby
             using var stream = new MemoryStream();
             using var writer = new BinaryWriter(stream, Encoding.UTF8, leaveOpen: true);
             writer.Write(PersistentStateMagic);
-            writer.Write(state.MountedPlus3Drive != null ? PersistentStateVersion :
+            writer.Write(state.PlusD != null ? PersistentStateVersionPlusD :
+                state.MountedPlus3Drive != null ? PersistentStateVersionMountedPlus3 :
                 state.Plus3Drive != null ? PersistentStateVersionEmptyDrive : PersistentStateVersionWithoutDisk);
             WriteCpuState(writer, state.CpuState);
             writer.Write((int)state.Model);
@@ -67,16 +69,19 @@ namespace Derby
                 WritePlus3Commands(writer, drive);
             if (state.MountedPlus3Drive is { } mounted)
                 WriteMountedPlus3Drive(writer, mounted);
+            if (state.PlusD is { } plusDState)
+                WritePlusD(writer, plusDState);
             writer.Flush();
             return stream.ToArray();
         }
 
-        public void RestorePersistentState(byte[] data, DskImage? disk = null)
+        public void RestorePersistentState(byte[] data, DskImage? disk = null,
+            ReadOnlyMemory<byte> plusDFirmware = default, MgtImage? plusDDisk = null)
         {
             ArgumentNullException.ThrowIfNull(data);
             PersistentStateData restored = ReadPersistentState(data);
-            EnsureQuickStateMediaSupported();
             ValidateQuickStateDrive(restored.Plus3Drive, restored.MountedPlus3Drive, disk, restored.CpuState.TStates);
+            ValidateQuickStatePlusD(restored.PlusD, plusDFirmware.Span, plusDDisk);
 
             Reset(restored.Model);
             QuickState state = CaptureQuickState();
@@ -113,11 +118,15 @@ namespace Derby
             state.MountedPlus3Drive = restored.MountedPlus3Drive;
             state.Plus3Image = disk;
             state.Plus3DiskName = null;
+            state.PlusD = restored.PlusD;
+            state.PlusDFirmware = default;
+            state.PlusDImage = null;
+            state.PlusDDiskName = null;
             state.TStatesUntilNextInterrupt = restored.TStatesUntilNextInterrupt;
             state.RealignInterruptPhaseAfterNextAccept = restored.RealignInterruptPhaseAfterNextAccept;
             state.InterruptPulseEndTStates = restored.InterruptPulseEndTStates;
             state.AyState = new Ay8912.QuickState(restored.AyRegisters, restored.AySelectedRegister);
-            RestoreQuickState(state, disk);
+            RestoreQuickState(state, disk, plusDFirmware, plusDDisk);
         }
 
         private static PersistentStateData ReadPersistentState(byte[] data)
@@ -129,7 +138,7 @@ namespace Derby
                 if (!reader.ReadBytes(PersistentStateMagic.Length).SequenceEqual(PersistentStateMagic))
                     throw new InvalidDataException("The Quick State payload has an invalid signature.");
                 int version = reader.ReadInt32();
-                if (version is < 1 or > PersistentStateVersion)
+                if (version is < 1 or > PersistentStateVersionPlusD)
                     throw new NotSupportedException($"Quick State payload version {version} is not supported.");
 
                 var restored = new PersistentStateData
@@ -184,10 +193,12 @@ namespace Derby
                     if (restored.Plus3BusLatch.TStates > restored.CpuState.TStates)
                         throw new InvalidDataException("The Quick State ASIC bus timestamp is invalid.");
                 }
-                if (version >= 5)
+                if (version is PersistentStateVersionEmptyDrive or PersistentStateVersionMountedPlus3)
                     restored.Plus3Drive = ReadPlus3Commands(reader);
-                if (version >= 6)
+                if (version == PersistentStateVersionMountedPlus3)
                     restored.MountedPlus3Drive = ReadMountedPlus3Drive(reader);
+                if (version == PersistentStateVersionPlusD)
+                    restored.PlusD = ReadPlusD(reader);
                 if (stream.Position != stream.Length)
                     throw new InvalidDataException("The Quick State payload contains unexpected trailing data.");
                 ValidatePersistentState(restored);
@@ -198,6 +209,38 @@ namespace Derby
                 throw new InvalidDataException("The Quick State payload is truncated.", exception);
             }
         }
+
+        private static void WritePlusD(BinaryWriter writer, PlusDInterface.State state)
+        {
+            writer.Write(Convert.FromHexString(state.FirmwareSha256));
+            writer.Write(state.DiskSha256 != null);
+            if (state.DiskSha256 is { } sha256)
+                writer.Write(Convert.FromHexString(sha256));
+            writer.Write(state.PagedIn);
+            writer.Write(state.Ram);
+            var drive = state.Controller;
+            writer.Write(drive.DriveControl);
+            writer.Write(drive.Track);
+            writer.Write(drive.Sector);
+            writer.Write(drive.Data);
+            writer.Write(drive.Status);
+            writer.Write(drive.Head);
+            writer.Write(drive.StepDirection);
+            writer.Write(drive.ReadOffset);
+            writer.Write(drive.TransferSide);
+            writer.Write(drive.TransferSector);
+            writer.Write(drive.Multiple);
+            writer.Write(drive.TypeOneStatus);
+            writer.Write(drive.ReadyAt);
+        }
+
+        private static PlusDInterface.State ReadPlusD(BinaryReader reader) => new(
+            Convert.ToHexString(ReadExact(reader, 32)),
+            reader.ReadBoolean() ? Convert.ToHexString(ReadExact(reader, 32)) : null,
+            reader.ReadBoolean(), ReadExact(reader, 0x2000),
+            new(reader.ReadByte(), reader.ReadByte(), reader.ReadByte(), reader.ReadByte(), reader.ReadByte(),
+                reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(),
+                reader.ReadBoolean(), reader.ReadBoolean(), reader.ReadUInt64()));
 
         private static void WritePlus3Commands(BinaryWriter writer, Plus3DiskController.CommandState state)
         {
@@ -388,6 +431,7 @@ namespace Derby
             public AsicBusLatch Plus3BusLatch;
             public Plus3DiskController.CommandState? Plus3Drive;
             public Plus3DiskController.MountedDriveState? MountedPlus3Drive;
+            public PlusDInterface.State? PlusD;
             public int TStatesUntilNextInterrupt;
             public bool RealignInterruptPhaseAfterNextAccept;
             public ulong? InterruptPulseEndTStates;
