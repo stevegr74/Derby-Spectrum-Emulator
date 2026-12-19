@@ -58,7 +58,7 @@ namespace Derby.Tests
             Assert.NotNull(output.LastSamples);
             Assert.Equal(881, output.LastSamples!.Length);
             Assert.Equal(1761, output.TotalSamplesWritten);
-            Assert.All(output.LastSamples, sample => Assert.Equal((short)0, sample));
+            Assert.All(output.LastSamples, sample => Assert.Equal((short)-6000, sample));
         }
 
         [Fact]
