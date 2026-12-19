@@ -97,7 +97,7 @@ namespace Derby.Tests
         }
 
         [Fact]
-        public void GenerateFrameSamples_HoldsHigh_ForOneShotAttackEnvelope()
+        public void GenerateFrameSamples_ReturnsToSilence_ForOneShotAttackEnvelope()
         {
             var generator = new AySampleGenerator(44100);
             var ayState = new AyAudioState(new byte[16]
@@ -115,8 +115,8 @@ namespace Derby.Tests
             short[] samples = generator.GenerateFrameSamples(frame);
             short[] tail = samples.Skip(Math.Max(0, samples.Length - 64)).ToArray();
 
-            Assert.Contains(tail, sample => sample == 7680);
-            Assert.All(tail, sample => Assert.True(sample == 0 || sample == 7680));
+            Assert.Contains(samples, sample => sample > 0);
+            Assert.All(tail, sample => Assert.Equal((short)0, sample));
         }
 
         [Fact]
@@ -139,6 +139,64 @@ namespace Derby.Tests
 
             Assert.Contains(samples, s => s > 0);
             Assert.Contains(samples, s => s == 0);
+        }
+
+        [Theory]
+        [InlineData(1)]
+        [InlineData(3)]
+        [InlineData(7)]
+        [InlineData(31)]
+        public void GenerateFrameSamples_NoiseShiftsEverySixteenAyClocksPerPeriod(int period)
+        {
+            const int cpuClock = 3_584_000;
+            const int tStatesPerSample = 16; // Eight AY input clocks.
+            var generator = new AySampleGenerator(cpuClock / tStatesPerSample);
+            var registers = new byte[16];
+            registers[6] = (byte)period;
+            registers[7] = 0x37; // Channel A, noise only.
+            registers[8] = 0x0F;
+            var frame = new AudioFrame(tStatesPerSample * period * 512, cpuClock, false, false,
+                Array.Empty<BeeperEvent>(), new AyAudioState(registers));
+            short[] samples = generator.GenerateFrameSamples(frame);
+            var edges = Enumerable.Range(1, samples.Length - 1)
+                .Where(index => samples[index] != samples[index - 1]).ToArray();
+
+            // Several consecutive LFSR bits can have the same value, hiding shifts.
+            Assert.True(edges.Length > 2);
+            var edgeDistances = edges.Zip(edges.Skip(1), (first, second) => second - first).ToArray();
+            Assert.Equal(2 * period, edgeDistances.Min());
+            Assert.All(edgeDistances, distance => Assert.Equal(0, distance % (2 * period)));
+        }
+
+        [Theory]
+        [InlineData(0x09, true, false)]
+        [InlineData(0x0B, true, true)]
+        [InlineData(0x0D, false, true)]
+        [InlineData(0x0F, false, false)]
+        [InlineData(0x04, false, false)]
+        public void GenerateFrameSamples_EnvelopeHoldHonoursAlternate(int shape, bool startsHigh, bool holdsHigh)
+        {
+            const int cpuClock = 3_584_000;
+            const int tStatesPerSample = 32; // Sixteen AY input clocks.
+            var generator = new AySampleGenerator(cpuClock / tStatesPerSample);
+            var registers = new byte[16];
+            registers[0] = 0xFF; // Keep the channel A tone high for the whole probe.
+            registers[1] = 0x0F;
+            registers[7] = 0x3E;
+            registers[8] = 0x10;
+            registers[11] = 3;
+            var initial = new AyAudioState(registers);
+            registers[13] = (byte)shape;
+            var frame = new AudioFrame(tStatesPerSample * 96, cpuClock, false, false,
+                Array.Empty<BeeperEvent>(), new AyAudioState(registers), initial,
+                new[] { new AyRegisterWrite(0, 13, (byte)shape) });
+            short[] samples = generator.GenerateFrameSamples(frame);
+            const short high = 7680;
+            const short low = 0;
+
+            Assert.Equal(startsHigh ? high : low, samples[0]);
+            Assert.Equal(startsHigh ? low : high, samples[46]);
+            Assert.All(samples.Skip(47), sample => Assert.Equal(holdsHigh ? high : low, sample));
         }
 
         [Fact]
