@@ -28,6 +28,8 @@ that every level, control path, or hardware edge case has been tested.
 | 🟢 | Athena (Imagine, 48K and 128K) | `.tzx` | Both protected editions complete pulse loading, stop at their final markers, and reach the stable title screen; loader synchronization holds remain internal rather than appearing as transport pauses |
 | 🟢 | Back to Skool (Alternative and Microsphere original) | `.tzx` | Both releases complete native ROM loading, end the tape cleanly, and reach their active demonstration screens |
 | 🟢 | Batman | `.tzx` | Chained BASIC and protected loading complete; game runs |
+| 🟠 | Batman: The Caped Crusader: A Bird in the Hand | `.tap` | Stock 48K reaches the control selector, but stable gameplay was not confirmed. Original 128K ends the tape and returns to BASIC (`Batman - A Bird in the Hand.tap`) |
+| 🟢 | Batman: The Caped Crusader: A Fete Worse Than Death | `.tap` | Tape ends cleanly in stock 48K and original 128K. Keyboard selection starts gameplay in the opening cave (`Batman - A Fete Worse than Death!.tap`) |
 | 🟢 | Bear Grud | `.tap` | Loading reaches the control-selection menu and remains stable through an extended execution soak |
 | 🟢 | Blade Runner (CRL TZX) | `.tzx` | In stock 48K and original 128K, the tape ends before the unskippable beeper intro finishes. The loading artwork stays up for about 74 seconds at normal speed before the control prompt. Choose `N` to keep the default keys, then use `0` for Fire and `5`–`8` to fly the skimmer on the live city map (`Blade Runner.tzx`) |
 | 🟢 | Blade Runner (TAP) | `.tap` | In stock 48K and original 128K, press a key after tape end to leave the illustrated screen and open the control prompt. Default keys move the skimmer on the live city map, and redefining the five controls also works (`BLADERUN.TAP`) |
@@ -307,6 +309,8 @@ that every level, control path, or hardware edge case has been tested.
 | 🟢 | Amaurote | `.z80` | Both snapshots reach the title screen and remain stable for 2,000 frames; the 128K image produces sustained AY audio (`Amaurote.z80`, `Amaurote 128.z80`) |
 | 🟢 | Army Moves | `.z80` | Restores to the control and play menu (`Army Moves.z80`) |
 | 🟢 | Ant Attack | `.sna` | Snapshot reaches the gender-selection prompt and remains stable for 2,000 frames (`Ant Attack.sna`) |
+| 🟢 | Batman: The Caped Crusader: A Fete Worse Than Death | `.sna` | Restores the control menu. Selecting keyboard enters the opening cave (`Batman - A Fete Worse than Death!.sna`). |
+| 🟢 | Batman: The Caped Crusader: Idiots Play to Win (demo) | `.z80` | Restores the titled control menu and starts gameplay in the Batcave. This is a cut-down variant of A Bird in the Hand, not a separate retail game (`Batman - Idiots Play to Win (_).z80`). |
 | 🟢 | Castle Master | `.sna` | Restores the character selector. Choosing the Prince and pressing Enter reaches the exterior with responsive movement and turning. |
 | 🟢 | Castle Master II: The Crypt | `.sna` | Restores the game options. Keyboard selection and Enter start in the crypt, with a responsive 3D view. |
 | 🟢 | Cesta Bojovnika (Slovak) | `.sna` | Restores the menu in stock 48K. Keyboard selection and start reach the opening forest scene, where the player responds to movement (`Cestaboj (Slovak).sna`). |
