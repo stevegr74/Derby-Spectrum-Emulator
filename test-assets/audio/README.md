@@ -81,3 +81,50 @@ The C runner can also be built with Emscripten
 (`-sSINGLE_FILE -sENVIRONMENT=node`); pass `ay-writes.txt` on standard input
 when running the generated JavaScript with Node. Both traces contain 800 data
 rows.
+
+## Beeper Timing and Original 128K Mix
+
+The stock 48K probe executes `LD A,n : OUT ($FE),A` in uncontended RAM,
+starting at T-state 69,860. Its six writes use values `$10, $00, $08, $18,
+$10, $00`, 18 T-states apart. Only four change the speaker bit. The expected
+and captured absolute edge times were 69,878, 69,896, 69,932 and 69,968,
+including a pulse spanning the nominal frame boundary. The diagnostic
+one-sample-per-T-state PCM changed sign at those same offsets. Full-frame
+execution and eight-T-state slices gave identical events and PCM. This
+checks digital edge placement, not 48K speaker voltage or MIC coupling.
+
+The original 128K probe uses real port writes: tone periods of 64, noise
+disabled, selected AY channels at volume 15, and a repeating beeper square
+wave (123 NOPs between each `OUT` and the next `LD A,n`). It renders the
+captured guest frames at 48 kHz, before host processing.
+
+| Sources | PCM range |
+| --- | --- |
+| AY channel A | 0 to 7,680 |
+| Beeper alone | -6,000 to 6,000 |
+| AY A plus beeper | -6,000 to 13,680 |
+| All three AY channels | 0 to 23,040 |
+| All three AY channels plus beeper | -6,000 to 29,040 |
+
+The combined output equalled the sample-wise sum of the separated sources,
+with no clipping over 6,717 samples per run. A separate isolated-pulse probe
+with continuous AY exposed a framing artefact: the beeper contribution is
+was zero in idle frames but -6,000 after the falling edge for the remainder
+of the active frame. It jumped to zero at the next frame boundary without
+a corresponding speaker-port write.
+
+Derby now holds the beeper's existing low level across edge-free frames.
+The stock 48K edge timestamps were unchanged, and the original 128K
+isolated-pulse probe showed no extra step on entry to or exit from the
+pulse frame. The sustained mix still peaked at 29,040 without clipping,
+and the standalone AY trace was byte-for-byte unchanged. The AY-only
+rows in the table show the AY component before the constant beeper
+baseline is included; the baseline is not a change in AY gain.
+
+The [Sinclair service manual](https://spectrumforeveryone.com/wp-content/uploads/2017/11/ZX-Spectrum-128-Service-Manual.pdf#page=11)
+documents the original audio path. Hardware repair notes also document that
+[changing R115 changes the beeper to AY balance](https://www.spectrumforeveryone.com/features/refurbishing-128k-toastrack/).
+No matched, calibrated recording of this probe on an unmodified original
+128K was available. The PCM ranges above describe Derby, not hardware gain
+targets. Analogue gain and the audibility of the frame-boundary step on
+particular hosts remain unmeasured.
