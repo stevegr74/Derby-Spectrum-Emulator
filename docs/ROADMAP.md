@@ -1,7 +1,7 @@
 # Planned Milestones
 
-Milestones 39, 40, and 42 are in progress; milestone 41 has not started.
-Physical hardware verification is parked.
+Milestones 39, 40, 41, and 42 are in progress.
+Physical hardware verification remains open and is parked.
 [Milestone 37](../README.md#roadmap) remains in progress.
 [Milestone 43](MILESTONE_HISTORY.md#milestone-43---quick-states-for-read-only-disk-machines)
 and [milestone 44](MILESTONE_HISTORY.md#milestone-44---szx-support-for-more-models)
@@ -57,10 +57,10 @@ disk work need not wait if hardware access delays the EAR comparison.
   writes against Ayumi. The noise divider and envelope hold now follow the
   manufacturer manual and die-derived circuit, with output regressions.
   Tone and envelope phase differences on live writes remain open.
-- Run repeatable probes for 48K beeper transitions and original 128K AY/beeper
-  mixing. Compare timing and measured relative levels with hardware recordings
-  where available. Keep hardware model and recording setup with the results and
-  separate guest audio from host resampling or buffering.
+- The [audio TAPs](../test-assets/audio/README.md#hardware-taps) run in Derby
+  and cover stock 48K beeper transitions, original 128K mixing, and both
+  live AY writes. Compare timing and relative levels with matched hardware
+  captures when available, separately from host resampling or buffering.
 - Done when the probe inputs and expected results can be rerun and any unmeasured
   analogue behaviour is explicitly identified.
 
