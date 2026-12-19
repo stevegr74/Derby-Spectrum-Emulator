@@ -1,8 +1,14 @@
 using System.Reflection;
 using Derby.Audio;
 
+if (args.Length == 4 && args[0] == "hardware")
+{
+    HardwareProbe.Run(args[1], args[2], args[3]);
+    return;
+}
+
 if (args.Length != 1)
-    throw new ArgumentException("Usage: AyTrace <writes.txt>");
+    throw new ArgumentException("Usage: AyTrace <writes.txt> | hardware <tape> <rom-dir> <output-dir>");
 
 const int cpuClock = 3_584_000;
 const int tickTStates = 16;
