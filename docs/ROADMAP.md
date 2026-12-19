@@ -76,10 +76,11 @@ disk work need not wait if hardware access delays the EAR comparison.
   +3's uPD765 interface. Check sector IDs and reads, missing sectors, no-media
   handling, and result/status bytes. Verify +3-specific port and drive behaviour
   separately; a CPC result only covers shared controller behaviour.
-- Keep +D separate. Define independent read-only controller checks for G+DOS,
-  MGT reads, and swaps using documented behaviour or hardware traces where
-  available. Do not treat the +3 results as evidence for +D, add write support,
-  or reopen parked Monkey Island gameplay handoffs as part of this milestone.
+- The separate [+D comparison](../test-assets/disk/PLUS_D_VALIDATION.md)
+  covers WD1772 byte cadence, MGT reads, G+DOS boot, live swaps, and Quick
+  State continuation. Rotational search, missed-byte overrun, and drive
+  index timing still need physical +D evidence. No disk writes or parked
+  Monkey Island handoffs are in scope.
 - Done when each supported read-only path has reproducible expected results and
   the remaining controller or hardware gaps are documented.
 
