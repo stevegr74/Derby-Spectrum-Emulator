@@ -34,7 +34,6 @@ namespace Derby
         private long lastStatsTicks;
         private readonly System.Diagnostics.Stopwatch frameClock = System.Diagnostics.Stopwatch.StartNew();
         private long lastSchedulerTicks;
-        private long lastTurboPresentationTicks;
         private long lastPresentedVersion;
         private long presentationNotBefore;
         private bool notificationPending;
@@ -43,8 +42,8 @@ namespace Derby
         private double accumulatedEmulationTStates;
         private int currentTurboTapeLoadFactor = TurboTapeLoadFactor;
         private const int MaxCatchUpFramesPerTick = 2;
-        private static readonly long TurboPresentationIntervalTicks =
-            System.Diagnostics.Stopwatch.Frequency / 50;
+        private readonly TurboPreviewPacer turboPreviewPacer =
+            new(System.Diagnostics.Stopwatch.Frequency / 50);
         private readonly Bitmap screenBitmap = new Bitmap(SpectrumMachine.ScreenWidth, SpectrumMachine.ScreenHeight, PixelFormat.Format32bppArgb);
         private readonly Bitmap enhanced2xBitmap = new Bitmap(SpectrumMachine.ScreenWidth * 2, SpectrumMachine.ScreenHeight * 2, PixelFormat.Format32bppArgb);
         private readonly Bitmap enhanced3xBitmap = new Bitmap(SpectrumMachine.ScreenWidth * 3, SpectrumMachine.ScreenHeight * 3, PixelFormat.Format32bppArgb);
@@ -980,11 +979,11 @@ namespace Derby
         {
             if (speedMultiplier > 1)
             {
-                long now = frameClock.ElapsedTicks;
-                if (now - lastTurboPresentationTicks < TurboPresentationIntervalTicks)
+                if (!turboPreviewPacer.TryAdvance(frameClock.ElapsedTicks))
                     return;
-                lastTurboPresentationTicks = now;
             }
+            else
+                turboPreviewPacer.Reset();
 
             long deadline = 0;
             if (speedMultiplier == 1 && useCompositionPacing)
@@ -1087,7 +1086,7 @@ namespace Derby
             {
                 selectedMachineModel = machine.MachineModel;
                 lastSchedulerTicks = now;
-                lastTurboPresentationTicks = 0;
+                turboPreviewPacer.Reset();
                 Volatile.Write(ref presentationNotBefore, 0);
                 accumulatedEmulationTStates = 0;
                 currentTurboTapeLoadFactor = TurboTapeLoadFactor;
