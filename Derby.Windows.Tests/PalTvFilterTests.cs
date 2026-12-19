@@ -5,6 +5,29 @@ namespace Derby.Tests;
 public sealed class PalTvFilterTests
 {
     [Theory]
+    [InlineData(1, 0x5C215287u)]
+    [InlineData(2, 0xC0D40221u)]
+    [InlineData(3, 0x5406FFF6u)]
+    public void MultiRowOutputPreservesPixelsAndStridePadding(int scale, uint expected)
+    {
+        const int width = 5, height = 3;
+        uint[] input =
+        [
+            0xFF000000, 0xFF00FFFF, 0xFFFFFFFF, 0xFF808080, 0xFF112233,
+            0xFF000000, 0xFFFF00FF, 0xFF000000, 0xFF0000FF, 0xFFDDDD00,
+            0xFFFFFFFF, 0xFFFF0000, 0xFFFF0000, 0xFF00FF00, 0xFF375782
+        ];
+        int stride = width * scale + 2;
+        uint[] output = Enumerable.Repeat(0x11223344u, stride * height * scale).ToArray();
+        PalTvFilter.Scale(input, width, height, output, stride, scale);
+
+        uint hash = 2166136261;
+        foreach (uint pixel in output)
+            hash = unchecked((hash ^ pixel) * 16777619);
+        Assert.Equal(expected, hash);
+    }
+
+    [Theory]
     [InlineData(2)]
     [InlineData(3)]
     public void SinglePixelTextStrokeStaysDarkAgainstLightPaper(int scale)
