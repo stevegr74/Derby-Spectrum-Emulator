@@ -16,6 +16,7 @@ that every level, control path, or hardware edge case has been tested.
 | 🟢 | Airwolf (Elite and Encore) | `.tzx` | Both releases complete loading, end the tape cleanly, and reach the illustrated title screen |
 | 🟢 | Airwolf 2 (Encore) | `.tzx` | Protected loading completes, ends the tape cleanly, and reaches the stable options/high-score screen |
 | 🟢 | Alien (Mind Games) | `.tzx` | Loading completes, ends the tape cleanly, and reaches the illustrated title screen |
+| 🟢 | Aliens: Neoplasma (SaNchez Crew, English) | `.tap` | Standard loading ends cleanly on original 128K. Selecting Play Game reaches the opening playable area. Stock 48K displays the expected `128K ONLY` screen |
 | 🟢 | Amaurote (MAD) | `.tzx` | Loading completes, ends the tape cleanly, and reaches the stable title screen |
 | 🟢 | Andy Capp (Alternative) | `.tzx` | Loading completes, ends the tape cleanly, and reaches the control-selection menu |
 | 🟢 | Ant Attack (Quicksilva original) | `.tap`, `.tzx` | Both editions complete loading and reach the gender-selection prompt; the TAP safely defers its `LOAD CODE : RUN` control flow to the real ROM path |

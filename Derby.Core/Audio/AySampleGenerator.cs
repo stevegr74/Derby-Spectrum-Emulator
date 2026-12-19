@@ -15,6 +15,7 @@ namespace Derby.Audio
         private int envelopePrescaler;
 
         private int noiseCounter = 1;
+        private bool noiseDividerPhase;
         private uint noiseShiftRegister = 0x1FFFF;
         private bool noiseOutput = true;
 
@@ -196,7 +197,10 @@ namespace Derby.Audio
             if (--noiseCounter <= 0)
             {
                 noiseCounter = GetNoisePeriod();
-                ClockNoiseShiftRegister();
+                // The noise LFSR clocks on every second period-counter expiry.
+                noiseDividerPhase = !noiseDividerPhase;
+                if (!noiseDividerPhase)
+                    ClockNoiseShiftRegister();
             }
         }
 
@@ -242,15 +246,15 @@ namespace Derby.Audio
             if (envelopeStep >= 0)
                 return;
 
+            if (envelopeAlternate)
+                envelopeAttackMask ^= 0x0F;
+
             if (envelopeHold)
             {
                 envelopeHolding = true;
                 envelopeStep = 0;
                 return;
             }
-
-            if (envelopeAlternate)
-                envelopeAttackMask ^= 0x0F;
 
             envelopeStep = 15;
         }
