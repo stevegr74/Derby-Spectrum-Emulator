@@ -53,10 +53,10 @@ disk work need not wait if hardware access delays the EAR comparison.
 
 ## Milestone 41 - AY and Beeper Validation
 
-- Run identical timestamped AY register sequences through Derby and
-  [Ayumi](https://github.com/true-grue/ayumi) to compare tone periods, noise, and
-  envelope timing and retrigger. Record clock and initial state. Use the comparison
-  to find differences, not as proof of real-hardware behaviour.
+- The [AY reference trace](../test-assets/audio/README.md) compares identical
+  writes against Ayumi. The noise divider and envelope hold now follow the
+  manufacturer manual and die-derived circuit, with output regressions.
+  Tone and envelope phase differences on live writes remain open.
 - Run repeatable probes for 48K beeper transitions and original 128K AY/beeper
   mixing. Compare timing and measured relative levels with hardware recordings
   where available. Keep hardware model and recording setup with the results and
