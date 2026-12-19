@@ -108,7 +108,7 @@ captured guest frames at 48 kHz, before host processing.
 
 The combined output equalled the sample-wise sum of the separated sources,
 with no clipping over 6,717 samples per run. A separate isolated-pulse probe
-with continuous AY exposed a framing artefact: the beeper contribution is
+with continuous AY exposed a framing artefact: the beeper contribution
 was zero in idle frames but -6,000 after the falling edge for the remainder
 of the active frame. It jumped to zero at the next frame boundary without
 a corresponding speaker-port write.
@@ -128,3 +128,53 @@ No matched, calibrated recording of this probe on an unmodified original
 128K was available. The PCM ranges above describe Derby, not hardware gain
 targets. Analogue gain and the audibility of the frame-boundary step on
 particular hosts remain unmeasured.
+
+## Hardware TAPs
+
+These standalone tapes contain a BASIC launcher and original diagnostic
+code, with no ROMs or game data. Use `LOAD ""` on stock 48K or Tape Loader
+on original 128K. Run with no peripheral that alters the audio or paging.
+Reset the machine to exit; all sequences repeat until reset.
+
+| Tape | Model | What to capture |
+| --- | --- | --- |
+| [Beeper timing](hardware-tapes/beeper-48.tap) | Stock 48K | Two pulses of 18 and 36 CPU T-states. The first straddles the nominal frame boundary. The handler synchronises using a contended read, then issues six `OUT ($FE),A` writes. |
+| [AY and beeper mix](hardware-tapes/mix-128.tap) | Original 128K | Border colours 0 to 5 mark silence, beeper only, AY A only, AY A + beeper, AY ABC only, and AY ABC + beeper. Measure the centres of the bursts, not the switching transients. |
+| [AY live writes](hardware-tapes/live-ay-128.tap) | Original 128K | In each of four numbered border sections, use the write to R0 that changes the tone period from 13 to 7 as the reference for the next tone edge. In the second half of each section, use the second R13=`$0A` write as the reference for the first envelope step. |
+
+The AY live-write sequence varies the spacing by 0, 4, 8 and 12 CPU
+T-states. In Derby, the two R0 writes are 376, 380, 384 or 388 T-states
+apart; the two R13 writes are 480, 484, 488 or 492 T-states apart. There
+is a speaker marker at the start of each envelope section. Use the AY
+data-port write itself, not that marker, as the time reference. The
+envelope uses a slow tone gate so its steps are visible while the gate
+is high. Capture multiple repeats: relative AY oscillator phase can vary.
+
+For a hardware timing comparison, record the relevant I/O write and the
+audio waveform on the same clock. The 48 kHz WAV is for listening and mix
+levels, not resolving individual CPU T-states. For a gain comparison,
+record all mix stages at one fixed capture gain with automatic level
+adjustment off. Record the model, board revision, output used, any audio
+modifications, and the capture settings. Keep an original level reference;
+separately normalising the stages discards the balance being tested.
+
+Build and verify from the repository root:
+
+```text
+python test-assets/audio/build_audio_tapes.py test-assets/audio/hardware-tapes
+dotnet run --project test-assets/audio/AyTrace.csproj -c Release -- hardware test-assets/audio/hardware-tapes/beeper-48.tap ROMs .tmp/audio-hardware-probes
+dotnet run --project test-assets/audio/AyTrace.csproj -c Release -- hardware test-assets/audio/hardware-tapes/mix-128.tap ROMs .tmp/audio-hardware-probes
+dotnet run --project test-assets/audio/AyTrace.csproj -c Release -- hardware test-assets/audio/hardware-tapes/live-ay-128.tap ROMs .tmp/audio-hardware-probes
+```
+
+The runner checks 16 completed guest frames per tape and writes a raw
+mono WAV and a CSV of AY and speaker events relative to the start of that
+capture. It checks both beeper pulse widths, the mix stages and peak,
+and all four spacings for both AY write sequences. The original
+`ay-writes.txt` replay remains the chip-resolution reference for the
+Derby/Ayumi disagreement. The hardware TAPs do not assume either
+emulator's live-write phase is correct.
+
+Cybernoid 128 sounded the same to the listener in the informal comparison.
+That check is parked; it does not establish the original machine's mix
+levels or settle the live-write timing differences.
