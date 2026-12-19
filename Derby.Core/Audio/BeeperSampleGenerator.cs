@@ -36,8 +36,14 @@ namespace Derby.Audio
             short[] samples = new short[sampleCount];
 
             bool speakerHigh = frame.InitialSpeakerHigh;
-            int eventIndex = 0;
             IReadOnlyList<BeeperEvent> events = frame.BeeperEvents;
+            if (events.Count == 0)
+            {
+                Array.Fill(samples, speakerHigh ? highAmplitude : lowAmplitude);
+                return samples;
+            }
+
+            int eventIndex = 0;
 
             for (int sampleIndex = 0; sampleIndex < sampleCount; sampleIndex++)
             {
