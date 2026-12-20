@@ -8,7 +8,11 @@ public sealed class DskImage
     private readonly Dictionary<(int Cylinder, int Head), Sector[]> tracks = new();
     private readonly List<Sector> allSectors = new();
     internal const int MaximumSectors = 204 * 29;
-    internal sealed record Sector(int Index, byte C, byte H, byte R, byte N, byte St1, byte St2, byte[] Data);
+    internal sealed record Sector(int Index, byte C, byte H, byte R, byte N, byte St1, byte St2, byte[] Data)
+    {
+        internal byte[]? WrappedMfmData { get; init; }
+        internal byte[] TransferData => WrappedMfmData ?? Data;
+    }
 
     private DskImage(ReadOnlySpan<byte> data) => Sha256 = Convert.ToHexString(SHA256.HashData(data));
 
@@ -61,8 +65,12 @@ public sealed class DskImage
                 int length = extended ? BinaryPrimitives.ReadUInt16LittleEndian(id[6..]) : 128 << track[20];
                 if (length > size - position)
                     throw new InvalidDataException("Truncated DSK sector data.");
-                sectors[i] = new Sector(image.allSectors.Count, id[0], id[1], id[2], id[3], id[4], id[5],
+                var sector = new Sector(image.allSectors.Count, id[0], id[1], id[2], id[3], id[4], id[5],
                     track.Slice(position, length).ToArray());
+                if (extended && count == 1 && track[19] is 0 or 2 && sector.N == 6 &&
+                    length == LegacyMfmTrack.StoredBytes && sector.St1 == 0x20 && (sector.St2 & ~0x40) == 0x20)
+                    sector = sector with { WrappedMfmData = LegacyMfmTrack.ReconstructRead(sector) };
+                sectors[i] = sector;
                 image.allSectors.Add(sectors[i]);
                 position += length;
             }
