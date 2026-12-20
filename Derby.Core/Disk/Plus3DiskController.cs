@@ -57,8 +57,8 @@ internal sealed class Plus3DiskController
         foreach (var slice in state.Transfer)
         {
             var sector = image.GetSector(slice.SectorIndex);
-            if (slice.Offset < 0 || slice.Offset > sector.Data.Length || slice.Length <= 0 ||
-                slice.Length > sector.Data.Length - slice.Offset)
+            if (slice.Offset < 0 || slice.Offset > sector.TransferData.Length || slice.Length <= 0 ||
+                slice.Length > sector.TransferData.Length - slice.Offset)
                 throw new InvalidDataException("The Quick State disk transfer is invalid.");
         }
         var seen = new HashSet<int>();
@@ -113,7 +113,7 @@ internal sealed class Plus3DiskController
         if (transfer.TryPeek(out SectorSlice slice))
         {
             LastAccess = now;
-            byte value = Image!.GetSector(slice.SectorIndex).Data[slice.Offset + byteIndex++];
+            byte value = Image!.GetSector(slice.SectorIndex).TransferData[slice.Offset + byteIndex++];
             if (byteIndex == slice.Length)
             {
                 byteIndex = 0;
@@ -228,7 +228,8 @@ internal sealed class Plus3DiskController
         {
             r = (byte)id;
             DskImage.Sector? sector = Array.Find(sectors, s => s.C == c && s.H == h && s.R == r && s.N == n);
-            if (sector == null || length == 0 || sector.Data.Length < length)
+            if (sector == null || length == 0 ||
+                ((command[0] & 0x40) != 0 ? sector.TransferData.Length : sector.Data.Length) < length)
             {
                 st1 = 0x04;
                 break;
