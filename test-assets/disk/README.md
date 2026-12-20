@@ -65,7 +65,28 @@ To resolve remaining differences, record `ST0 ST1 ST2 C H R N` from a physical
 +3 after a read ending at EOT, Read ID on a rotating blank surface, and Read
 Data with the drive not ready. Keep no disk, motor off, and nonexistent head
 or unit separate in the capture. Wrong Cylinder remains open separately.
-No controller behaviour changed, and +D and the parked handoffs were left alone.
+No controller behaviour changed for those cases. +D and the parked handoffs
+were left alone.
+
+## Legacy Extended DSK Oversized Sectors
+
+The [original Extended DSK specification](https://oldwiki.cpcwiki.eu/index.php/Format%3ADSK_disk_image_file_format)
+stores 6,144 bytes for an 8,192-byte (`N=6`) sector. For a single-sector MFM
+track with a recorded data CRC error, Derby reconstructs a canonical
+[MFM](https://www.cpcwiki.eu/index.php/IBM_System_34_double_density_format)
+revolution from the stored data and ID. The read continues through the CRC,
+gaps and address marks, then wraps into the payload. The original gap and
+bad CRC bytes are not recoverable from the image; the reconstruction does
+not claim physical byte or timing verification. Other short sectors are
+not treated as this layout.
+
+The unmodified Golden Axe Disk 1 issues
+`4C 00 01 00 C1 06 C1 2A FF` (Read Deleted Data). Derby and an independent
+software trace agree on all 8,192 returned bytes and the result
+`40 20 20 01 00 C1 06`. The data error remains visible; the command no longer
+reports a missing sector without transferring data. Generated fixtures
+check both data marks, the wrap and result phases, and Quick State restore
+partway through the wrapped read.
 
 ## Reproduce
 
