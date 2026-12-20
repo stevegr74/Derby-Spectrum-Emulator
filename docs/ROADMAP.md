@@ -37,10 +37,10 @@ disk work need not wait if hardware access delays the EAR comparison.
   reference-tool limitations from the original 128K pilot drift. Native playback
   now uses cumulative rounding within a signal run; stock 48K and accelerated
   pulse timing are unchanged. Seeking and Quick States preserve the rounding phase.
-- Extend native TAP/TZX pulse comparisons against an independent
-  [tzxplay WAV render](https://github.com/shred/tzxtools/blob/master/docs/tzxplay.md)
-  for supported blocks. Check edge order and duration within WAV sample resolution;
-  use exact T-state expectations for focused block tests.
+- The [multi-block TZX comparison](../test-assets/tape/README.md#multi-block-boundaries-and-resume)
+  matches tzxplay through two timed pauses on stock 48K and original 128K.
+  Exact T-state tests also cover manual pause/resume and stop-marker resume.
+  Extend coverage to additional waveform blocks where the reference supports them.
 - Once hardware verification resumes, extend the
   [128K EAR poller](../test-assets/ula/README.md#128k-ear-sync-probe):
   feed the same known edge schedule to Derby and an original 128K with traps off,

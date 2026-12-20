@@ -21,9 +21,10 @@ The WAV uses a 3.5 MHz reference clock at both sample rates. Derby timestamps
 are converted to seconds at the selected model's clock. The reporter compares
 transitions with one polarity alignment per active segment, allowing WAV sample
 rounding and the reference's integer nanosecond conversion. Zero-valued WAV
-samples are silence, not an EAR level. The comparison stops at the first silence;
-it does not claim agreement on a pause or the terminal edge. Rows can report a
-difference without failing the command; use the .NET tests for exact assertions.
+samples are silence, not an EAR level. The single-block reports stop at the
+first silence and can report a difference without failing the command. The
+multi-block report follows each active run across both pauses and fails if it
+differs. Use the .NET tests for exact assertions.
 
 ## Results
 
@@ -38,6 +39,33 @@ The pulse count, timing, and signal checks use the
 [TZX format specification](https://www.alessandrogrussu.it/tapir/tzxform120.html).
 The ROM pilot and sync are also described in the
 [48K technical reference](https://worldofspectrum.net/faq/reference/48kreference.htm).
+
+## Multi-Block Boundaries and Resume
+
+The generated `multi-block.tzx` has three active runs: tone → pulse sequence,
+tone → pure data, and pulse sequence → tone. The first run ends at a 5 ms
+`$20` pause block; the second ends at a 7 ms pause encoded in `$14`.
+Compare it alone with `python test-assets/tape/compare_waveforms.py --multi-block-only`.
+Both clocks agree with tzxplay 1.9.5 at 192 kHz and 44.1 kHz, including all
+three uninterrupted block transitions. The largest absolute edge offset
+was 0.51 WAV samples at 192 kHz. Each run uses the original tape start as
+its time origin, so a pause error cannot disappear when comparing the next run.
+
+| Resume after | First Derby EAR edge, 48K | First Derby EAR edge, original 128K | tzxplay sample, 192 kHz / 44.1 kHz |
+| --- | ---: | ---: | ---: |
+| 5 ms pause | 24,549 T | 24,878 T | 1,347 / 309 |
+| 7 ms pause | 59,871 T | 60,674 T | 3,284 / 754 |
+
+Both resumes start low and change level only after the first pulse width.
+The WAV locates the resumed signal and its first reversal but does not
+specify the EAR level during silence. The exact tests check both low pauses,
+the 1 ms settling edge when a pause starts high, manual pause/resume inside
+a timed pause and inside a waveform pulse, and manual Play after a zero-length
+stop marker. A WAV has no interactive transport clock: tzxplay either
+continues past stop markers or ends the render with the
+[`--stop` option](https://github.com/shred/tzxtools/blob/master/docs/tzxplay.md).
+The stop-marker delay is therefore checked in Derby, not in the WAV.
+Production transport timing is unchanged; physical EAR verification stays parked.
 
 ## Original 128K Pulse Rounding
 

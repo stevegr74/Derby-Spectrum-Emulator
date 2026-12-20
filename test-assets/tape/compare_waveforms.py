@@ -12,6 +12,11 @@ import wave
 
 SOURCE_CLOCK = 3_500_000
 TZX = b"ZXTape!\x1a\x01\x14"
+MULTIBLOCK_RUNS = (
+    ("tone / pulse sequence", (997,) * 4 + (311, 447, 683, 937), 5),
+    ("tone / pure data", (683,) * 4 + (937, 937, 683, 683, 937, 937, 683, 683, 937, 937), 7),
+    ("pulse sequence / tone", (419, 577, 751, 863) + (911,) * 4, 0),
+)
 
 
 def block(kind, fields, *values):
@@ -39,6 +44,13 @@ def fixtures():
     yield "direct.tzx", TZX + block(0x15, "HHB", 251, 0, 7) + b"\x01\x00\x00\x32"
     yield "pause.tzx", (
         TZX + block(0x12, "HH", 997, 3) + block(0x20, "H", 5) + block(0x12, "HH", 683, 4)
+    )
+    yield "multi-block.tzx", (
+        TZX + block(0x12, "HH", 997, 4) + block(0x13, "B4H", 4, 311, 447, 683, 937)
+        + block(0x20, "H", 5)
+        + block(0x12, "HH", 683, 4)
+        + block(0x14, "HHBH", 683, 937, 5, 7) + b"\x01\x00\x00\xaf"
+        + block(0x13, "B4H", 4, 419, 577, 751, 863) + block(0x12, "HH", 911, 4)
     )
 
 
@@ -115,14 +127,76 @@ def compare_standard_suffix(rate, length, reference, clock, derby, pilot_pulses)
     )
 
 
+def active_runs(reference, length):
+    active = []
+    for sample, level in reference:
+        if level:
+            active.append((sample, level))
+        elif active:
+            yield active, sample
+            active = []
+    if active:
+        yield active, length
+
+
+def compare_multiblock(rate, length, reference, clock, derby):
+    runs = list(active_runs(reference, length))
+    if len(runs) != len(MULTIBLOCK_RUNS):
+        raise ValueError(f"Expected {len(MULTIBLOCK_RUNS)} WAV runs, found {len(runs)}")
+
+    # Absolute timestamps: do not line up each run independently and hide pause drift.
+    tick = 0
+    source_tick = 0
+    pulses_seen = 0
+    for (name, pulses, pause_ms), (wav, wav_end) in zip(MULTIBLOCK_RUNS, runs):
+        machine_end = tick + (sum(pulses) * clock + SOURCE_CLOCK // 2) // SOURCE_CLOCK
+        before = [level for t, level in derby if t <= tick]
+        actual = [(tick, before[-1])] + [(t, level) for t, level in derby if tick < t < machine_end]
+        tolerance = 0.5 + 3 * rate / clock + (pulses_seen + len(pulses)) * rate / 1_000_000_000
+        polarity = actual[0][1] * wav[0][1]
+        deltas = [t * rate / clock - index for (t, _), (index, _) in zip(actual, wav)]
+        polarities_match = all(level == ref_level * polarity
+                              for (_, level), (_, ref_level) in zip(actual, wav))
+        expected_start = source_tick * rate / SOURCE_CLOCK
+        end_delta = machine_end * rate / clock - wav_end
+        matched = (len(actual) == len(wav) == len(pulses)
+                   and polarities_match
+                   and abs(wav[0][0] - expected_start) <= tolerance
+                   and max(map(abs, deltas)) <= tolerance
+                   and abs(end_delta) <= tolerance)
+        first = (f"{actual[1][0]} T / WAV sample {wav[1][0]}"
+                 if len(actual) > 1 and len(wav) > 1 else "missing")
+        print(f"  {name}: {'match' if matched else 'different'}; "
+              f"points {len(actual)}/{len(wav)}; first edge {first}; "
+              f"max edge / run-end delta {max(map(abs, deltas)):.2f}/{abs(end_delta):.2f} samples")
+        if pause_ms:
+            pause_ticks = (pause_ms * clock + 500) // 1000
+            pause_end = machine_end + pause_ticks
+            settled = [level for t, level in derby if t <= machine_end][-1] == -1
+            held = settled and not any(machine_end < t <= pause_end for t, _ in derby)
+            print(f"    {pause_ms} ms pause: EAR {'held low' if held else 'changed'}; "
+                  f"start/end {machine_end}/{pause_end} T")
+            matched &= held
+            tick = pause_end
+        else:
+            tick = machine_end
+        source_tick += sum(pulses) + pause_ms * (SOURCE_CLOCK // 1000)
+        pulses_seen += len(pulses)
+        if not matched:
+            raise ValueError(f"Multi-block comparison differs in {name}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     repo = Path(__file__).resolve().parents[2]
     parser.add_argument("--harness", type=Path, default=repo / "Derby.ManualHarness/bin/Release/net10.0/Derby.ManualHarness.dll")
     parser.add_argument("--rate", type=int, default=192_000)
+    parser.add_argument("--multi-block-only", action="store_true")
     args = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix="derby-waveforms-") as directory:
         for name, contents in fixtures():
+            if args.multi_block_only and name != "multi-block.tzx":
+                continue
             image = Path(directory) / name
             image.write_bytes(contents)
             audio = image.with_suffix(".wav")
@@ -138,6 +212,10 @@ def main():
             rate, length, reference = wav_edges(audio)
             for model in ("48", "128"):
                 clock, derby = derby_edges(args.harness.resolve(), image, model, rate, length)
+                if name == "multi-block.tzx":
+                    print(f"{name:23} {model + 'K':4} ({rate} Hz WAV):")
+                    compare_multiblock(rate, length, reference, clock, derby)
+                    continue
                 print(f"{name:23} {model:3}K {compare(rate, length, reference, clock, derby)}", flush=True)
                 if name.startswith(("tap-", "tzx-")):
                     pulses = 8063 if "header" in name else 3223
