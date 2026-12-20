@@ -2,7 +2,7 @@ using Derby.Pokes;
 
 namespace Derby
 {
-    public sealed class PokeManagerForm : Form
+    public sealed partial class PokeManagerForm : Form
     {
         private static readonly Color Ink = EmulatorUiStyle.Ink;
         private static readonly Color Paper = EmulatorUiStyle.Paper;
@@ -17,7 +17,7 @@ namespace Derby
         private readonly Func<bool> canRestore;
         private readonly Func<(bool Success, string Message)> restoreLast;
         private readonly Func<int, int, bool> confirmApply;
-        private readonly IReadOnlyList<PokeGameMatch> matches;
+        private IReadOnlyList<PokeGameMatch> matches;
         private readonly List<PokeWrite> pendingWrites = [];
 
         private readonly ComboBox gameSelector = new() { Name = "PokeGameSelector", DropDownStyle = ComboBoxStyle.DropDownList };
@@ -51,7 +51,12 @@ namespace Derby
             Func<IReadOnlyList<PokeWrite>, PokeApplication> applyWrites,
             Func<bool> canRestore,
             Func<(bool Success, string Message)> restoreLast,
-            Func<int, int, bool>? confirmApply = null)
+            Func<int, int, bool>? confirmApply = null,
+            PokeUserLibrary? userLibrary = null,
+            Dictionary<PokeVerificationScope, string>? recentlyApplied = null,
+            string? machineProfile = null,
+            Func<IReadOnlyList<PokeInputTarget>, PokeWrite[]?>? requestValues = null,
+            Func<bool>? confirmVerified = null)
         {
             ArgumentNullException.ThrowIfNull(library);
             this.previewWrites = previewWrites ?? throw new ArgumentNullException(nameof(previewWrites));
@@ -59,9 +64,19 @@ namespace Derby
             this.canRestore = canRestore ?? throw new ArgumentNullException(nameof(canRestore));
             this.restoreLast = restoreLast ?? throw new ArgumentNullException(nameof(restoreLast));
             this.confirmApply = confirmApply ?? ConfirmApply;
-            matches = library.FindMatches(media, model);
+            bundledLibrary = library;
+            this.media = media;
+            this.model = model;
+            this.machineProfile = machineProfile ?? model.ToString();
+            this.userLibrary = userLibrary;
+            this.recentlyApplied = recentlyApplied ?? [];
+            this.requestValues = requestValues ?? (inputs => PokeValuePrompt.Show(this, inputs));
+            this.confirmVerified = confirmVerified ?? ConfirmVerified;
+            matches = CombinedLibrary.FindMatches(media, model);
 
             Text = "Poke Manager - Paused";
+            AutoScaleDimensions = new SizeF(96F, 96F);
+            AutoScaleMode = AutoScaleMode.Dpi;
             ClientSize = new Size(940, 650);
             MinimumSize = new Size(820, 580);
             StartPosition = FormStartPosition.CenterParent;
@@ -77,6 +92,9 @@ namespace Derby
             pokeList.SelectedIndexChanged += (_, _) => RefreshDescription();
             applyLibraryButton.Click += (_, _) => ApplyLibrarySelection();
             restoreLibraryButton.Click += (_, _) => RestoreLastApplication();
+            importButton.Click += (_, _) => ImportPokes();
+            verifyButton.Click += (_, _) => ChangeVerification();
+            importButton.Enabled = userLibrary != null;
             spaceSelector.SelectedIndexChanged += (_, _) => UpdateOneOffAddressMode();
             applyPendingButton.Click += (_, _) => ApplyPendingWrites();
             KeyDown += (_, e) =>
@@ -112,7 +130,7 @@ namespace Derby
             var safe = EmulatorUiStyle.CreateSubtitle("SAFE INSPECTION", accent: true);
             safe.AutoSize = false;
             safe.Dock = DockStyle.Right;
-            safe.Width = 132;
+            safe.Width = 195;
             safe.Padding = new Padding(0, 17, 18, 0);
             safe.TextAlign = ContentAlignment.TopRight;
             panel.Controls.Add(safe);
@@ -139,7 +157,7 @@ namespace Derby
             var layout = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 4 };
             layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 42));
             layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 58));
-            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 42));
+            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 62));
             layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 50));
             layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
             layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 46));
@@ -168,7 +186,8 @@ namespace Derby
             EmulatorUiStyle.StyleGroup(previewGroup);
             var previewPanel = new Panel { Dock = DockStyle.Fill };
             descriptionLabel.Dock = DockStyle.Top;
-            descriptionLabel.Height = 54;
+            descriptionLabel.Height = 82;
+            descriptionLabel.AutoEllipsis = true;
             descriptionLabel.Padding = new Padding(0, 0, 0, 6);
             libraryPreview.Dock = DockStyle.Fill;
             previewPanel.Controls.Add(libraryPreview);
@@ -176,15 +195,25 @@ namespace Derby
             previewGroup.Controls.Add(previewPanel);
             layout.Controls.Add(previewGroup, 1, 2);
 
-            var buttons = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.RightToLeft, WrapContents = false };
+            var footer = new Panel { Dock = DockStyle.Fill };
+            var buttons = new FlowLayoutPanel
+            {
+                Dock = DockStyle.Right, Width = 425, FlowDirection = FlowDirection.RightToLeft, WrapContents = false
+            };
             applyLibraryButton.Width = 145;
             restoreLibraryButton.Width = 125;
             EmulatorUiStyle.StyleButton(applyLibraryButton, primary: true);
             EmulatorUiStyle.StyleButton(restoreLibraryButton);
+            EmulatorUiStyle.StyleButton(verifyButton);
+            EmulatorUiStyle.StyleButton(importButton);
             buttons.Controls.Add(applyLibraryButton);
             buttons.Controls.Add(restoreLibraryButton);
-            layout.Controls.Add(buttons, 0, 3);
-            layout.SetColumnSpan(buttons, 2);
+            buttons.Controls.Add(verifyButton);
+            importButton.Location = new Point(0, 3);
+            footer.Controls.Add(buttons);
+            footer.Controls.Add(importButton);
+            layout.Controls.Add(footer, 0, 3);
+            layout.SetColumnSpan(footer, 2);
 
             page.Controls.Add(layout);
             return page;
@@ -247,7 +276,7 @@ namespace Derby
             return panel;
         }
 
-        private void PopulateGames()
+        private void PopulateGames(string? selectedGameId = null)
         {
             gameSelector.Items.Clear();
             gameSelector.Items.Add("Choose a game...");
@@ -264,13 +293,18 @@ namespace Derby
                 return;
             }
 
+            gameSelector.Enabled = true;
+            pokeList.Enabled = true;
+            int selectedIndex = matches.Select((match, index) => (match, index))
+                .Where(item => item.match.Game.Id == selectedGameId)
+                .Select(item => item.index + 1).FirstOrDefault();
             int recommendedIndex = matches
                 .Select((match, index) => (match, index))
                 .Where(item => item.match.Kind != PokeMatchKind.None)
                 .Select(item => item.index + 1)
                 .DefaultIfEmpty(0)
                 .First();
-            gameSelector.SelectedIndex = recommendedIndex;
+            gameSelector.SelectedIndex = selectedIndex != 0 ? selectedIndex : recommendedIndex;
         }
 
         private void PopulatePokes()
@@ -284,6 +318,7 @@ namespace Derby
                 matchLabel.Text = "No matching game found  |  Choose a library entry to browse its pokes.";
                 matchLabel.ForeColor = Color.DimGray;
                 matchLabel.BackColor = BrowsePaper;
+                UpdateVerificationControls();
                 return;
             }
 
@@ -294,7 +329,7 @@ namespace Derby
 
             matchLabel.Text = choice.Match.Kind switch
             {
-                PokeMatchKind.ExactChecksum => "Exact game match  |  Verified by media checksum and machine model.",
+                PokeMatchKind.ExactChecksum => "Exact game match  |  Media checksum and machine model match.",
                 PokeMatchKind.Alias => "Filename suggestion  |  Confirm the game version before applying a poke.",
                 _ => "Library entry  |  Not matched to the currently loaded media."
             };
@@ -316,17 +351,16 @@ namespace Derby
 
         private void RefreshDescription()
         {
-            descriptionLabel.Text = pokeList.SelectedItem is PokeDefinition poke
-                ? string.IsNullOrWhiteSpace(poke.Description) ? poke.Name : $"{poke.Name}\r\n{poke.Description}"
-                : "Select a poke to inspect its writes.";
+            UpdateVerificationControls();
         }
 
         private void RefreshLibraryPreview()
         {
-            PokeWrite[] writes = CheckedPokes().SelectMany(poke => poke.Writes).ToArray();
-            if (writes.Length == 0 && pokeList.SelectedItem is PokeDefinition selected)
-                writes = selected.Writes.ToArray();
-            PopulatePreview(libraryPreview, writes);
+            PokeDefinition[] selectedPokes = CheckedPokes().ToArray();
+            if (selectedPokes.Length == 0 && pokeList.SelectedItem is PokeDefinition selected)
+                selectedPokes = [selected];
+            PopulatePreview(libraryPreview, selectedPokes.SelectMany(poke => poke.Writes).ToArray(),
+                selectedPokes.SelectMany(poke => poke.Inputs ?? []).ToArray());
             applyLibraryButton.Enabled = CheckedPokes().Any();
         }
 
@@ -334,8 +368,17 @@ namespace Derby
 
         private void ApplyLibrarySelection()
         {
-            PokeWrite[] writes = CheckedPokes().SelectMany(poke => poke.Writes).ToArray();
-            Apply(writes, "library poke");
+            PokeDefinition[] pokes = CheckedPokes().ToArray();
+            PokeInputTarget[] inputs = pokes.SelectMany(poke => poke.Inputs ?? []).ToArray();
+            PokeWrite[]? resolved = inputs.Length == 0 ? [] : requestValues(inputs);
+            if (resolved == null)
+                return;
+            PokeWrite[] writes = [.. pokes.SelectMany(poke => poke.Writes), .. resolved];
+            PopulatePreview(libraryPreview, writes);
+            if (Apply(writes, "library poke") && pokes.Length == 1 && VerificationScope(pokes[0]) is { } scope)
+                recentlyApplied[scope] = string.Join(", ", resolved.Select(write => $"{write.Target} = {write.Value:X2}H"));
+            RefreshLibraryPreview();
+            UpdateVerificationControls();
         }
 
         private void AddPendingWrite()
@@ -408,9 +451,11 @@ namespace Derby
                     return false;
 
                 applyWrites(writes);
+                recentlyApplied.Clear();
                 SetStatus($"Applied {description}: {writes.Count} write(s), {changed} byte(s) changed.", false);
                 UpdateRestoreButtons();
                 RefreshLibraryPreview();
+                UpdateVerificationControls();
                 return true;
             }
             catch (Exception exception) when (exception is InvalidOperationException or ArgumentException)
@@ -423,10 +468,13 @@ namespace Derby
         private void RestoreLastApplication()
         {
             (bool success, string message) = restoreLast();
+            if (success)
+                recentlyApplied.Clear();
             SetStatus(message, !success);
             UpdateRestoreButtons();
             RefreshLibraryPreview();
             RefreshPendingList();
+            UpdateVerificationControls();
         }
 
         private void UpdateRestoreButtons()
@@ -442,22 +490,25 @@ namespace Derby
             addressText.Text = physical ? "0000H" : "8000H";
         }
 
-        private void PopulatePreview(ListView list, IReadOnlyList<PokeWrite> writes)
+        private void PopulatePreview(ListView list, IReadOnlyList<PokeWrite> writes, IReadOnlyList<PokeInputTarget>? inputs = null)
         {
             list.BeginUpdate();
             try
             {
                 list.Items.Clear();
-                if (writes.Count == 0)
+                if (writes.Count == 0 && (inputs == null || inputs.Count == 0))
                     return;
 
-                IReadOnlyList<PokeWritePreview> preview = previewWrites(writes);
-                foreach (PokeWritePreview item in preview)
+                IReadOnlyList<PokeWritePreview> preview = previewWrites(
+                    inputs == null || inputs.Count == 0 ? writes : [.. writes, .. inputs.Select(input => input.Resolve(0))]);
+                for (int index = 0; index < preview.Count; index++)
                 {
+                    PokeWritePreview item = preview[index];
+                    bool needsValue = index >= writes.Count;
                     var row = new ListViewItem(item.Write.Target);
                     row.SubItems.Add($"{item.CurrentValue:X2}H");
-                    row.SubItems.Add($"{item.Write.Value:X2}H");
-                    if (item.ChangesValue)
+                    row.SubItems.Add(needsValue ? "Ask on apply" : $"{item.Write.Value:X2}H");
+                    if (!needsValue && item.ChangesValue)
                         row.BackColor = EmulatorUiStyle.Selection;
                     list.Items.Add(row);
                 }

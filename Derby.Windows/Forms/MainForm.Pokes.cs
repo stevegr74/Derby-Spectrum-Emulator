@@ -4,6 +4,8 @@ namespace Derby
 {
     public partial class MainForm
     {
+        private readonly Dictionary<PokeVerificationScope, string> recentlyAppliedPokes = [];
+
         private void OpenPokeManager()
         {
             using IDisposable pauseLease = AcquireEmulationPauseLease();
@@ -16,6 +18,19 @@ namespace Derby
                     "Poke Library Warning",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Warning);
+            }
+
+            PokeUserLibrary? userLibrary = null;
+            try
+            {
+                string userPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                    "Derby", "pokes-user.json");
+                userLibrary = PokeUserLibrary.Open(userPath);
+            }
+            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or InvalidDataException)
+            {
+                MessageBox.Show(this, $"The personal poke library could not be loaded. Import and verification are unavailable.\n\n{exception.Message}",
+                    "Poke Library Warning", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
 
             using var form = new PokeManagerForm(
@@ -37,10 +52,19 @@ namespace Derby
                     }
                 },
                 () => pokeApplications.Count > 0,
-                RestoreLastPokeApplication);
+                RestoreLastPokeApplication,
+                userLibrary: userLibrary,
+                recentlyApplied: recentlyAppliedPokes,
+                machineProfile: machine.RomSet.Name);
             form.ShowDialog(this);
             PresentCurrentMachineFrame(frameClock.ElapsedTicks, force: true);
             screenBox.Focus();
+        }
+
+        private void ClearPokeSession()
+        {
+            pokeApplications.Clear();
+            recentlyAppliedPokes.Clear();
         }
 
         private PokeLibrary LoadPokeLibrary(out string? warning)

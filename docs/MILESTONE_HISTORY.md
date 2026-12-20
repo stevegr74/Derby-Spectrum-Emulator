@@ -71,8 +71,23 @@ and their SHA-256 files.
 | 38 | Documentation audit corrections: Quick State restart behaviour, release versus source features, hardware validation scope, and guide navigation |
 | 43 | Windows F10 Quick States for empty and mounted read-only +3 and +D drives, including in-flight reads after restart |
 | 44 | Windows and Linux SZX import for grey +2, +2A, and +3, with model selection from the snapshot |
+| 45 | Windows Poke Manager import review, prompted values, and personal verification per cheat and game image |
 
 ## Implementation And Validation Notes
+
+### Milestone 45 - Windows Poke Manager Import and Verification
+
+- The [Windows Poke Manager](USER_GUIDE.md#chapter-9---poke-manager) imports
+  grouped mapped and banked writes, including cheats that request a byte.
+  Review flags duplicates and conflicts. Import leaves memory and the source
+  file untouched; personal entries are stored separately from the bundled catalogue.
+- Verification marks apply to the game image, machine profile, and exact
+  cheat definition, including any tested value. A file match alone does not
+  verify a cheat. Menu placement, shortcuts, and guarded restore are unchanged.
+- [Shared tests](../Derby.Tests/PokeImportTests.cs) cover parsing, duplicate
+  checks, persistence, and verification scope. [Windows interaction tests](../Derby.Windows.Tests/PokeManagerFormInteractionTests.cs)
+  cover review and cancellation, apply and restore, and reopening and clearing
+  verification. Linux Poke Manager remains part of milestone 37.
 
 ### Milestone 44 - SZX Support for More Models
 
