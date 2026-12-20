@@ -7,6 +7,7 @@ using Xunit;
 
 namespace Derby.Tests;
 
+[Collection(WindowsDialogCollection.Name)]
 public sealed class GameLibraryTests
 {
     [Theory]
@@ -159,8 +160,9 @@ public sealed class GameLibraryTests
             SpectrumMachine current = form.MachineForTesting;
             var menu = (ContextMenuStrip)typeof(MainForm)
                 .GetField("displayContextMenu", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(form)!;
-            RunWithDialog(() => menu.Items.Cast<ToolStripItem>().Single(item => item.Text == "Game Library").PerformClick(),
-                dialog => { Assert.IsType<GameLibraryForm>(dialog); dialog.Close(); });
+            WindowsDialogTest.Run<GameLibraryForm>(form,
+                () => menu.Items.Cast<ToolStripItem>().Single(item => item.Text == "Game Library").PerformClick(),
+                _ => { });
             Assert.Same(current, form.MachineForTesting);
             Assert.Equal(3, library.Recent.Count);
         }));
@@ -180,7 +182,7 @@ public sealed class GameLibraryTests
             string disk = Write(root, "Disk 1.dsk", BuildDisk());
             string replacement = Write(root, "Disk 2.dsk", BuildDisk());
 
-            RunWithDialog(() => form.OpenLibraryMedia(new(disk)), dialog =>
+            RunDiskDrive(form, () => form.OpenLibraryMedia(new(disk)), dialog =>
             {
                 Assert.Null(form.MachineForTesting.MountedDiskName);
                 Assert.Equal("Insert selected", Find<Button>(dialog, "DiskInsert").Text);
@@ -188,7 +190,7 @@ public sealed class GameLibraryTests
             });
             Assert.Empty(library.Recent);
 
-            RunWithDialog(() => form.OpenLibraryMedia(new(disk)), dialog =>
+            RunDiskDrive(form, () => form.OpenLibraryMedia(new(disk)), dialog =>
             {
                 Find<Button>(dialog, "DiskInsert").PerformClick();
                 Assert.Equal("Disk 1.dsk", form.MachineForTesting.MountedDiskName);
@@ -196,7 +198,7 @@ public sealed class GameLibraryTests
             });
             Assert.Equal(disk, Assert.Single(library.Recent).Path);
 
-            RunWithDialog(() => form.OpenLibraryMedia(new(replacement)), dialog =>
+            RunDiskDrive(form, () => form.OpenLibraryMedia(new(replacement)), dialog =>
             {
                 Assert.Equal("Replace selected", Find<Button>(dialog, "DiskInsert").Text);
                 Find<Button>(dialog, "DiskInsert").PerformClick();
@@ -244,26 +246,8 @@ public sealed class GameLibraryTests
         return data;
     }
 
-    private static void RunWithDialog(Action open, Action<Form> check)
-    {
-        Exception? failure = null;
-        bool seen = false;
-        using var timer = new System.Windows.Forms.Timer { Interval = 20 };
-        timer.Tick += (_, _) =>
-        {
-            if (Application.OpenForms.Cast<Form>().LastOrDefault(form => form.Modal) is not { } dialog)
-                return;
-            timer.Stop();
-            seen = true;
-            try { check(dialog); }
-            catch (Exception ex) { failure = ex; dialog.Close(); }
-        };
-        timer.Start();
-        open();
-        Assert.True(seen);
-        if (failure != null)
-            ExceptionDispatchInfo.Capture(failure).Throw();
-    }
+    private static void RunDiskDrive(MainForm owner, Action open, Action<Form> check) =>
+        WindowsDialogTest.Run(owner, open, check, dialog => dialog.Text == "Disk Drive");
 
     private static T Find<T>(Form form, string name) where T : Control => Assert.IsType<T>(Assert.Single(form.Controls.Find(name, true)));
 

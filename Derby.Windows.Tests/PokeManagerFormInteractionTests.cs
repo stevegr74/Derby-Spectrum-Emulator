@@ -5,6 +5,7 @@ using Xunit;
 
 namespace Derby.Tests
 {
+    [Collection(WindowsDialogCollection.Name)]
     public class PokeManagerFormInteractionTests
     {
         private const string Hash = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA";
@@ -278,25 +279,11 @@ namespace Derby.Tests
                     {
                         form.Show();
                         Application.DoEvents();
-                        using var review = new System.Windows.Forms.Timer { Interval = 25 };
-                        bool accept = false;
-                        review.Tick += (_, _) =>
-                        {
-                            if (Application.OpenForms.OfType<PokeImportForm>().SingleOrDefault() is not { } dialog)
-                                return;
-                            review.Stop();
-                            if (accept)
-                                Control<Button>(dialog, "ConfirmPokeImport").PerformClick();
-                            else
-                                dialog.DialogResult = DialogResult.Cancel;
-                        };
-
-                        review.Start();
-                        form.ReviewImport("Example.pok", trainer);
+                        WindowsDialogTest.Run<PokeImportForm>(form, () => form.ReviewImport("Example.pok", trainer),
+                            dialog => dialog.DialogResult = DialogResult.Cancel);
                         Assert.False(File.Exists(path));
-                        accept = true;
-                        review.Start();
-                        form.ReviewImport("Example.pok", trainer);
+                        WindowsDialogTest.Run<PokeImportForm>(form, () => form.ReviewImport("Example.pok", trainer),
+                            dialog => Control<Button>(dialog, "ConfirmPokeImport").PerformClick());
                         Assert.True(File.Exists(path));
                         Assert.Equal(new byte[] { 1, 2 }, new[] { memory[32768], memory[32769] });
 
