@@ -115,6 +115,8 @@ namespace Derby
             [
                 ("Poke Manager", "Open from the right-click menu; emulation pauses while it is open"),
                 ("Library", "Choose the correct game and release, then preview the checked pokes"),
+                ("Import .POK...", "Review and add cheats to your personal library without applying them"),
+                ("Mark Verified", "Apply one cheat, test it in play, then return to record the result for this image and machine"),
                 ("One-off", "Enter a mapped address or physical RAM bank and offset, then preview the write"),
                 ("Restore Last", "Undo the most recent application if the changed bytes still match")
             ])

@@ -29,7 +29,14 @@ namespace Derby.Pokes
         string Id,
         string Name,
         string Description,
-        IReadOnlyList<PokeWrite> Writes);
+        IReadOnlyList<PokeWrite> Writes,
+        IReadOnlyList<PokeInputTarget>? Inputs = null);
+
+    public readonly record struct PokeInputTarget(PokeMemorySpace Space, ushort Address, int Bank = -1)
+    {
+        public PokeWrite Resolve(byte value) => new(Space, Address, value, Bank);
+        public string Target => Resolve(0).Target;
+    }
 
     public sealed record PokeGameDefinition(
         string Id,

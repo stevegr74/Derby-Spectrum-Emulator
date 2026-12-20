@@ -608,9 +608,19 @@ The shipped library is loaded from `Pokes/pokes.json`.
 3. Review the match status.
 4. Tick one or more named pokes.
 5. Review current and replacement bytes in **Preview**.
-6. Select **Apply Checked**.
+6. Select **Apply Checked**. If a cheat needs a byte value, enter it and review the resolved writes before confirming.
 
-An exact SHA-256 match is authoritative for that media image. A filename alias is only a discovery suggestion and is labelled accordingly. If nothing matches, the manager stays on **Choose a game...** rather than selecting an unrelated title.
+An exact SHA-256 match identifies the image, not whether a particular cheat works. A filename alias is only a suggestion. If nothing matches, the manager stays on **Choose a game...** rather than selecting an unrelated title.
+
+### Import a Poke File
+
+Select **Import .POK...**, choose the file, and confirm an existing game or enter a new game title. Select a cheat in the review to see its writes. Duplicates and conflicting names are skipped; an invalid file is rejected with its line number. Select **Import** to save the remaining cheats, or **Cancel** to leave the library unchanged.
+
+The file is not deleted and no memory changes are made during import. Imports are stored in `%LOCALAPPDATA%\Derby\pokes-user.json`, separate from the installed catalogue.
+
+### Verify a Cheat
+
+Apply just one library cheat, close the manager, and check the effect in gameplay. Reopen the manager, select that cheat, and choose **Mark Verified**. The mark is personal to the exact file, machine profile, and cheat definition. For a cheat that asks for a value, the mark shows the byte you tested rather than implying that every value works. **Clear Verified** removes the mark without touching RAM.
 
 ### One-off Tab
 

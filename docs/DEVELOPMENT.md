@@ -171,7 +171,7 @@ handing back a behaviour change.
 | Audio timing and transitions | [Sample clock](../Derby.Tests/TStateSampleClockTests.cs), [turbo handoff](../Derby.Tests/AudioTransitionTests.cs), [Windows audio pipeline](../Derby.Windows.Tests/AudioPipelineTests.cs) |
 | Quick State and recovery | [Machine and media state](../Derby.Tests/QuickStateTests.cs), [archive persistence and corruption](../Derby.Windows.Tests/QuickStateArchiveStoreTests.cs), [slot manager](../Derby.Windows.Tests/QuickStateManagerFormTests.cs) |
 | Windows host and controls | [Pause leases](../Derby.Windows.Tests/EmulationPauseLeaseManagerTests.cs), [keyboard pipeline](../Derby.Windows.Tests/SpectrumKeyboardPipelineTests.cs), [USB joysticks](../Derby.Windows.Tests/HostJoystickInputTests.cs), [menu and shortcuts](../Derby.Windows.Tests/MainFormMenuTests.cs) |
-| Debugger and pokes | [Execution control](../Derby.Tests/DebuggerExecutionControllerTests.cs), [debugger UI](../Derby.Windows.Tests/DisassemblerFormInteractionTests.cs), [poke matching and restore](../Derby.Tests/PokeManagerTests.cs) |
+| Debugger and pokes | [Execution control](../Derby.Tests/DebuggerExecutionControllerTests.cs), [debugger UI](../Derby.Windows.Tests/DisassemblerFormInteractionTests.cs), [poke matching and restore](../Derby.Tests/PokeManagerTests.cs), [import and verification](../Derby.Tests/PokeImportTests.cs), [Poke Manager UI](../Derby.Windows.Tests/PokeManagerFormInteractionTests.cs) |
 
 ## Manual Harness
 

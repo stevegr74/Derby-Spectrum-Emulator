@@ -3,9 +3,10 @@
 Milestones 39, 40, 41, and 42 are in progress.
 Physical hardware verification remains open and is parked.
 [Milestone 37](../README.md#roadmap) remains in progress.
-[Milestone 43](MILESTONE_HISTORY.md#milestone-43---quick-states-for-read-only-disk-machines)
-and [milestone 44](MILESTONE_HISTORY.md#milestone-44---szx-support-for-more-models)
-are complete.
+[Milestone 43](MILESTONE_HISTORY.md#milestone-43---quick-states-for-read-only-disk-machines),
+[milestone 44](MILESTONE_HISTORY.md#milestone-44---szx-support-for-more-models), and
+[milestone 45 for Windows](MILESTONE_HISTORY.md#milestone-45---windows-poke-manager-import-and-verification)
+are complete. Linux Poke Manager remains planned under milestone 37.
 [Milestone 38](MILESTONE_HISTORY.md#completed-milestones)
 closed the documentation audit. Milestones 7, 16, and 17 stay closed: they
 delivered the audio, ULA timing, and beam-aware video baselines. The work below
@@ -87,34 +88,6 @@ disk work need not wait if hardware access delays the EAR comparison.
   Monkey Island handoffs are in scope.
 - Done when each supported read-only path has reproducible expected results and
   the remaining controller or hardware gaps are documented.
-
-## Milestone 45 - Poke Manager Import and Verification
-
-Windows first, with shared parsing and storage so Linux can reuse them later.
-Keep the existing Poke Manager menu entry and shortcuts unchanged.
-
-1. Add **Import .POK...** to the Library tab. Suggest the loaded game or a
-   filename match, but let the user confirm the destination or create a game
-   entry. Preview each cheat and its writes, show duplicates and conflicts,
-   and explain malformed or unsupported entries before saving. Importing
-   never writes to Spectrum memory or deletes the source file.
-2. Preserve grouped writes and mapped or banked addresses. For cheats that
-   require a value, ask for a byte when applying and include the chosen
-   value in the existing write preview. Keep imported cheats unverified.
-   Save them in a per-user library merged with the bundled catalogue, without
-   editing the installed `pokes.json` or retaining source paths.
-3. After applying a cheat and confirming its effect in gameplay, let the
-   user mark that individual cheat **Verified** or clear the mark. Scope
-   verification to the exact media checksum, Spectrum model, and cheat
-   definition, including the value tested for a parameterized cheat. A
-   filename suggestion is not verification. Another release, model, or
-   changed write does not inherit the mark. Verification never auto-applies
-   a cheat.
-4. Test fixed, banked, grouped, and parameterized imports; duplicate and
-   malformed files; cancellation; apply and restore; and persistence after
-   restart. Check that verification does not carry over to another release.
-   Verify the import and review flow in Windows and update Help and the User
-   Guide.
 
 ## Evidence and Regression Tests
 

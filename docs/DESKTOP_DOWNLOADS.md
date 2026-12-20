@@ -23,6 +23,8 @@ Extract the ZIP and open `Derby.exe`. Windows is the primary desktop
 frontend and includes the Game Library, debugger, Poke Manager, and full
 Tape Transport. The ZIP is portable and does not install anything. For controls,
 press `F1` or see the [Windows User Guide on GitHub](https://github.com/stevegr74/Derby-Spectrum-Emulator/blob/master/docs/USER_GUIDE.md).
+The guide also covers `.pok` import and per-cheat verification in current
+source builds. Those additions are not in the 0.1.0 ZIP.
 
 ## Linux x64 Preview
 
