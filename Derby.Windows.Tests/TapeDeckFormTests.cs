@@ -6,6 +6,7 @@ using Xunit;
 
 namespace Derby.Tests;
 
+[Collection(WindowsDialogCollection.Name)]
 public sealed class TapeDeckFormTests
 {
     [Fact]
@@ -191,9 +192,11 @@ public sealed class TapeDeckFormTests
                 using (var form = CreateForm())
                 {
                     form.Show();
+                    form.Size = form.MinimumSize;
+                    form.PerformLayout();
                     Assert.Equal(EmulatorUiStyle.Paper, form.BackColor);
                     Assert.True(MarkerList(form).Height >= form.LogicalToDeviceUnits(45),
-                        "The compact window should have room to read bookmarks.");
+                        $"Bookmark area at minimum size: {MarkerList(form).Height}px, expected {form.LogicalToDeviceUnits(45)}px.");
                     Assert.False(GetButton(form, "Add bookmark...").Enabled);
                     GetButton(form, "Choose tape...").PerformClick();
                     Assert.NotNull(machine.MountedTape);
