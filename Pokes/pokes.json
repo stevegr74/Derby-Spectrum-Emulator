@@ -1142,9 +1142,14 @@
       ]
     },
     {
-      "id": "ghostbusters", "title": "Ghostbusters", "aliases": [], "models": ["48K", "128K"], "sha256": [],
+      "id": "ghostbusters", "title": "Ghostbusters (Activision)", "aliases": ["Ghostbusters (1984)(Activision)"], "models": ["48K", "128K"], "sha256": [],
       "pokes": [
-        { "id": "maximum-money-before-buying-a-car", "name": "Maximum money before buying a car", "description": "Apply before buying a car, during the equipment setup.", "writes": [{ "space": "mapped", "address": "55651", "value": "153" }, { "space": "mapped", "address": "55652", "value": "153" }, { "space": "mapped", "address": "55653", "value": "153" }] }
+        { "id": "maximum-money-before-buying-a-car", "name": "Maximum money before buying a car", "description": "Apply before buying a car, during the equipment setup.", "writes": [{ "space": "mapped", "address": "55651", "value": "153" }, { "space": "mapped", "address": "55652", "value": "153" }, { "space": "mapped", "address": "55653", "value": "153" }] },
+        { "id": "keep-slimed-ghostbusters", "name": "Keep Ghostbusters after being slimed", "description": "Release compatibility is unverified.", "writes": [{ "space": "mapped", "address": "24578", "value": "251" }, { "space": "mapped", "address": "24579", "value": "207" }] },
+        { "id": "infinite-lives", "name": "Infinite lives", "description": "Release compatibility is unverified. Do not combine with the alternate lives poke.", "writes": [{ "space": "mapped", "address": "40191", "value": "0" }, { "space": "mapped", "address": "40192", "value": "167" }, { "space": "mapped", "address": "40625", "value": "0" }, { "space": "mapped", "address": "40845", "value": "0" }, { "space": "mapped", "address": "42173", "value": "0" }] },
+        { "id": "infinite-lives-alternate", "name": "Infinite lives (alternate)", "description": "Release compatibility is unverified. Do not combine with the other lives poke.", "writes": [{ "space": "mapped", "address": "40642", "value": "0" }, { "space": "mapped", "address": "42190", "value": "0" }] },
+        { "id": "infinite-traps", "name": "Infinite traps", "description": "Release compatibility is unverified.", "writes": [{ "space": "mapped", "address": "40862", "value": "0" }] },
+        { "id": "infinite-backpack-power", "name": "Infinite backpack power", "description": "Release compatibility is unverified.", "writes": [{ "space": "mapped", "address": "40209", "value": "0" }, { "space": "mapped", "address": "40210", "value": "167" }] }
       ]
     },
     {
