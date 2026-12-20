@@ -181,15 +181,129 @@ public class TapeWaveformTests
             AssertNextEdge(tape, ref tick, ref level, duration);
     }
 
-    [Fact]
-    public void Pause_PreservesHighForOneMillisecondAndResumesAtEncodedDuration()
+    [Theory]
+    [InlineData(3_500_000)]
+    [InlineData(3_546_900)]
+    public void Pause_PreservesHighForOneMillisecondAndResumesAtEncodedDuration(int clock)
     {
         var tape = Tzx([0x12, 0xe5, 0x03, 3, 0, 0x20, 5, 0, 0x12, 0xab, 0x02, 4, 0]);
+        tape.ConfigurePlaybackClock(clock);
+        tape.Reset();
         Assert.False(tape.ReadEarBit(0));
         ulong tick = 0;
         bool level = false;
-        foreach (int duration in new[] { 997, 997, 997, 3500, 14_000 + 683, 683 })
-            AssertNextEdge(tape, ref tick, ref level, duration);
+        AssertPulseRun(tape, ref tick, ref level, clock, [997, 997, 997]);
+        ulong pauseEnd = tick + ToMachineTick(17_500, clock);
+        AssertNextEdge(tape, ref tick, ref level, (int)ToMachineTick(3500, clock));
+        Assert.False(tape.ReadEarBit(pauseEnd - 1));
+        Assert.False(tape.ReadEarBit(pauseEnd));
+        tick = pauseEnd;
+        AssertPulseRun(tape, ref tick, ref level, clock, [683, 683]);
+    }
+
+    [Theory]
+    [InlineData(3_500_000)]
+    [InlineData(3_546_900)]
+    public void MultiBlockTzx_KeepsContinuousBoundariesAndRestartsClockAfterTimedPauses(int clock)
+    {
+        var tape = MultiBlockTzx(clock);
+        ulong tick = 0;
+        bool level = tape.ReadEarBit(0);
+        Assert.False(level);
+        AssertPulseRun(tape, ref tick, ref level, clock, FirstWaveformRun);
+        AssertLowPause(tape, ref tick, clock, 5);
+        AssertPulseRun(tape, ref tick, ref level, clock, SecondWaveformRun);
+        AssertLowPause(tape, ref tick, clock, 7);
+        // The final pulse meets end-of-tape rather than another active block.
+        AssertPulseRun(tape, ref tick, ref level, clock, LastWaveformRun[..^1]);
+    }
+
+    [Theory]
+    [InlineData(3_500_000, true)]
+    [InlineData(3_546_900, true)]
+    [InlineData(3_500_000, false)]
+    [InlineData(3_546_900, false)]
+    public void MultiBlockTzx_ManualPauseKeepsRemainingTimeToFirstEdge(int clock, bool insideTimedPause)
+    {
+        var tape = MultiBlockTzx(clock);
+        Assert.False(tape.ReadEarBit(0));
+        ulong runEnd = ToMachineTick(6366, clock);
+        ulong nextRun = runEnd + ToMachineTick(17_500, clock);
+        ulong firstEdge = nextRun + ToMachineTick(683, clock);
+        ulong pauseAt = (insideTimedPause ? runEnd : nextRun) + 197;
+        const ulong hostWait = 50_011;
+
+        Assert.False(tape.ReadEarBit(pauseAt));
+        Assert.True(tape.PausePlayback(pauseAt));
+        Assert.False(tape.ReadEarBit(pauseAt + hostWait - 1));
+        Assert.True(tape.ResumePlayback(pauseAt + hostWait));
+        Assert.False(tape.ReadEarBit(firstEdge + hostWait - 1));
+        Assert.True(tape.ReadEarBit(firstEdge + hostWait));
+        Assert.False(tape.ReadEarBit(nextRun + ToMachineTick(2 * 683, clock) + hostWait));
+    }
+
+    [Theory]
+    [InlineData(3_500_000)]
+    [InlineData(3_546_900)]
+    public void MultiBlockTzx_StopMarkerHoldsUntilResumeThenClocksTheFirstPulse(int clock)
+    {
+        var tape = MultiBlockTzx(clock, stopBeforeLastRun: true);
+        Assert.False(tape.ReadEarBit(0));
+        ulong stopAt = ToMachineTick(6366, clock) + ToMachineTick(17_500, clock)
+            + ToMachineTick(11_086, clock) + ToMachineTick(24_500, clock);
+        Assert.False(tape.ReadEarBit(stopAt - 1));
+        Assert.False(tape.IsPausedByStopMarker);
+        Assert.False(tape.ReadEarBit(stopAt));
+        Assert.True(tape.IsPausedByStopMarker);
+
+        const ulong resumeAt = 140_003;
+        Assert.False(tape.ReadEarBit(resumeAt - 1));
+        Assert.True(tape.ResumePlayback(resumeAt));
+        ulong firstEdge = resumeAt + ToMachineTick(419, clock);
+        Assert.False(tape.ReadEarBit(firstEdge - 1));
+        Assert.True(tape.ReadEarBit(firstEdge));
+        Assert.False(tape.ReadEarBit(resumeAt + ToMachineTick(419 + 577, clock)));
+    }
+
+    private static readonly int[] FirstWaveformRun = [997, 997, 997, 997, 311, 447, 683, 937];
+    private static readonly int[] SecondWaveformRun =
+        [683, 683, 683, 683, 937, 937, 683, 683, 937, 937, 683, 683, 937, 937];
+    private static readonly int[] LastWaveformRun = [419, 577, 751, 863, 911, 911, 911, 911];
+
+    private static MountedTape MultiBlockTzx(int clock, bool stopBeforeLastRun = false)
+    {
+        byte[] stop = stopBeforeLastRun ? [0x20, 0, 0] : [];
+        var tape = Tzx([
+            0x12, 0xe5, 0x03, 4, 0,
+            0x13, 4, 0x37, 0x01, 0xbf, 0x01, 0xab, 0x02, 0xa9, 0x03,
+            0x20, 5, 0,
+            0x12, 0xab, 0x02, 4, 0,
+            0x14, 0xab, 0x02, 0xa9, 0x03, 5, 7, 0, 1, 0, 0, 0xaf,
+            .. stop,
+            0x13, 4, 0xa3, 0x01, 0x41, 0x02, 0xef, 0x02, 0x5f, 0x03,
+            0x12, 0x8f, 0x03, 4, 0]);
+        tape.ConfigurePlaybackClock(clock);
+        tape.Reset();
+        return tape;
+    }
+
+    private static void AssertPulseRun(MountedTape tape, ref ulong tick, ref bool level, int clock, int[] pulses)
+    {
+        ulong sourceTick = 0;
+        ulong start = tick;
+        foreach (int pulse in pulses)
+        {
+            sourceTick += (ulong)pulse;
+            AssertNextEdge(tape, ref tick, ref level, (int)(start + ToMachineTick(sourceTick, clock) - tick));
+        }
+    }
+
+    private static void AssertLowPause(MountedTape tape, ref ulong tick, int clock, uint milliseconds)
+    {
+        Assert.False(tape.ReadEarBit(tick));
+        tick += ToMachineTick(milliseconds * 3500, clock);
+        Assert.False(tape.ReadEarBit(tick - 1));
+        Assert.False(tape.ReadEarBit(tick));
     }
 
     [Fact]
