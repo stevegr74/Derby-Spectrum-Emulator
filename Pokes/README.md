@@ -3,6 +3,13 @@
 `pokes.json` is the user-maintainable game and cheat library used by the Poke
 Manager. The application validates the complete file before showing any entry.
 
+On Windows, **Import .POK...** in the Library tab keeps imported cheats and
+personal verification marks in `%LOCALAPPDATA%\Derby\pokes-user.json`.
+It does not edit `pokes.json`. The [POK format](https://rk.nvg.ntnu.no/sinclair/faq/fileform.html)
+uses bank 8 for mapped writes and value 256 to request a byte at apply time.
+Restore Last uses the bytes read from the live machine before application,
+not the original-value column of the imported file.
+
 The top-level object contains `"version": 1` and a `games` array. Each game
 contains a stable, unique `id`, a display `title`, optional filename `aliases`,
 and one or more `pokes`. Use `models` to limit an entry to `48K` or `128K`;

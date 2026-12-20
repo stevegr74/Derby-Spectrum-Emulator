@@ -1176,7 +1176,7 @@ namespace Derby
             string name = Path.GetFileNameWithoutExtension(path).Trim();
             loadedMediaDisplayName = ShortenMediaTitle(name);
             loadedMediaIdentity = PokeMediaIdentity.FromFile(path);
-            pokeApplications.Clear();
+            ClearPokeSession();
             UpdateWindowTitle();
         }
 

@@ -66,7 +66,7 @@ namespace Derby
                 selectedMachineModel = romSet.Model;
                 loadedMediaDisplayName = null;
                 loadedMediaIdentity = null;
-                pokeApplications.Clear();
+                ClearPokeSession();
                 ClearHostAndSpectrumInputState();
                 lock (machineLock)
                 {
