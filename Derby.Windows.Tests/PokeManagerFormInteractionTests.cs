@@ -235,6 +235,134 @@ namespace Derby.Tests
                 throw new Xunit.Sdk.XunitException(failure.ToString());
         }
 
+        [Fact]
+        public void Form_ReviewsImportAndVerifiesAnIndividuallyAppliedCheatAcrossReopen()
+        {
+            Exception? failure = null;
+            var thread = new Thread(() =>
+            {
+                string folder = Directory.CreateTempSubdirectory().FullName;
+                try
+                {
+                    string path = Path.Combine(folder, "pokes-user.json");
+                    const string trainer = "NSet lives\nM 8 32768 4 0\nZ 8 32769 256 99\nY\n";
+                    var image = new PokeMediaIdentity("Example.tzx", Hash);
+                    var recentlyApplied = new Dictionary<PokeVerificationScope, string>();
+                    var memory = new Dictionary<ushort, byte> { [32768] = 1, [32769] = 2 };
+                    PokeApplication? last = null;
+                    bool provideValue = false;
+                    PokeManagerForm Create(PokeMediaIdentity identity, string machineProfile) =>
+                        new(PokeLibrary.Empty, identity, SpectrumMachineModel.Spectrum128K,
+                            writes => writes.Select(write => new PokeWritePreview(write, memory[write.Address])).ToArray(),
+                            writes =>
+                            {
+                                last = new PokeApplication(DateTimeOffset.UtcNow,
+                                    writes.Select(write => new AppliedPokeWrite(write, memory[write.Address])).ToArray());
+                                foreach (PokeWrite write in writes)
+                                    memory[write.Address] = write.Value;
+                                return last;
+                            },
+                            () => last != null,
+                            () =>
+                            {
+                                foreach (var write in last!.Writes)
+                                    memory[write.Write.Address] = write.OriginalValue;
+                                last = null;
+                                return (true, "Restored.");
+                            },
+                            (_, _) => true, PokeUserLibrary.Open(path), recentlyApplied, machineProfile,
+                            inputs => provideValue ? inputs.Select(input => input.Resolve(7)).ToArray() : null,
+                            () => true);
+
+                    using (var form = Create(image, "128K"))
+                    {
+                        form.Show();
+                        Application.DoEvents();
+                        using var review = new System.Windows.Forms.Timer { Interval = 25 };
+                        bool accept = false;
+                        review.Tick += (_, _) =>
+                        {
+                            if (Application.OpenForms.OfType<PokeImportForm>().SingleOrDefault() is not { } dialog)
+                                return;
+                            review.Stop();
+                            if (accept)
+                                Control<Button>(dialog, "ConfirmPokeImport").PerformClick();
+                            else
+                                dialog.DialogResult = DialogResult.Cancel;
+                        };
+
+                        review.Start();
+                        form.ReviewImport("Example.pok", trainer);
+                        Assert.False(File.Exists(path));
+                        accept = true;
+                        review.Start();
+                        form.ReviewImport("Example.pok", trainer);
+                        Assert.True(File.Exists(path));
+                        Assert.Equal(new byte[] { 1, 2 }, new[] { memory[32768], memory[32769] });
+
+                        var pokes = Control<CheckedListBox>(form, "PokeList");
+                        Assert.Single(pokes.Items);
+                        Assert.Contains("Ask on apply",
+                            Control<ListView>(form, "PokeLibraryPreview").Items[1].SubItems[2].Text);
+                        Assert.False(Control<Button>(form, "VerifyLibraryPoke").Enabled);
+                        pokes.SetItemChecked(0, true);
+                        Application.DoEvents();
+                        Control<Button>(form, "ApplyLibraryPokes").PerformClick();
+                        Assert.Null(last);
+                        provideValue = true;
+                        Control<Button>(form, "ApplyLibraryPokes").PerformClick();
+                        Assert.Equal(new byte[] { 4, 7 }, new[] { memory[32768], memory[32769] });
+                        Assert.True(Control<Button>(form, "VerifyLibraryPoke").Enabled);
+                        form.Close();
+                    }
+
+                    using (var form = Create(image, "128K"))
+                    {
+                        form.Show();
+                        Application.DoEvents();
+                        Control<Button>(form, "VerifyLibraryPoke").PerformClick();
+                        Assert.Contains("Verified with Mapped 8001H = 07H", Control<Label>(form, "PokeDescription").Text);
+                        Control<Button>(form, "RestoreLastPoke").PerformClick();
+                        Assert.Equal(new byte[] { 1, 2 }, new[] { memory[32768], memory[32769] });
+                        form.Close();
+                    }
+
+                    using (var form = Create(image, "+2A"))
+                    {
+                        form.Show();
+                        Application.DoEvents();
+                        Assert.Contains("Unverified", Control<Label>(form, "PokeDescription").Text);
+                        Assert.False(Control<Button>(form, "VerifyLibraryPoke").Enabled);
+                        form.Close();
+                    }
+                    using (var form = Create(image, "128K"))
+                    {
+                        form.Show();
+                        Application.DoEvents();
+                        var verify = Control<Button>(form, "VerifyLibraryPoke");
+                        Assert.Equal("Clear Verified", verify.Text);
+                        verify.PerformClick();
+                        Assert.Contains("Unverified", Control<Label>(form, "PokeDescription").Text);
+                        Assert.False(verify.Enabled);
+                        form.Close();
+                    }
+                }
+                catch (Exception exception)
+                {
+                    failure = exception;
+                }
+                finally
+                {
+                    Directory.Delete(folder, recursive: true);
+                }
+            }) { IsBackground = true };
+            thread.SetApartmentState(ApartmentState.STA);
+            thread.Start();
+            Assert.True(thread.Join(TimeSpan.FromSeconds(15)), "The POK import interaction test timed out.");
+            if (failure != null)
+                throw new Xunit.Sdk.XunitException(failure.ToString());
+        }
+
         private static T Control<T>(Control root, string name) where T : Control =>
             Descendants(root).OfType<T>().Single(control => control.Name == name);
 

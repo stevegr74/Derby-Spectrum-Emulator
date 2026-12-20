@@ -66,7 +66,8 @@ These features and shortcuts describe the Windows frontend.
 - On-screen 48K and 128K keyboards, up to two USB joysticks, and optional
   Kempston or AMX mouse emulation.
 - Eight-slot Quick State Manager (`F10`), a bank-aware debugger with stepping
-  and breakpoints (`F11`), and a Poke Manager for library and one-off pokes.
+  and breakpoints (`F11`), and a [Poke Manager](docs/USER_GUIDE.md#chapter-9---poke-manager)
+  with `.pok` import, per-cheat verification, and one-off writes.
 
 [Verified Games and Media](docs/VERIFIED_GAMES.md) records the checkpoints
 reached on tested releases, including games, raster demos, and audio demos.
@@ -146,7 +147,6 @@ Sinclair mappings. See the [Web Player guide](docs/WEB_PLAYER.md#touch-joystick)
 | 40 | [Tape waveform and EAR timing validation](docs/ROADMAP.md#milestone-40---tape-waveform-and-ear-validation) |
 | 41 | [AY and beeper validation](docs/ROADMAP.md#milestone-41---ay-and-beeper-validation) |
 | 42 | [Read-only disk controller validation](docs/ROADMAP.md#milestone-42---read-only-disk-controller-validation) |
-| 45 | [Poke Manager import and per-cheat verification](docs/ROADMAP.md#milestone-45---poke-manager-import-and-verification) |
 
 Other planned work includes broader +D compatibility, more game and demo
 validation, PAL TV calibration across the full colour range, and an optional

@@ -146,7 +146,7 @@ namespace Derby
 
             loadedMediaDisplayName = slot.MediaDisplayName;
             loadedMediaIdentity = slot.MediaIdentity;
-            pokeApplications.Clear();
+            ClearPokeSession();
             bool updatedReference = false;
             if (slot.Disk is { } relocated && (disk?.SourcePath ?? plusDDisk?.SourcePath) is { } newPath &&
                 newPath != relocated.Path)
