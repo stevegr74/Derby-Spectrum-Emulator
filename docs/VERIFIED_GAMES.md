@@ -522,7 +522,7 @@ that every level, control path, or hardware edge case has been tested.
 | 🟢 | Football Manager | `.dsk` | Boots through the +3 Loader, accepts manager setup, and reaches animated league match highlights |
 | 🟢 | Garfield | `.dsk` | Loads through the +3 Loader from read-only drive A: and enters gameplay |
 | 🟢 | Gauntlet | `.dsk` | Boots through the +3 Loader from read-only drive A:. Character selection and movement in the opening dungeon were verified |
-| 🟠 | Golden Axe (Virgin original, disks 1 and 2) | `.dsk` | Both images were mounted on +3; no gameplay or prompted disk swap was confirmed. |
+| 🟢 | Golden Axe (Virgin original, disks 1 and 2) | `.dsk` | Disk 1 boots through the +3 Loader. Finish control and character setup. At `INSERT SIDE B OF GOLDEN AXE DISC`, replace it with Disk 2 in drive A: without resetting, then press a key. Starting one player reaches Stage 1, where movement, attacks, and magic work. Both images were used unmodified in the same session (`Golden Axe (Virgin, OR) s1.dsk`, `Golden Axe (Virgin, OR) s2.dsk`). |
 | 🟢 | Into the Eagle's Nest (original release) | `.dsk` | Loads through the +3 Loader from read-only drive A: and enters gameplay |
 | 🟢 | The Artist II (Softechnics, +3) | `.dsk` | Boots through the +3 Loader; AMX pointer movement and left-button drawing are verified. Answer `Y` at the AMX prompt, select **Mouse → AMX Mouse** in DERBY, then activate **Extras → AMX MOUSE** in the editor with `M`. Kempston was not tested on this disk (`The Artist 2.dsk`) |
 | 🟢 | The Ninja Warriors (Dro Soft, +3) | `.dsk` | Boots through the +3 Loader from read-only drive A: and enters first-mission gameplay with responsive keyboard controls (`The Ninja Warriors (Dro Soft).dsk`) |

@@ -78,6 +78,69 @@ public sealed class Plus3ControllerReferenceTests(ITestOutputHelper trace)
         Assert.Equal(4, ReadResult(machine)[1] & 4);
     }
 
+    [Theory]
+    [InlineData(false, 0x0242)]
+    [InlineData(true, 0x5C7C)]
+    public void LegacyOversizedMfmSectorTransfersOneRevolutionAndWraps(bool deleted, int storedCrc)
+    {
+        var machine = CreateMachine();
+        byte[] payload = Enumerable.Range(0, 6144).Select(i => (byte)(i * 73 + 11 + (i >> 8))).ToArray();
+        var disk = MakeOversizedDisk(payload, deleted);
+        Assert.Equal(payload, Assert.Single(disk.GetTrack(0, 0)).Data);
+        machine.InsertDisk(disk, "oversized.dsk");
+        WriteCommand(machine, 0x4A, 0);
+        Assert.Equal(new byte[] { 0, 0, 0, 0, 0, 0x51, 6 }, ReadResult(machine));
+        WriteCommand(machine, deleted ? (byte)0x4C : (byte)0x46, 0, 0, 0, 0x51, 6, 0x51, 0x2A, 0xFF);
+
+        byte[] expected = [
+            .. payload, (byte)(storedCrc >> 8), (byte)storedCrc,
+            .. Enumerable.Repeat((byte)0x4E, 44), .. new byte[12],
+            0xA1, 0xA1, 0xA1, 0xFE, 0, 0, 0x51, 6, 0x84, 0x54,
+            .. Enumerable.Repeat((byte)0x4E, 22), .. new byte[12],
+            0xA1, 0xA1, 0xA1, deleted ? (byte)0xF8 : (byte)0xFB,
+            .. payload[..1942]
+        ];
+        Assert.Equal(8192, expected.Length);
+        for (int i = 0; i < expected.Length; i++)
+        {
+            if (i == 6150)
+            {
+                byte[] saved = machine.CapturePersistentState();
+                machine = CreateMachine();
+                machine.RestorePersistentState(saved, MakeOversizedDisk(payload, deleted));
+            }
+            Assert.Equal(0xF0, machine.DebugReadPort(StatusPort));
+            Assert.Equal(expected[i], machine.DebugReadPort(DataPort));
+        }
+        Assert.Equal(new byte[] { 0x40, 0x20, 0x20, 0, 0, 0x51, 6 }, ReadResult(machine));
+    }
+
+    [Fact]
+    public void ArbitrarilyShortSectorDoesNotGetAReconstructedTrack()
+    {
+        var machine = CreateMachine();
+        machine.InsertDisk(MakeOversizedDisk(new byte[6143], false), "short.dsk");
+        WriteCommand(machine, 0x46, 0, 0, 0, 0x51, 6, 0x51, 0x2A, 0xFF);
+        Assert.Equal(new byte[] { 0x40, 0x04, 0, 0, 0, 0x51, 6 }, ReadResult(machine));
+    }
+
+    private static DskImage MakeOversizedDisk(byte[] payload, bool deleted)
+    {
+        byte[] image = new byte[512 + ((payload.Length + 255) & ~255)];
+        "EXTENDED CPC DSK File\r\nDisk-Info\r\n"u8.CopyTo(image);
+        image[48] = image[49] = 1;
+        image[52] = (byte)(image.Length / 256 - 1);
+        "Track-Info\r\n"u8.CopyTo(image.AsSpan(256));
+        image[256 + 19] = 2;
+        image[256 + 20] = 6;
+        image[256 + 21] = 1;
+        byte[] id = [0, 0, 0x51, 6, 0x20, deleted ? (byte)0x60 : (byte)0x20,
+            (byte)payload.Length, (byte)(payload.Length >> 8)];
+        id.CopyTo(image, 256 + 24);
+        payload.CopyTo(image, 512);
+        return DskImage.Parse(image);
+    }
+
     [Fact]
     public void OriginalPlus3DosInterpretsTheDisputedResults()
     {
