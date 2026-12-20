@@ -69,6 +69,46 @@ public class TapeWaveformTests
     [Theory]
     [InlineData(3_500_000)]
     [InlineData(3_546_900)]
+    public void ConsecutiveTurboRecords_KeepSyncAndDataAlignedAcrossBoundariesAndPauses(int clock)
+    {
+        var tape = Tzx([
+            0x11, 0xe5, 0x03, 0x37, 0x01, 0xbf, 0x01, 0xab, 0x02, 0xa9, 0x03,
+                6, 0, 5, 0, 0, 1, 0, 0, 0xaf,
+            0x11, 0x2b, 0x03, 0x01, 0x01, 0x91, 0x01, 0xfd, 0x01, 0x01, 0x03,
+                8, 0, 8, 5, 0, 1, 0, 0, 0x53,
+            0x11, 0xcf, 0x02, 0x1b, 0x01, 0xc9, 0x01, 0x2d, 0x02, 0x5f, 0x03,
+                10, 0, 3, 7, 0, 1, 0, 0, 0x6f,
+            0x11, 0x43, 0x04, 0x75, 0x01, 0x1d, 0x02, 0x69, 0x02, 0xcb, 0x03,
+                12, 0, 4, 0, 0, 1, 0, 0, 0x96]);
+        tape.ConfigurePlaybackClock(clock);
+        tape.Reset();
+        Assert.False(tape.ReadEarBit(0));
+
+        ulong tick = 0;
+        bool level = false;
+        AssertPulseRun(tape, ref tick, ref level, clock, [
+            997, 997, 997, 997, 997, 997, 311, 447,
+            937, 937, 683, 683, 937, 937, 683, 683, 937, 937,
+            811, 811, 811, 811, 811, 811, 811, 811, 257, 401,
+            509, 509, 769, 769, 509, 509, 769, 769, 509, 509, 509, 509, 769, 769, 769, 769]);
+        AssertLowPause(tape, ref tick, clock, 5);
+        AssertPulseRun(tape, ref tick, ref level, clock, [
+            719, 719, 719, 719, 719, 719, 719, 719, 719, 719, 283, 457,
+            557, 557, 863, 863, 863, 863]);
+        AssertLowPause(tape, ref tick, clock, 7);
+        ulong tapeEnd = tick + ToMachineTick(12 * 1091 + 373 + 541 + 4 * 971 + 4 * 617, clock);
+        AssertPulseRun(tape, ref tick, ref level, clock, [
+            1091, 1091, 1091, 1091, 1091, 1091, 1091, 1091, 1091, 1091, 1091, 1091, 373, 541,
+            971, 971, 617, 617, 617, 617, 971]);
+        Assert.True(tape.ReadEarBit(tapeEnd - 1));
+        Assert.False(tape.HasCompletedPlayback);
+        Assert.False(tape.ReadEarBit(tapeEnd));
+        Assert.True(tape.HasCompletedPlayback);
+    }
+
+    [Theory]
+    [InlineData(3_500_000)]
+    [InlineData(3_546_900)]
     public void PureData_RoundsEachCumulativeEdgeAtThePlaybackClock(int clock)
     {
         var tape = Tzx([0x14, 0xab, 0x02, 0xa9, 0x03, 5, 0, 0, 1, 0, 0, 0xaf]);

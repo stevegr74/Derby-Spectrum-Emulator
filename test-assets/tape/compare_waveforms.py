@@ -17,10 +17,41 @@ MULTIBLOCK_RUNS = (
     ("tone / pure data", (683,) * 4 + (937, 937, 683, 683, 937, 937, 683, 683, 937, 937), 7),
     ("pulse sequence / tone", (419, 577, 751, 863) + (911,) * 4, 0),
 )
+TURBO_RECORDS = (
+    # Pilot, sync 1, sync 2, zero, one, pilot count, final bits, pause, payload.
+    (997, 311, 447, 683, 937, 6, 5, 0, 0xaf),
+    (811, 257, 401, 509, 769, 8, 8, 5, 0x53),
+    (719, 283, 457, 557, 863, 10, 3, 7, 0x6f),
+    (1091, 373, 541, 617, 971, 12, 4, 0, 0x96),
+)
 
 
 def block(kind, fields, *values):
     return bytes((kind,)) + struct.pack("<" + fields, *values)
+
+
+def turbo_image(reference_workaround=False):
+    records = []
+    for pilot, s1, s2, zero, one, count, bits, pause, data in TURBO_RECORDS:
+        if reference_workaround:
+            count //= 2  # tzxplay 1.9.5 writes two pulses per encoded count.
+        records.append(block(0x11, "6HBH", pilot, s1, s2, zero, one, count, bits, pause)
+                       + bytes((1, 0, 0, data)))
+    return TZX + b"".join(records)
+
+
+def turbo_pulses(record):
+    pilot, s1, s2, zero, one, count, bits, _, data = record
+    payload = tuple(width for bit in range(7, 7 - bits, -1)
+                    for width in [one if data & (1 << bit) else zero] * 2)
+    return (pilot,) * count + (s1, s2) + payload
+
+
+TURBO_RUNS = (
+    ("turbo 1 / turbo 2", turbo_pulses(TURBO_RECORDS[0]) + turbo_pulses(TURBO_RECORDS[1]), 5),
+    ("turbo 3", turbo_pulses(TURBO_RECORDS[2]), 7),
+    ("turbo 4", turbo_pulses(TURBO_RECORDS[3]), 0),
+)
 
 
 def fixtures():
@@ -52,6 +83,7 @@ def fixtures():
         + block(0x14, "HHBH", 683, 937, 5, 7) + b"\x01\x00\x00\xaf"
         + block(0x13, "B4H", 4, 419, 577, 751, 863) + block(0x12, "HH", 911, 4)
     )
+    yield "consecutive-turbo.tzx", turbo_image()
 
 
 def wav_edges(path):
@@ -139,16 +171,16 @@ def active_runs(reference, length):
         yield active, length
 
 
-def compare_multiblock(rate, length, reference, clock, derby):
+def compare_multiblock(rate, length, reference, clock, derby, expected_runs=MULTIBLOCK_RUNS):
     runs = list(active_runs(reference, length))
-    if len(runs) != len(MULTIBLOCK_RUNS):
-        raise ValueError(f"Expected {len(MULTIBLOCK_RUNS)} WAV runs, found {len(runs)}")
+    if len(runs) != len(expected_runs):
+        raise ValueError(f"Expected {len(expected_runs)} WAV runs, found {len(runs)}")
 
     # Absolute timestamps: do not line up each run independently and hide pause drift.
     tick = 0
     source_tick = 0
     pulses_seen = 0
-    for (name, pulses, pause_ms), (wav, wav_end) in zip(MULTIBLOCK_RUNS, runs):
+    for (name, pulses, pause_ms), (wav, wav_end) in zip(expected_runs, runs):
         machine_end = tick + (sum(pulses) * clock + SOURCE_CLOCK // 2) // SOURCE_CLOCK
         before = [level for t, level in derby if t <= tick]
         actual = [(tick, before[-1])] + [(t, level) for t, level in derby if tick < t < machine_end]
@@ -186,16 +218,28 @@ def compare_multiblock(rate, length, reference, clock, derby):
             raise ValueError(f"Multi-block comparison differs in {name}")
 
 
+def render_reference(image, audio, rate):
+    subprocess.run([
+        sys.executable, "-c", "from tzxtools.tzxplay import main; main()",
+        "-r", str(rate), "-c", str(SOURCE_CLOCK), "-o", str(audio), str(image)
+    ], check=True)
+    return wav_edges(audio)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     repo = Path(__file__).resolve().parents[2]
     parser.add_argument("--harness", type=Path, default=repo / "Derby.ManualHarness/bin/Release/net10.0/Derby.ManualHarness.dll")
     parser.add_argument("--rate", type=int, default=192_000)
-    parser.add_argument("--multi-block-only", action="store_true")
+    fixture_group = parser.add_mutually_exclusive_group()
+    fixture_group.add_argument("--multi-block-only", action="store_true")
+    fixture_group.add_argument("--consecutive-turbo-only", action="store_true")
     args = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix="derby-waveforms-") as directory:
         for name, contents in fixtures():
             if args.multi_block_only and name != "multi-block.tzx":
+                continue
+            if args.consecutive_turbo_only and name != "consecutive-turbo.tzx":
                 continue
             image = Path(directory) / name
             image.write_bytes(contents)
@@ -205,16 +249,23 @@ def main():
                 # Give tzxplay an explicit standard-speed wrapper around the TAP record.
                 reference_image = image.with_suffix(".tzx")
                 reference_image.write_bytes(TZX + b"\x10" + struct.pack("<H", 1000) + contents)
-            subprocess.run([
-                sys.executable, "-c", "from tzxtools.tzxplay import main; main()",
-                "-r", str(args.rate), "-c", str(SOURCE_CLOCK), "-o", str(audio), str(reference_image)
-            ], check=True)
-            rate, length, reference = wav_edges(audio)
+            rate, length, reference = render_reference(reference_image, audio, args.rate)
+            if name == "consecutive-turbo.tzx":
+                adjusted = image.with_stem("consecutive-turbo-tzxplay-reference")
+                adjusted.write_bytes(turbo_image(reference_workaround=True))
+                _, adjusted_length, adjusted_reference = render_reference(
+                    adjusted, adjusted.with_suffix(".wav"), args.rate)
             for model in ("48", "128"):
                 clock, derby = derby_edges(args.harness.resolve(), image, model, rate, length)
                 if name == "multi-block.tzx":
                     print(f"{name:23} {model + 'K':4} ({rate} Hz WAV):")
                     compare_multiblock(rate, length, reference, clock, derby)
+                    continue
+                if name == "consecutive-turbo.tzx":
+                    print(f"{name:23} {model + 'K':4} ({rate} Hz WAV):")
+                    print(f"  same TZX: {compare(rate, length, reference, clock, derby)}")
+                    print("  reference-only pilot-count compensation:")
+                    compare_multiblock(rate, adjusted_length, adjusted_reference, clock, derby, TURBO_RUNS)
                     continue
                 print(f"{name:23} {model:3}K {compare(rate, length, reference, clock, derby)}", flush=True)
                 if name.startswith(("tap-", "tzx-")):
