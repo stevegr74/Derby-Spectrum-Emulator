@@ -23,8 +23,8 @@ transitions with one polarity alignment per active segment, allowing WAV sample
 rounding and the reference's integer nanosecond conversion. Zero-valued WAV
 samples are silence, not an EAR level. The single-block reports stop at the
 first silence and can report a difference without failing the command. The
-multi-block report follows each active run across both pauses and fails if it
-differs. Use the .NET tests for exact assertions.
+multi-block and pilot-compensated turbo reports follow each active run across
+both pauses and fail on a difference. Use the .NET tests for exact assertions.
 
 ## Results
 
@@ -66,6 +66,31 @@ continues past stop markers or ends the render with the
 [`--stop` option](https://github.com/shred/tzxtools/blob/master/docs/tzxplay.md).
 The stop-marker delay is therefore checked in Derby, not in the WAV.
 Production transport timing is unchanged; physical EAR verification stays parked.
+
+## Consecutive Turbo Records
+
+Run `python test-assets/tape/compare_waveforms.py --consecutive-turbo-only`
+to compare four consecutive `$11` records with different pulse widths and
+payload bit counts. Records 1 and 2 meet without a pause; records 2 and 3
+end in encoded 5 ms and 7 ms pauses, respectively.
+
+The same unmodified TZX diverges at the first pilot-to-sync transition:
+the fixture encodes six pilot pulses, while tzxplay 1.9.5 renders twelve.
+The script also renders a reference-only copy with each even pilot count
+halved to compensate. Derby always receives the unchanged TZX. This second
+comparison tests timing and order, not whether the reference reads the
+encoded count correctly.
+
+With that compensation, all 84 waveform points agree in stock 48K and
+original 128K at 44.1 and 192 kHz. The largest edge offset was 0.51 WAV
+samples at 192 kHz. The comparison keeps the original time origin across
+both pauses. Exact tests independently check the encoded counts, sync
+widths, partial final bytes, the uninterrupted boundary, and tape end.
+
+| Resume after | First Derby EAR edge, 48K | First Derby EAR edge, original 128K | Adjusted WAV sample, 192 kHz / 44.1 kHz |
+| --- | ---: | ---: | ---: |
+| 5 ms pause | 50,683 T | 51,363 T | 2,780 / 639 |
+| 7 ms pause | 88,051 T | 89,231 T | 4,830 / 1,109 |
 
 ## Original 128K Pulse Rounding
 
