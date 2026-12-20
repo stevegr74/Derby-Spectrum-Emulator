@@ -6,6 +6,7 @@ using Xunit;
 
 namespace Derby.Tests
 {
+    [Collection(WindowsDialogCollection.Name)]
     public sealed class QuickStateManagerFormTests
     {
         [Theory]
@@ -153,33 +154,8 @@ namespace Derby.Tests
         private static object? Invoke(MainForm form, string name, params object[] arguments) =>
             typeof(MainForm).GetMethod(name, BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(form, arguments);
 
-        private static void OpenWithF10(MainForm owner, Action<QuickStateManagerForm> useDialog)
-        {
-            Exception? failure = null;
-            bool handled = false;
-            owner.BeginInvoke(() =>
-            {
-                QuickStateManagerForm? dialog = null;
-                try
-                {
-                    dialog = Application.OpenForms.OfType<QuickStateManagerForm>()
-                        .Single(candidate => candidate.Owner == owner);
-                    useDialog(dialog);
-                    handled = true;
-                }
-                catch (Exception exception)
-                {
-                    failure = exception;
-                }
-                finally
-                {
-                    if (dialog is { IsDisposed: false })
-                        dialog.Close();
-                }
-            });
-            Assert.IsType<Action>(Invoke(owner, "GetMainShortcutAction", Keys.F10))();
-            Assert.True(handled, failure?.ToString());
-        }
+        private static void OpenWithF10(MainForm owner, Action<QuickStateManagerForm> useDialog) =>
+            WindowsDialogTest.Run(owner, Assert.IsType<Action>(Invoke(owner, "GetMainShortcutAction", Keys.F10)), useDialog);
 
         [Fact]
         public void F10_RestoresAMountedPlus3ReadAndRelocatesOnlyTheMatchingDisk()
