@@ -40,7 +40,11 @@ disk work need not wait if hardware access delays the EAR comparison.
 - The [multi-block TZX comparison](../test-assets/tape/README.md#multi-block-boundaries-and-resume)
   matches tzxplay through two timed pauses on stock 48K and original 128K.
   Exact T-state tests also cover manual pause/resume and stop-marker resume.
-  Extend coverage to additional waveform blocks where the reference supports them.
+- The [consecutive turbo-record checks](../test-assets/tape/README.md#consecutive-turbo-records)
+  cover sync, payload boundaries, and both timed resumes in 48K and original
+  128K. The reference comparison separates tzxplay's doubled turbo pilot
+  count from the waveform timing checks. No playback change was required.
+  Extend coverage to other waveform blocks where the reference supports them.
 - Once hardware verification resumes, extend the
   [128K EAR poller](../test-assets/ula/README.md#128k-ear-sync-probe):
   feed the same known edge schedule to Derby and an original 128K with traps off,
@@ -83,6 +87,34 @@ disk work need not wait if hardware access delays the EAR comparison.
   Monkey Island handoffs are in scope.
 - Done when each supported read-only path has reproducible expected results and
   the remaining controller or hardware gaps are documented.
+
+## Milestone 45 - Poke Manager Import and Verification
+
+Windows first, with shared parsing and storage so Linux can reuse them later.
+Keep the existing Poke Manager menu entry and shortcuts unchanged.
+
+1. Add **Import .POK...** to the Library tab. Suggest the loaded game or a
+   filename match, but let the user confirm the destination or create a game
+   entry. Preview each cheat and its writes, show duplicates and conflicts,
+   and explain malformed or unsupported entries before saving. Importing
+   never writes to Spectrum memory or deletes the source file.
+2. Preserve grouped writes and mapped or banked addresses. For cheats that
+   require a value, ask for a byte when applying and include the chosen
+   value in the existing write preview. Keep imported cheats unverified.
+   Save them in a per-user library merged with the bundled catalogue, without
+   editing the installed `pokes.json` or retaining source paths.
+3. After applying a cheat and confirming its effect in gameplay, let the
+   user mark that individual cheat **Verified** or clear the mark. Scope
+   verification to the exact media checksum, Spectrum model, and cheat
+   definition, including the value tested for a parameterized cheat. A
+   filename suggestion is not verification. Another release, model, or
+   changed write does not inherit the mark. Verification never auto-applies
+   a cheat.
+4. Test fixed, banked, grouped, and parameterized imports; duplicate and
+   malformed files; cancellation; apply and restore; and persistence after
+   restart. Check that verification does not carry over to another release.
+   Verify the import and review flow in Windows and update Help and the User
+   Guide.
 
 ## Evidence and Regression Tests
 
