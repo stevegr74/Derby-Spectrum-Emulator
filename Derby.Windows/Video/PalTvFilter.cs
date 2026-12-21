@@ -14,6 +14,8 @@ internal static class PalTvFilter
         ConvertRow(source.Slice(height > 1 ? width : 0, width), below);
         int edge = width - 1;
         int blend = (scale - 1) * 56 / scale;
+        int outputWidth = width * scale;
+        var scanlinePixel = new ScanlinePixel();
         for (int y = 0; y < height; y++)
         {
             Signal l2 = current[0];
@@ -49,17 +51,23 @@ internal static class PalTvFilter
             }
             else
             {
+                int brightOffset = scale == 3 ? stride : 0;
+                Span<uint> bright = output.Slice(brightOffset, outputWidth);
+                Span<uint> dim = output.Slice(scale == 3 ? 0 : stride, outputWidth);
                 Signal left = row[0];
                 for (int x = 0, column = 0; x < width; x++)
                 {
                     Signal pixel = row[x];
                     Signal right = row[Math.Min(x + 1, edge)];
-                    WriteScanlines(output, column++, stride, scale, Blend(pixel, left, blend));
+                    scanlinePixel.Write(bright, dim, column++, Blend(pixel, left, blend));
                     if (scale == 3)
-                        WriteScanlines(output, column++, stride, scale, pixel);
-                    WriteScanlines(output, column++, stride, scale, Blend(pixel, right, blend));
+                        scanlinePixel.Write(bright, dim, column++, pixel);
+                    scanlinePixel.Write(bright, dim, column++, Blend(pixel, right, blend));
                     left = pixel;
                 }
+                // The two dim rows at 3x contain the same pixels; leave stride padding alone.
+                if (scale == 3)
+                    dim.CopyTo(output.Slice(2 * stride, outputWidth));
             }
 
             // The next scanline reuses the two overlapping source rows.
@@ -90,24 +98,26 @@ internal static class PalTvFilter
         }
     }
 
-    private static void WriteScanlines(Span<uint> output, int column, int stride, int scale, Signal pixel)
+    private struct ScanlinePixel()
     {
-        int r = pixel.Y + pixel.V;
-        int g = Green(pixel);
-        int b = pixel.Y + pixel.U;
-        int gain = 226 + pixel.Y / 12;
-        uint bright = Pack(r, g, b);
-        uint dim = Pack(r * gain >> 8, g * gain >> 8, b * gain >> 8);
-        if (scale == 2)
+        private Signal previous;
+        private uint bright = 0xFF000000u;
+        private uint dim = 0xFF000000u;
+
+        public void Write(Span<uint> brightRow, Span<uint> dimRow, int column, Signal pixel)
         {
-            output[column] = bright;
-            output[column + stride] = dim;
-        }
-        else
-        {
-            output[column] = dim;
-            output[column + stride] = bright;
-            output[column + 2 * stride] = dim;
+            if (pixel.Y != previous.Y || pixel.U != previous.U || pixel.V != previous.V)
+            {
+                int r = pixel.Y + pixel.V;
+                int g = Green(pixel);
+                int b = pixel.Y + pixel.U;
+                int gain = 226 + pixel.Y / 12;
+                bright = Pack(r, g, b);
+                dim = Pack(r * gain >> 8, g * gain >> 8, b * gain >> 8);
+                previous = pixel;
+            }
+            brightRow[column] = bright;
+            dimRow[column] = dim;
         }
     }
 
