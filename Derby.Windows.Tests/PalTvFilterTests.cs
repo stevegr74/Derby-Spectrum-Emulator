@@ -28,6 +28,32 @@ public sealed class PalTvFilterTests
     }
 
     [Theory]
+    [InlineData(2, 0x48D9FE8Au)]
+    [InlineData(3, 0xA274DABBu)]
+    public void ScanlineReusePreservesRepeatedColoursAndTransitions(int scale, uint expected)
+    {
+        const int width = 17, height = 8;
+        uint state = 0x46D8EF31u;
+        var input = new uint[width * height];
+        for (int i = 0; i < input.Length; i++)
+        {
+            state = unchecked(state * 1664525u + 1013904223u);
+            input[i] = i % width < width / 2
+                ? 0xFF000000u | (state >> 8)
+                : i % 19 < 13 ? 0xFFFFFFFFu : 0xFF0000FFu;
+        }
+
+        int stride = width * scale + 3;
+        var output = Enumerable.Repeat(0x11223344u, stride * height * scale).ToArray();
+        PalTvFilter.Scale(input, width, height, output, stride, scale);
+
+        uint hash = 2166136261;
+        foreach (uint pixel in output)
+            hash = unchecked((hash ^ pixel) * 16777619);
+        Assert.Equal(expected, hash);
+    }
+
+    [Theory]
     [InlineData(2)]
     [InlineData(3)]
     public void SinglePixelTextStrokeStaysDarkAgainstLightPaper(int scale)
