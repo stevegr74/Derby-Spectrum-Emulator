@@ -1423,6 +1423,16 @@ namespace Derby.Tape
             internal static IEnumerable<(int RecordIndex, int RamTop)> EnumerateHeaderAddressCodeLoadsWithRamTop(
                 byte[] program, ushort programLength, ushort autoStartLine)
             {
+                foreach (var load in EnumerateLeadingCodeLoads(program, programLength, autoStartLine))
+                {
+                    if (load.Address is null && load.RamTop != 0)
+                        yield return (load.RecordIndex, load.RamTop);
+                }
+            }
+
+            internal static IEnumerable<(int RecordIndex, int? Address, int RamTop)> EnumerateLeadingCodeLoads(
+                byte[] program, ushort programLength, ushort autoStartLine, bool allowExplicitAddresses = false)
+            {
                 int ramTop = 0;
                 int recordIndex = 0;
                 foreach (BasicLine line in ParseLinesFromData(program, programLength))
@@ -1446,18 +1456,18 @@ namespace Derby.Tape
                         if (statement[0] == "LOAD")
                         {
                             if (statement is ["LOAD", "", "CODE"])
-                            {
-                                if (ramTop != 0)
-                                    yield return (recordIndex, ramTop);
-                            }
-                            else if (statement is not ["LOAD", "", "SCREEN$"])
+                                yield return (recordIndex++, null, ramTop);
+                            else if (statement is ["LOAD", "", "SCREEN$"])
+                                yield return (recordIndex++, 0x4000, ramTop);
+                            else if (allowExplicitAddresses && statement is ["LOAD", "", "CODE", var destination] &&
+                                     ushort.TryParse(destination, out ushort address))
+                                yield return (recordIndex++, address, ramTop);
+                            else
                                 yield break;
-
-                            // SCREEN$ and implicit CODE both consume a CODE header and its data.
-                            recordIndex++;
                             continue;
                         }
-                        if (statement[0] is not ("BORDER" or "INK" or "PAPER" or "BRIGHT" or "CLS" or "PRINT") ||
+                        if (statement[0] is not ("BORDER" or "INK" or "PAPER" or "BRIGHT" or "FLASH" or
+                            "INVERSE" or "OVER" or "CLS" or "PRINT") ||
                             statement.Contains("USR"))
                             yield break;
                     }
@@ -1894,8 +1904,8 @@ namespace Derby.Tape
 
             internal static bool WritesInto128RomSwap(byte[] program, ushort programLength, ushort autoStartLine)
             {
-                const int swapStart = 0x5B00;
-                const int swapEnd = 0x5B13;
+                const int swapStart = Rom128SwapStart;
+                const int swapEnd = Rom128SwapEnd;
                 string? counter = null;
                 string? dataVariable = null;
                 bool overlapsSwap = false;
@@ -2286,7 +2296,10 @@ namespace Derby.Tape
                     192 => "USR",
                     217 => "INK",
                     218 => "PAPER",
+                    219 => "FLASH",
                     220 => "BRIGHT",
+                    221 => "INVERSE",
+                    222 => "OVER",
                     227 => "READ",
                     229 => "RESTORE",
                     231 => "BORDER",

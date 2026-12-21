@@ -23,6 +23,42 @@ namespace Derby.Tape
                 BasicBootstrapExecutor.WritesInto128RomSwap(program, header.ProgramLength, header.AutoStartLine);
         }
 
+        internal static bool LeadingBasicLoadsCodeInto128RomSwap(IReadOnlyList<TapeBlock> blocks)
+        {
+            int index = 0;
+            while (index < blocks.Count && blocks[index].Kind == TapeBlockKind.Metadata)
+                index++;
+            if (index + 1 >= blocks.Count || !IsStandardHeaderBlock(blocks[index]) ||
+                blocks[index + 1] is not { CanUseRomLoadTrap: true, Flag: DataFlag, Payload: byte[] program })
+                return false;
+
+            TapHeaderInfo basic = ParseHeaderInfo(blocks[index]);
+            if (basic.Type != ProgramType || basic.AutoStartLine >= 32768 || basic.DataLength != program.Length)
+                return false;
+
+            index += 2;
+            foreach (var load in BasicBootstrapExecutor.EnumerateLeadingCodeLoads(
+                         program, basic.ProgramLength, basic.AutoStartLine, allowExplicitAddresses: true))
+            {
+                while (index < blocks.Count && blocks[index].Kind == TapeBlockKind.Metadata)
+                    index++;
+                if (index + 1 >= blocks.Count || !IsStandardHeaderBlock(blocks[index]) ||
+                    blocks[index + 1] is not { CanUseRomLoadTrap: true, Flag: DataFlag, Payload: byte[] payload })
+                    return false;
+
+                TapHeaderInfo code = ParseHeaderInfo(blocks[index]);
+                if (code.Type != CodeType || code.DataLength != payload.Length)
+                    return false;
+
+                int destination = load.Address ?? code.StartAddress;
+                if (payload.Length > 0 && destination <= Rom128SwapEnd && destination + payload.Length > Rom128SwapStart)
+                    return true;
+                index += 2;
+            }
+
+            return false;
+        }
+
         internal static bool HasLeadingStandardCodePair(IReadOnlyList<TapeBlock> blocks)
             => TryGetLeadingStandardPair(blocks, CodeType, out _);
 
