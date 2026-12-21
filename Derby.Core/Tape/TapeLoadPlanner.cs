@@ -104,6 +104,9 @@ namespace Derby.Tape
                 }
 
                 bool use128kMode = TapLoader.Use128kTapeLoadMode(machine);
+                if (canStartNativeRom && use128kMode && TapLoader.LeadingBasicLoadsCodeInto128RomSwap(blocks))
+                    return CreateRomSwapCodeLoadPlan();
+
                 if (TapLoader.RequiresRomDrivenBootstrapForStandardTape(machine, blocks, use128kMode))
                 {
                     return new TapeLoadPlan(
@@ -166,6 +169,9 @@ namespace Derby.Tape
                     TapeLoadPlanReason.StandardTapeFullyAccelerated,
                     "All blocks are standard header/data pairs and can be fully fake-loaded.");
             }
+
+            if (canStartNativeRom && TapLoader.LeadingBasicLoadsCodeInto128RomSwap(blocks))
+                return CreateRomSwapCodeLoadPlan();
 
             if (TapLoader.HasTwoStageBasicPrefixBeforeElectricallyDecodedProtectedStream(
                     blocks, out bool chainsFromAutorunToLineZero))
@@ -330,5 +336,10 @@ namespace Derby.Tape
                 TapeLoadPlanReason.NoSafeAccelerationPath,
                 "Tape does not have a safe fake-load bootstrap path.");
         }
+
+        private static TapeLoadPlan CreateRomSwapCodeLoadPlan() => new(
+            TapeLoadStrategy.RomBootstrapMounted,
+            TapeLoadPlanReason.CodeLoadReplaces128RomSwap,
+            "BASIC LOAD CODE reuses the 128 BASIC ROM-switching area; preserve the native 48 BASIC load and its interpreter state.");
     }
 }
