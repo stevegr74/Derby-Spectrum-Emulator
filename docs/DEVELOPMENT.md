@@ -76,6 +76,13 @@ host. `EmulationSession` owns the machine, background loop, and audio pipeline;
 `MainForm` coordinates host actions. The core test project, manual harness, and
 Z80 compliance runner depend only on Core.
 
+On Windows, the host has separate timing for emulation and presentation.
+[EmulationCycleBudget](../Derby.Windows/Host/EmulationCycleBudget.cs) carries
+instruction overruns forward as cycle debt; it caps catch-up work and resets
+when the machine scheduler resets. The source cadence comes from the machine
+clock and T-states per frame, not the monitor. Compositor timing only schedules
+when completed frames are drawn.
+
 Keep machine behaviour in Core and host devices, dialogs, and overlays in
 their respective frontends. The Linux SDL2 loop owns its machine on the event
 thread. For tape work, the TAP and TZX paths feed a common transport; loading
@@ -171,6 +178,7 @@ handing back a behaviour change.
 | Audio timing and transitions | [Sample clock](../Derby.Tests/TStateSampleClockTests.cs), [turbo handoff](../Derby.Tests/AudioTransitionTests.cs), [Windows audio pipeline](../Derby.Windows.Tests/AudioPipelineTests.cs) |
 | Quick State and recovery | [Machine and media state](../Derby.Tests/QuickStateTests.cs), [archive persistence and corruption](../Derby.Windows.Tests/QuickStateArchiveStoreTests.cs), [slot manager](../Derby.Windows.Tests/QuickStateManagerFormTests.cs) |
 | Windows host and controls | [Pause leases](../Derby.Windows.Tests/EmulationPauseLeaseManagerTests.cs), [keyboard pipeline](../Derby.Windows.Tests/SpectrumKeyboardPipelineTests.cs), [USB joysticks](../Derby.Windows.Tests/HostJoystickInputTests.cs), [menu and shortcuts](../Derby.Windows.Tests/MainFormMenuTests.cs) |
+| Windows cadence and PAL TV | [Cycle budget](../Derby.Windows.Tests/EmulationCycleBudgetTests.cs), [pixel and stride regressions](../Derby.Windows.Tests/PalTvFilterTests.cs) |
 | Debugger and pokes | [Execution control](../Derby.Tests/DebuggerExecutionControllerTests.cs), [debugger UI](../Derby.Windows.Tests/DisassemblerFormInteractionTests.cs), [poke matching and restore](../Derby.Tests/PokeManagerTests.cs), [import and verification](../Derby.Tests/PokeImportTests.cs), [Poke Manager UI](../Derby.Windows.Tests/PokeManagerFormInteractionTests.cs) |
 
 ## Manual Harness

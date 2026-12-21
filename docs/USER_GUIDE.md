@@ -167,6 +167,8 @@ PAL TV's colour spread and cyan highlight were tuned using the composite photo
 of the original 128K ROM menu in [Paul Farrow's video lead guide, page 11](https://mts.speccy.cz/doc/128_rgb.pdf#page=11).
 The photograph is a reference for relative contrast and edge softness, not a
 calibrated capture of every Spectrum colour. Digital does not use this tuning.
+Windows reuses identical scanline colours at 2x and 3x to reduce PAL TV render
+time without changing its pixels or appearance.
 
 ### Windows Frame Pacing
 
@@ -176,11 +178,20 @@ compositor when it reports a suitable refresh rate, roughly 72 Hz or higher.
 This works with every Spectrum model, display size, filter and palette. It does
 not change the Spectrum's frame rate or blend successive frames.
 
+The emulation clock is independent of the monitor refresh rate. At normal
+speed, a stock PAL 48K Spectrum produces about 50.08 emulated frames per second
+whether the monitor runs at 100 Hz, 144 Hz, or another rate. The host accounts
+for instruction cycles that spill into the next scheduler tick rather than
+letting them speed up the emulation.
+
 On a secondary monitor, at 60 Hz, or when compositor timing is unavailable,
 DERBY still redraws on completed frames without aligning them to the compositor.
 Turbo tape loading also bypasses compositor pacing and limits display updates.
 Windows refresh timing can still make individual frames stay visible for
-different lengths of time, even when the Spectrum runs at its expected rate.
+different lengths of time. A steady FPS reading does not mean every frame was
+visible for the same duration. This is more noticeable on Gigascreen images
+that alternate two pictures, and a lower monitor refresh rate does not
+necessarily reduce it.
 
 ### Status Overlay
 
