@@ -439,6 +439,66 @@ namespace Derby.Tests
                 TapLoader.ExecutePlan(machine, "headerless-continuation.tap", blocks, plan).ConsumedBlockCount);
         }
 
+        [Theory]
+        [InlineData(SpectrumMachineModel.Spectrum48K, true)]
+        [InlineData(SpectrumMachineModel.Spectrum128K, true)]
+        [InlineData(SpectrumMachineModel.Spectrum128K, false)]
+        public void PrinterBufferCodeLoadAfterScreen_UsesNative48Basic(SpectrumMachineModel model, bool hasTrailingHeader)
+        {
+            string roms = Path.Combine(AppContext.BaseDirectory, "ROMs");
+            var machine = new SpectrumMachine(model == SpectrumMachineModel.Spectrum48K
+                ? SpectrumRomSet.Bundled48K(roms) : SpectrumRomSet.Bundled128K(roms));
+            byte[] program = BuildBasicProgram(
+                BuildBasicLine(10, Token(222), Ascii("1"), NumberMarker(1), Colon(), Token(239), QuoteQuote(), Token(170)),
+                BuildBasicLine(20, Token(239), QuoteQuote(), Token(175), Ascii("23296"), NumberMarker(23296)),
+                BuildBasicLine(30, Token(244), Ascii("36864"), NumberMarker(36864), Comma(), Ascii("42"), NumberMarker(42)));
+            var records = new List<byte[]>
+            {
+                BuildHeaderBlock(0, "BOOT", (ushort)program.Length, 10, (ushort)program.Length),
+                BuildDataBlock(program),
+                BuildHeaderBlock(3, "SCREEN", 6912, 0x4000, 0),
+                BuildDataBlock(new byte[6912]),
+                BuildHeaderBlock(3, "CODE", 2, 0x8000, 0),
+                BuildDataBlock([0xAA, 0x55])
+            };
+            if (hasTrailingHeader)
+                records.Add(BuildHeaderBlock(0, "TAIL", 1, 0, 1));
+            var blocks = TapLoader.ParseBlocks(BuildTap(records.ToArray()));
+
+            TapeLoadPlan plan = TapeLoadPlanner.Create(machine, blocks);
+            Assert.Equal(TapeLoadPlanReason.CodeLoadReplaces128RomSwap, plan.ReasonCode);
+            Assert.Equal(0, TapLoader.ExecutePlan(machine, "printer-buffer.tap", blocks, plan).ConsumedBlockCount);
+            for (int frame = 0; frame < 4500 && machine.PeekMemory(0x9000) != 42; frame++)
+                machine.ExecuteFrame();
+
+            Assert.Equal(model, machine.MachineModel);
+            Assert.Equal(model == SpectrumMachineModel.Spectrum48K
+                ? SpectrumMachine.FrameTStates48 : SpectrumMachine.FrameTStates128, machine.FrameTStates);
+            Assert.Equal((byte)0xAA, machine.PeekMemory(0x5B00));
+            Assert.Equal((byte)0x55, machine.PeekMemory(0x5B01));
+            Assert.Equal((byte)42, machine.PeekMemory(0x9000));
+        }
+
+        [Theory]
+        [InlineData(0x5AFE, 0x5AFE, false)]
+        [InlineData(0x5AFF, 0x8000, true)]
+        [InlineData(0x5B13, 0x8000, true)]
+        [InlineData(0x5B14, 0x5B00, false)]
+        [InlineData(null, 0x5B00, true)]
+        public void PrinterBufferCodeLoad_UsesActualDestinationAndLength(int? destination, ushort headerAddress, bool overlaps)
+        {
+            byte[] load = destination is int address
+                ? BuildBasicLine(10, Token(239), QuoteQuote(), Token(175), Ascii(address.ToString()), NumberMarker((ushort)address))
+                : BuildBasicLine(10, Token(239), QuoteQuote(), Token(175));
+            var blocks = TapLoader.ParseBlocks(BuildTap(
+                BuildHeaderBlock(0, "BOOT", (ushort)load.Length, 10, (ushort)load.Length),
+                BuildDataBlock(load),
+                BuildHeaderBlock(3, "CODE", 2, headerAddress, 0),
+                BuildDataBlock([0xAA, 0x55])));
+
+            Assert.Equal(overlaps, TapLoader.LeadingBasicLoadsCodeInto128RomSwap(blocks));
+        }
+
         [Fact]
         public void PrinterBufferDataCopy_Uses48BasicOn128kHardware()
         {

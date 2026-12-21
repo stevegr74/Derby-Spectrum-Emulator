@@ -3,6 +3,8 @@ namespace Derby.Tape
     internal static class SpectrumRomWorkspace
     {
         internal const ushort BasicProgramStart = 23755;
+        internal const ushort Rom128SwapStart = 0x5B00;
+        internal const ushort Rom128SwapEnd = 0x5B13;
         internal const ushort SystemVariablePageStart = 0x5C00;
         internal const ushort DefaultStackPointer = 0xFF58;
         internal const ushort RomSystemVariablesBase = 0x5C3A;

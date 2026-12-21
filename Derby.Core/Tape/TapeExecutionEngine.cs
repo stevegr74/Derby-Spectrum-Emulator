@@ -60,6 +60,7 @@ namespace Derby.Tape
                             TapeLoadPlanReason.NonCanonicalBasicProgram or
                             TapeLoadPlanReason.BasicChannelBootstrapRequires48Basic or
                             TapeLoadPlanReason.BasicRomSwapOverwriteRequires48Basic or
+                            TapeLoadPlanReason.CodeLoadReplaces128RomSwap or
                             TapeLoadPlanReason.CodeLoadReplacesRomWorkspace or
                             TapeLoadPlanReason.LeadingCodeRequiresNativeLoad or
                             TapeLoadPlanReason.CodeLoadOverlapsBootstrapStack or
@@ -86,6 +87,7 @@ namespace Derby.Tape
                             loadableTimingDivisor,
                             initialEarLevelHigh,
                             use48Basic: plan.ReasonCode is TapeLoadPlanReason.CodeLoadReplacesRomWorkspace or
+                                TapeLoadPlanReason.CodeLoadReplaces128RomSwap or
                                 TapeLoadPlanReason.BasicChannelBootstrapRequires48Basic or
                                 TapeLoadPlanReason.BasicRomSwapOverwriteRequires48Basic ||
                                 (plan.ReasonCode == TapeLoadPlanReason.LineZeroContinuationRequiresNativeLoad &&
