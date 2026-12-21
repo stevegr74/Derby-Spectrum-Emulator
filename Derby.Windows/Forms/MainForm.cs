@@ -39,7 +39,7 @@ namespace Derby
         private bool notificationPending;
         private volatile bool useCompositionPacing;
         private int presentationQueued;
-        private double accumulatedEmulationTStates;
+        private EmulationCycleBudget emulationCycleBudget;
         private int currentTurboTapeLoadFactor = TurboTapeLoadFactor;
         private const int MaxCatchUpFramesPerTick = 2;
         private readonly TurboPreviewPacer turboPreviewPacer =
@@ -181,7 +181,7 @@ namespace Derby
             InitializePerformanceDiagnostics();
             long now = frameClock.ElapsedTicks;
             lastSchedulerTicks = now;
-            accumulatedEmulationTStates = 0;
+            emulationCycleBudget.Reset();
             PublishPresentationState();
             emulationLoop.Start(EmulationLoop);
             frameTimer.Tick += FrameTimer_Tick;
@@ -762,18 +762,14 @@ namespace Derby
                     lastSchedulerTicks = now;
 
                     int speedMultiplier = GetEmulationSpeedMultiplier(activeMachine);
-                    accumulatedEmulationTStates +=
-                        (double)elapsedTicks *
+                    double elapsedTStates = (double)elapsedTicks *
                         activeMachine.CurrentCpuClockHz *
                         speedMultiplier /
                         System.Diagnostics.Stopwatch.Frequency;
 
                     int maxAccumulatedTStates = activeMachine.FrameTStates * MaxCatchUpFramesPerTick;
-                    if (accumulatedEmulationTStates > maxAccumulatedTStates)
-                        accumulatedEmulationTStates = maxAccumulatedTStates;
-
                     int actualExecutedTStates = 0;
-                    int wholeTStatesBudget = (int)accumulatedEmulationTStates;
+                    int wholeTStatesBudget = emulationCycleBudget.Accrue(elapsedTStates, maxAccumulatedTStates);
                     if (wholeTStatesBudget > 0)
                     {
                         int tStatesBudget = wholeTStatesBudget;
@@ -839,9 +835,7 @@ namespace Derby
                                     break;
                             }
 
-                            accumulatedEmulationTStates -= actualExecutedTStates;
-                            if (accumulatedEmulationTStates < 0)
-                                accumulatedEmulationTStates = 0;
+                            emulationCycleBudget.Consume(actualExecutedTStates);
                         }
                         finally
                         {
@@ -1088,7 +1082,7 @@ namespace Derby
                 lastSchedulerTicks = now;
                 turboPreviewPacer.Reset();
                 Volatile.Write(ref presentationNotBefore, 0);
-                accumulatedEmulationTStates = 0;
+                emulationCycleBudget.Reset();
                 currentTurboTapeLoadFactor = TurboTapeLoadFactor;
                 tapeTurboPlaybackPolicy.Reset();
                 inputEmulatedTStates = 0;
