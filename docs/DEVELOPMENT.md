@@ -80,8 +80,12 @@ On Windows, the host has separate timing for emulation and presentation.
 [EmulationCycleBudget](../Derby.Windows/Host/EmulationCycleBudget.cs) carries
 instruction overruns forward as cycle debt; it caps catch-up work and resets
 when the machine scheduler resets. The source cadence comes from the machine
-clock and T-states per frame, not the monitor. Compositor timing only schedules
-when completed frames are drawn.
+clock and T-states per frame, not the monitor. The Windows frontend renders
+the same bitmap for either presenter. [DxgiFramePresenter](../Derby.Windows/Video/DxgiFramePresenter.cs)
+submits it to a flip-model swap chain with one frame in flight. The main form
+retains at most one prepared bitmap while waiting for capacity and discards it
+on an explicit redraw or machine reset. The fallback is WinForms painting
+with its existing compositor timing.
 
 Keep machine behaviour in Core and host devices, dialogs, and overlays in
 their respective frontends. The Linux SDL2 loop owns its machine on the event
@@ -178,7 +182,7 @@ handing back a behaviour change.
 | Audio timing and transitions | [Sample clock](../Derby.Tests/TStateSampleClockTests.cs), [turbo handoff](../Derby.Tests/AudioTransitionTests.cs), [Windows audio pipeline](../Derby.Windows.Tests/AudioPipelineTests.cs) |
 | Quick State and recovery | [Machine and media state](../Derby.Tests/QuickStateTests.cs), [archive persistence and corruption](../Derby.Windows.Tests/QuickStateArchiveStoreTests.cs), [slot manager](../Derby.Windows.Tests/QuickStateManagerFormTests.cs) |
 | Windows host and controls | [Pause leases](../Derby.Windows.Tests/EmulationPauseLeaseManagerTests.cs), [keyboard pipeline](../Derby.Windows.Tests/SpectrumKeyboardPipelineTests.cs), [USB joysticks](../Derby.Windows.Tests/HostJoystickInputTests.cs), [menu and shortcuts](../Derby.Windows.Tests/MainFormMenuTests.cs) |
-| Windows cadence and PAL TV | [Cycle budget](../Derby.Windows.Tests/EmulationCycleBudgetTests.cs), [pixel and stride regressions](../Derby.Windows.Tests/PalTvFilterTests.cs) |
+| Windows frame timing and presentation | [Cycle budget](../Derby.Windows.Tests/EmulationCycleBudgetTests.cs), [WinForms paint fallback](../Derby.Windows.Tests/PresentationPictureBoxTests.cs), [PAL TV pixel and stride regressions](../Derby.Windows.Tests/PalTvFilterTests.cs) |
 | Debugger and pokes | [Execution control](../Derby.Tests/DebuggerExecutionControllerTests.cs), [debugger UI](../Derby.Windows.Tests/DisassemblerFormInteractionTests.cs), [poke matching and restore](../Derby.Tests/PokeManagerTests.cs), [import and verification](../Derby.Tests/PokeImportTests.cs), [Poke Manager UI](../Derby.Windows.Tests/PokeManagerFormInteractionTests.cs) |
 
 ## Manual Harness

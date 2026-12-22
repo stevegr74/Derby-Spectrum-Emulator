@@ -38,6 +38,8 @@ namespace Derby
         private long presentationNotBefore;
         private bool notificationPending;
         private volatile bool useCompositionPacing;
+        private DxgiFramePresenter? nativePresenter;
+        private PreparedPresentation? preparedPresentation;
         private int presentationQueued;
         private EmulationCycleBudget emulationCycleBudget;
         private int currentTurboTapeLoadFactor = TurboTapeLoadFactor;
@@ -52,7 +54,8 @@ namespace Derby
         private readonly ToolStripMenuItem originalPaletteMenuItem = new("Original") { Checked = true };
         private readonly ToolStripMenuItem softColourPaletteMenuItem = new("Soft Colour");
         private readonly System.Windows.Forms.Timer frameTimer = new System.Windows.Forms.Timer { Interval = 1 };
-        private readonly PictureBox screenBox = new PictureBox
+        private readonly System.Windows.Forms.Timer presentationRetryTimer = new() { Interval = 8 };
+        private readonly PresentationPictureBox screenBox = new()
         {
             Dock = DockStyle.Fill,
             BackColor = Color.Black,
@@ -161,6 +164,8 @@ namespace Derby
             Controls.Add(screenBox);
             Shown += (_, _) => LoadQuickStateArchive();
             Shown += (_, _) => UpdateCompositionOutput();
+            Shown += (_, _) => TryEnableFramePresenter();
+            screenBox.HandleDestroyed += (_, _) => ReleaseFramePresenter();
             LocationChanged += (_, _) => UpdateCompositionOutput();
 
             romFolder = Path.Combine(AppContext.BaseDirectory, "ROMs");
@@ -185,6 +190,13 @@ namespace Derby
             PublishPresentationState();
             emulationLoop.Start(EmulationLoop);
             frameTimer.Tick += FrameTimer_Tick;
+            presentationRetryTimer.Tick += (_, _) =>
+            {
+                if (preparedPresentation is { } waiting)
+                    SubmitPresentation(waiting, frameClock.ElapsedTicks);
+                else
+                    presentationRetryTimer.Stop();
+            };
             frameTimer.Start();
             lastStatsTicks = now;
             lastPerformanceStatsTicks = now;
@@ -338,7 +350,8 @@ namespace Derby
             enhanced2xDisplayMenuItem.Checked = mode == SpectrumDisplayMode.Enhanced2x;
             enhanced3xDisplayMenuItem.Checked = mode == SpectrumDisplayMode.Enhanced3x;
             statusOverlayMenuItem.Checked = isStatusOverlayVisible;
-            screenBox.Image = GetPresentationBitmap(mode);
+            if (nativePresenter == null)
+                screenBox.Image = GetPresentationBitmap(mode);
         }
 
         private void UpdateMachineModelMenuItems()
@@ -966,7 +979,46 @@ namespace Derby
         private void UpdateCompositionOutput()
         {
             // DWM's clock is for the primary display, not necessarily the monitor containing this window.
-            useCompositionPacing = IsHandleCreated && Screen.FromControl(this).Primary;
+            useCompositionPacing = nativePresenter == null && IsHandleCreated && Screen.FromControl(this).Primary;
+        }
+
+        private static bool IsFramePresenterFailure(Exception failure) =>
+            failure is ExternalException or InvalidOperationException or DllNotFoundException or EntryPointNotFoundException;
+
+        private void TryEnableFramePresenter()
+        {
+            try
+            {
+                nativePresenter = new DxgiFramePresenter(screenBox.Handle, GetPresentationBitmap(displayMode).Size);
+                screenBox.SetSwapChainActive(true);
+                screenBox.Image = null;
+                UpdateCompositionOutput();
+            }
+            catch (Exception failure) when (IsFramePresenterFailure(failure))
+            {
+                FallBackToWinForms(failure);
+            }
+        }
+
+        private void ReleaseFramePresenter()
+        {
+            if (nativePresenter == null)
+                return;
+            nativePresenter.Dispose();
+            nativePresenter = null;
+            ClearPreparedPresentation();
+            screenBox.SetSwapChainActive(false);
+            UpdateCompositionOutput();
+        }
+
+        private void FallBackToWinForms(Exception failure)
+        {
+            nativePresenter?.Dispose();
+            nativePresenter = null;
+            ClearPreparedPresentation();
+            screenBox.RestoreWinFormsPainting();
+            UpdateCompositionOutput();
+            System.Diagnostics.Trace.WriteLine($"Windows frame presentation fell back to GDI: {failure.Message}");
         }
 
         private void PublishCompletedFrame(SpectrumMachine sourceMachine, int speedMultiplier, WindowsCompositionPacer pacer)
@@ -1018,6 +1070,14 @@ namespace Derby
 
         private void PresentCurrentMachineFrame(long now, bool force = false)
         {
+            if (force)
+                ClearPreparedPresentation();
+            else if (preparedPresentation is { } waiting)
+            {
+                SubmitPresentation(waiting, now);
+                return;
+            }
+
             if (!presentationState.TryCaptureAfter(force ? 0 : lastPresentedVersion, out EmulationPresentationSnapshot snapshot,
                     force ? long.MaxValue : System.Diagnostics.Stopwatch.GetTimestamp()))
                 return;
@@ -1057,10 +1117,36 @@ namespace Derby
             debugDumpSavedOverlay.Draw(presentationBitmap, layout.Scale, now, mouseCaptured);
             long renderEndTicks = frameClock.ElapsedTicks;
 
-            lastPresentedVersion = snapshot.Version;
-            screenBox.Image = presentationBitmap;
-            if (!force && snapshot.NotBefore != 0)
-                screenBox.Update();
+            SubmitPresentation(new PreparedPresentation(presentationBitmap, snapshot.Version, !force && snapshot.NotBefore != 0,
+                (renderEndTicks - renderStartTicks) * 1000.0 / System.Diagnostics.Stopwatch.Frequency), now);
+        }
+
+        private void SubmitPresentation(PreparedPresentation frame, long now)
+        {
+            long presentStartTicks = frameClock.ElapsedTicks;
+            try
+            {
+                if (nativePresenter != null && !nativePresenter.TryPresent(frame.Bitmap))
+                {
+                    // Keep the finished pixels intact until this frame can be submitted.
+                    preparedPresentation = frame;
+                    presentationRetryTimer.Start();
+                    return;
+                }
+            }
+            catch (Exception failure) when (IsFramePresenterFailure(failure))
+            {
+                FallBackToWinForms(failure);
+            }
+
+            ClearPreparedPresentation();
+            lastPresentedVersion = frame.Version;
+            if (nativePresenter == null)
+            {
+                screenBox.Image = frame.Bitmap;
+                if (frame.UpdateImmediately)
+                    screenBox.Update();
+            }
             framesRenderedThisSecond++;
 
             RecordPerformanceSample(
@@ -1069,12 +1155,21 @@ namespace Derby
                 true,
                 0,
                 0,
-                (renderEndTicks - renderStartTicks) * 1000.0 / System.Diagnostics.Stopwatch.Frequency,
-                (frameClock.ElapsedTicks - renderEndTicks) * 1000.0 / System.Diagnostics.Stopwatch.Frequency);
+                frame.RenderMilliseconds,
+                (frameClock.ElapsedTicks - presentStartTicks) * 1000.0 / System.Diagnostics.Stopwatch.Frequency);
+        }
+
+        private readonly record struct PreparedPresentation(Bitmap Bitmap, long Version, bool UpdateImmediately, double RenderMilliseconds);
+
+        private void ClearPreparedPresentation()
+        {
+            preparedPresentation = null;
+            presentationRetryTimer.Stop();
         }
 
         private void ResetFrameScheduler()
         {
+            ClearPreparedPresentation();
             long now = frameClock.ElapsedTicks;
             lock (machineLock)
             {
@@ -1283,12 +1378,14 @@ namespace Derby
                 }
                 lock (audioPipelineLock)
                     emulationSession.Dispose();
+                ReleaseFramePresenter();
                 screenBitmap.Dispose();
                 enhanced2xBitmap.Dispose();
                 enhanced3xBitmap.Dispose();
                 foreach (QuickStateSlot? slot in quickStateSlots)
                     slot?.Dispose();
                 displayContextMenu.Dispose();
+                presentationRetryTimer.Dispose();
                 frameTimer.Dispose();
             }
 
