@@ -39,5 +39,6 @@ namespace Derby.Tape
         internal const ushort InitialChannelsAreaAddress = BasicProgramStart - 21;
         internal const ushort KeyboardChannelDescriptorAddress = InitialChannelsAreaAddress;
         internal const ushort ScreenChannelDescriptorAddress = InitialChannelsAreaAddress + 5;
+        internal const byte ScreenOutputReturnLowByte = 0x6F; // RET at $096F in the Sinclair BASIC ROM.
     }
 }
