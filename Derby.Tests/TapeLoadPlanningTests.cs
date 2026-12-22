@@ -1226,6 +1226,51 @@ namespace Derby.Tests
         }
 
         [Theory]
+        [InlineData(SpectrumMachineModel.Spectrum48K)]
+        [InlineData(SpectrumMachineModel.Spectrum128K)]
+        public void TapeWithStopMarker_RunsBasicLoadAndPauseAfterReturningUsr(SpectrumMachineModel model)
+        {
+            var machine = new SpectrumMachine(Path.Combine(AppContext.BaseDirectory, "ROMs"));
+            machine.Reset(model);
+            byte[] program = BuildBasicProgram(
+                BuildBasicLine(10, Token(239), QuoteQuote(), Token(175)),
+                BuildBasicLine(20, Token(249), Token(192), Ascii("32768"), NumberMarker(32768)),
+                BuildBasicLine(30, Token(239), QuoteQuote(), Token(175)),
+                BuildBasicLine(40, Token(242), Ascii("0"), NumberMarker(0)),
+                BuildBasicLine(50, Token(249), Token(192), Ascii("33024"), NumberMarker(33024)));
+            var blocks = new List<TapeBlock>(TapLoader.ParseBlocks(BuildTap(
+                BuildHeaderBlock(0, "BOOT", (ushort)program.Length, 10, (ushort)program.Length),
+                BuildDataBlock(program),
+                BuildHeaderBlock(3, "FIRST", 6, 0x8000, 0),
+                BuildDataBlock([0x3E, 0xA5, 0x32, 0x00, 0x90, 0xC9]),
+                BuildHeaderBlock(3, "SECOND", 6, 0x8100, 0),
+                BuildDataBlock([0x3E, 0x5A, 0x32, 0x01, 0x90, 0xC9]))))
+            {
+                TapeBlock.CreateStopTape()
+            };
+
+            TapeLoadPlan plan = TapLoader.CreateExecutionPlan(machine, blocks);
+            Assert.Equal(TapeLoadStrategy.RomBootstrapMounted, plan.Strategy);
+            Assert.Equal(TapeLoadPlanReason.BasicContinuationAfterUsrRequiresRom, plan.ReasonCode);
+            TapLoader.ExecutePlan(machine, "returning-usr-with-stop.tzx", blocks, plan);
+
+            for (int frame = 0; frame < 1500 && machine.LastTapeTransportTransition != TapeTransportTransition.StopMarker; frame++)
+                machine.ExecuteFrame();
+            Assert.Equal(TapeTransportTransition.StopMarker, machine.LastTapeTransportTransition);
+            Assert.Equal(0xA5, machine.PeekMemory(0x9000));
+            Assert.Equal(0x3E, machine.PeekMemory(0x8100));
+            Assert.Equal(0, machine.PeekMemory(0x9001));
+
+            machine.SetKey(6, 0, true);
+            for (int frame = 0; frame < 16; frame++)
+                machine.ExecuteFrame();
+            machine.SetKey(6, 0, false);
+
+            Assert.Equal(0x5A, machine.PeekMemory(0x9001));
+            Assert.Equal(TapeTransportState.Stopped, machine.TapeTransportState);
+        }
+
+        [Theory]
         [InlineData(TapeLoadPlanReason.UnsupportedMixedBootstrapControlFlow)]
         [InlineData(TapeLoadPlanReason.UnsupportedStandardBootstrapControlFlow)]
         public void ExecutePlan_UsesNative128TapeLoader_WhenUnsupportedBootstrapNeeds128State(

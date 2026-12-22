@@ -324,6 +324,14 @@ namespace Derby.Tape
                         "Tape loader cannot complete its LOAD sequence through the safe bootstrap path, so autorun must remain under ROM control.");
                 }
 
+                if (canStartNativeRom && TapLoader.LeadingBasicContinuesAfterUsr(blocks))
+                {
+                    return new TapeLoadPlan(
+                        TapeLoadStrategy.RomBootstrapMounted,
+                        TapeLoadPlanReason.BasicContinuationAfterUsrRequiresRom,
+                        "The BASIC program continues after USR; leave the call and return under ROM control.");
+                }
+
                 if (use128kMode &&
                     TapLoader.HasStandardHeaderDataPairAfterLeadingBasic(blocks) &&
                     TapLoader.LeadingBasicProgramHasMachineCodeHandoff(blocks))
