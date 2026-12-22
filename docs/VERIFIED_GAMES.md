@@ -42,7 +42,7 @@ that every level, control path, or hardware edge case has been tested.
 | 🟢 | Booze Up | `.tzx` | Interactive BASIC loading remains under real-ROM control, reaches the loaded program, and detects the terminal tape state correctly |
 | 🟢 | Cabal | `.tzx` | Both editions reach the player-selection menu through real-ROM bootstrap; 48K stops at its first multiload marker, while 128K completes and ends the tape cleanly |
 | 🟢 | Call Me Psycho (original) | `.tzx` | Tape ends in stock 48K and original 128K. Keyboard selection and `0` start gameplay in the opening brick room (`Call Me Psycho.tzx`). |
-| 🟠 | Call Me Psycho (alternate TAP) | `.tap` | Stock 48K reaches the opening room after starting. Original 128K remains at the crack intro in the tested sequence (`CALPSY.TAP`). |
+| 🟢 | Call Me Psycho (alternate TAP) | `.tap` | Tape reaches End in stock 48K and original 128K. Space opens the control menu; select keyboard with `1` and start with `0`. Left and right movement work in the opening brick room in both modes (`CALPSY.TAP`). |
 | 🟢 | Camelot Warriors (Dinamic, Spanish) | `.tzx` | The unmodified tape loads to completion in stock 48K and original 128K. Keyboard input starts the forest stage with the tape at end (`Camelot Warriors (Dinamic, OR, Spanish).tzx`). |
 | 🟠 | Camelot Warriors (Mastertronic) | `.tzx` | Both modes reach tape end. Press `1` for keyboard and `0` to start the forest stage. In original 128K, leaving the game idle after loading can reset to BASIC; the same reset occurs in Fuse with tape traps disabled. Use stock 48K or the Spanish Dinamic tape for a reliable start (`Camelot Warriors (Mastertronic).tzx`). |
 | 🟢 | Captain America | `.tzx` | Protected loader completes; game runs |

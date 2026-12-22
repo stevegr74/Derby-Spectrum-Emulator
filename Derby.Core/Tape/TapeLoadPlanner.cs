@@ -45,6 +45,15 @@ namespace Derby.Tape
             if (TapLoader.HasNonCanonicalLeadingBasicProgram(blocks, checkAutoStartLine: canStartNativeRom))
             {
                 if (canStartNativeRom && TapLoader.Use128kTapeLoadMode(machine) &&
+                    TapLoader.LeadingLineZeroRoutesReportStreamToPrinter(blocks))
+                {
+                    return new TapeLoadPlan(
+                        TapeLoadStrategy.RomBootstrapMounted,
+                        TapeLoadPlanReason.BasicChannelBootstrapRequires48Basic,
+                        "The BASIC loader routes its report stream to the 48 BASIC printer channel; use that ROM rather than 128 BASIC serial output.");
+                }
+
+                if (canStartNativeRom && TapLoader.Use128kTapeLoadMode(machine) &&
                     TapeExecutionEngine.ContainsElectricallyDecodedProtectedStream(blocks) &&
                     TapLoader.LeadingLineZeroPokesCurrentChannel(blocks))
                 {
