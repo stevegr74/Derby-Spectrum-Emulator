@@ -278,6 +278,11 @@ namespace Derby.Tests
                         Assert.Equal("+3", type.GetMethod("GetMachineProfileLabel", privateInstance)!.Invoke(form, null));
                     }
                     Assert.Equal(extension == ".rzx", form.MachineForTesting.HasRzxPlayback);
+                    if (extension == ".rzx")
+                    {
+                        Assert.Equal(SpectrumMemoryPagingModel.Fixed48K, form.MachineForTesting.RomSet.PagingModel);
+                        Assert.Equal("48K", type.GetMethod("GetMachineProfileLabel", privateInstance)!.Invoke(form, null));
+                    }
                     Assert.False(form.MachineForTesting.HasTapeInDeck);
                     Assert.Equal("DERBY - Synthetic fixture", form.Text);
                 }
