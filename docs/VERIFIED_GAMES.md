@@ -154,7 +154,7 @@ that every level, control path, or hardware edge case has been tested.
 | 🟢 | Herbert's Dummy Run | `.tzx` | 128K loading reaches the illustrated title and press-any-key prompt |
 | 🟢 | How to Be a Complete Bastard (128K TAP and TZX) | `.tap`, `.tzx` | Both images reach the control menu in 128K. The TZX automatically pauses near its end (`Bastard 128k.tap`) |
 | 🟢 | Hunchback | `.tzx` | 128K loading reaches the illustrated title. Space advances to the control menu |
-| 🟠 | Hybrid | `.tzx` | Stock 48K reaches tape end and the opening room; cursor-joystick input moves the droid. Original 128K resets to BASIC before the control menu, even though the tape continues to its end. The 128K ROM decrements its countdown at `$5B89` after the loader writes encrypted code there, corrupting the instruction that runs after decryption. In the reference run with tape traps off, the countdown write occurs before the encrypted byte arrives and the loader completes. |
+| 🟢 | Hybrid | `.tzx` | Normal Load Tape reaches tape end and the control menu in stock 48K and original 128K. Enter starts the opening room and keyboard input moves the droid in both modes. |
 | 🟢 | Hydrofool (original and Rack-It) | `.tzx` | Both releases complete their mounted continuation, end the tape cleanly, and reach the control-selection menu |
 | 🟢 | Ikari Warriors | `.tzx` | Both the original and Encore releases load and run; transport stops after loading |
 | 🟢 | Impossible Mission | `.tap`, `.tzx` | The TAP plus primary, Bugfix, and Ricochet TZX releases complete protected loading and reach the control menu; protected chained BASIC stages retain exact ROM interpreter-cursor handling |
