@@ -39,6 +39,9 @@ that every level, control path, or hardware edge case has been tested.
 | 🟢 | Bobby Bearing (Edge) | `.tzx` | In stock 48K and original 128K, the tape ends at the animated control selector. With Keyboard selected, press the digit `0` to start. Bobby responds to movement in the opening isometric room and the game timer counts down with the tape ended (`Bobby Bearing.tzx`) |
 | 🟠 | Bobsleigh (Byte Back) | `.tzx` | In stock 48K and original 128K, uninterrupted playback misses the final record's pilot while the game draws the control selector. With the selector visible and the final record still playing, stop the tape, seek back to the start of that record, and play again. Both modes then reach tape end and run a timed Breuil-Cervinia race through the in-game crash report (`Bobsleigh (Byte Back).tzx`) |
 | 🟠 | Bobsleigh (Digital Integration) | `.tzx` | 48K reaches the security-code screen at tape end. Original 128K stalls in the loader; racing not verified on this tape (`Bobsleigh (Digital Integration).tzx`) |
+| 🟠 | The Boggit (CRL, sides 1 and 2) | `.tzx` | Both sides reach the illustrated title and stop at a recorded marker in stock 48K. The continuation and saved-position handoff remain unverified (`The Boggit - Side 1.tzx`, `The Boggit - Side 2.tzx`) |
+| 🟠 | Bored of the Rings (Silversoft, Side A) | `.tzx` | Stock 48K stops at the first recorded marker but remains on a black screen after waiting and pressing Enter. The Part 1 SNA reaches the adventure (`Bored Of The Rings (Silversoft) Side A.tzx`) |
+| 🟠 | Bored of the Rings (Silversoft, Side B) | `.tzx` | Normal Load Tape leaves the tape mounted and stopped at the stock 48K BASIC screen. Part 3 loading and the password handoff from Side A remain unverified (`Bored Of The Rings (Silversoft) Side B.tzx`) |
 | 🟢 | Booze Up | `.tzx` | Interactive BASIC loading remains under real-ROM control, reaches the loaded program, and detects the terminal tape state correctly |
 | 🟢 | Cabal | `.tzx` | Both editions reach the player-selection menu through real-ROM bootstrap; 48K stops at its first multiload marker, while 128K completes and ends the tape cleanly |
 | 🟢 | Call Me Psycho (original) | `.tzx` | Tape ends in stock 48K and original 128K. Keyboard selection and `0` start gameplay in the opening brick room (`Call Me Psycho.tzx`). |
@@ -154,6 +157,8 @@ that every level, control path, or hardware edge case has been tested.
 | 🟢 | Herbert's Dummy Run | `.tzx` | 128K loading reaches the illustrated title and press-any-key prompt |
 | 🟢 | How to Be a Complete Bastard (128K TAP and TZX) | `.tap`, `.tzx` | Both images reach the control menu in 128K. The TZX automatically pauses near its end (`Bastard 128k.tap`) |
 | 🟢 | Hunchback | `.tzx` | 128K loading reaches the illustrated title. Space advances to the control menu |
+| 🟢 | The Hunt for Red October | `.tzx` | Stock 48K reaches tape end and the live submarine simulation. The mission clock advances and the instrument panel changes during input (`The Hunt For Red October.tzx`) |
+| 🟢 | The Ice Temple (Bubble Bus original) | `.tzx` | Stock 48K reaches tape end. Keyboard selection and `0` enter the temple with the character and fuel, mode and temperature HUD visible (`The Ice Temple (Bubble Bus, OR).tzx`) |
 | 🟢 | Hybrid | `.tzx` | Normal Load Tape reaches tape end and the control menu in stock 48K and original 128K. Enter starts the opening room and keyboard input moves the droid in both modes. |
 | 🟢 | Hydrofool (original and Rack-It) | `.tzx` | Both releases complete their mounted continuation, end the tape cleanly, and reach the control-selection menu |
 | 🟢 | Ikari Warriors | `.tzx` | Both the original and Encore releases load and run; transport stops after loading |
@@ -202,6 +207,7 @@ that every level, control path, or hardware edge case has been tested.
 | 🟢 | Navy SEALs (Ocean, 128K, sides A and B) | `.tzx` | Side A loads Mission 1 (The Harbour); side B loads Mission 2 (The Streets of Beirut). Both reach gameplay in 128K and end the tape. The two missions load independently: use Load Tape for side B, not Insert Tape and resume. There is no live handoff or following stage record to preserve |
 | 🟢 | Nifty Lifty (Currys) | `.tzx` | In both 48K and 128K, the native ROM starts at the next BASIC line after the saved autorun line number. Selecting a speed starts Level 1 |
 | 🟠 | The Fall Guy (original sides 1 and 2) | `.tzx` | Side 1 displays loading artwork; standalone Side 2 reaches the options screen in both modes. A side change was not tested. |
+| 🟠 | The Muncher | `.tzx` | Stock 48K reaches tape end and displays the Chewits loading artwork; the tested startup inputs did not reach the game. Original 128K reaches the control selector. Gameplay remains unverified (`The Muncher.tzx`) |
 | 🟢 | The Incredible Shrinking Fireman (Mastertronic) | `.tzx` | Stock 48K and original 128K reach the control menu. Choose keyboard with `2`, then press `S` to start; input changes the player position in the opening room. |
 | 🟢 | The Ninja Warriors (Dro Soft, side A) | `.tzx` | Cold-boots at normal tape speed and enters gameplay in both 48K and original 128K. In 128K, side A ends automatically |
 | 🟢 | The Ninja Warriors (Dro Soft, side B) | `.tzx` | On original 128K, complete Mission 1 from side A, then insert side B and press Play at `PRESS PLAY ON TAPE`. Mission 2 loads as part of the same session without `DATA ERROR`. Manually stop at `PRESS FIRE TO PLAY` to leave the next data record unread, then press Fire to continue. Verified with keyboard input only, without restoring a snapshot or skipping a mission |
@@ -227,6 +233,7 @@ that every level, control path, or hardware edge case has been tested.
 | 🟢 | Rick Dangerous (Kixx) | `.tzx` | Protected loading reaches the control-selection menu and remains stable |
 | 🟢 | Robocop 2 (Ocean original) | `.tzx` | Protected loading reaches the title screen and remains stable |
 | 🟢 | Robocop 3 (Ocean original, SpeedLock 7) | `.tzx` | Protected loading reaches active gameplay and remains stable |
+| 🟠 | The Rocky Horror Show (CRL original and Alternative, 48K and 128K) | `.tzx` | Each tape was checked in its named mode. All four reached the animated Time Warp title. Both 48K tapes and the Alternative 128K tape also reached the Brad/Janet selector. Mansion gameplay was not confirmed (`The Rocky Horror Show (CRL, OR) 48k.tzx`, `The Rocky Horror Show (CRL, OR) 128k.tzx`, `The Rocky Horror Show (Alternative) 48K.tzx`, `The Rocky Horror Show (Alternative) 128K.tzx`) |
 | 🟢 | Roller Coaster (Elite) | `.tzx` | End-of-load transition starts the game correctly |
 | 🟢 | Rotozlow | `.tap` | Loading reaches the demo-generation sequence and continues executing without an error |
 | 🟢 | Scuba Dive (Durell) | `.tzx` | Nonstandard leading tape structure mounts and loads correctly |
@@ -256,6 +263,7 @@ that every level, control path, or hardware edge case has been tested.
 | 🟢 | Strange Loop (Virgin original, Bug-Byte, and TAP) | `.tap`, `.tzx` | Both TZXs end cleanly in 48K at the start and control options. `STRANGEL.TAP` automatically pauses at the illustrated title; Space then `0` reaches the first room |
 | 🟢 | Street Hawk (Crash Subscribers Edition) | `.tzx` | In 48K, loading ends at the high-score and control-selection screen |
 | 🟢 | Stunt Bike Simulator (Silverbird original) | `.tzx` | Native ROM loading completes the protected handoff and ends the tape in 48K and original 128K. Press `N` at the title to start the playable Hang-glider Drop event |
+| 🟢 | Subsunk (Firebird original) | `.tzx` | Stock 48K reaches tape end. Enter dismisses the introduction and opens the wardroom at the interactive text prompt (`Subsunk (Firebird, OR).tzx`) |
 | 🟢 | Stunt Car Racer (Kixx and Micro Style, 48K and 128K) | `.tzx` | The four tapes end cleanly and reach the title in their named modes. Space opens key selection on both Micro Style editions |
 | 🟢 | Super Cars (GBH, side 1 and side 2) | `.tzx` | The sides boot independently: side 1 is the 128K edition and reaches the sales office after Fire. Side 2 is the 48K edition; acknowledge the stop prompt and manually resume at `LOADING TRACK 1` to reach the first race. Later track loads were not checked |
 | 🟢 | Superman: The Game (Firebird original) | `.tzx` | Normal Load Tape uses native ROM playback, shows the loading artwork, and ends cleanly in 48K and original 128K. Press `8` at the options menu to start; player movement in Metropolis was verified in both modes |
@@ -291,10 +299,20 @@ that every level, control path, or hardware edge case has been tested.
 | 🟢 | V (Ocean original) | `.tzx` | Native ROM loading completes, ends the tape cleanly, and reaches the control-selection menu |
 | 🟢 | Virus (Firebird original) | `.tzx` | Mounted protected loading completes, ends the tape cleanly, and reaches the title/input prompt |
 | 🟢 | Vixen (Martech original, sides 1 and 2) | `.tzx` | Both sides independently reach the control-selection menu and stop at their appropriate handoff boundaries |
+| 🟠 | Wake Me Up! (English v2.0) | `.tap` | The tape ends in stock 48K. Skipping the animated intro reaches the Options, Help and Play menu; playable movement was not confirmed (`WAKEMEUP ENG 2.0.tap`) |
 | 🟢 | Wanted! Monty Mole (Gremlin original) | `.tzx` | In 48K mode, the ROM-driven continuation completes, ends the tape cleanly, reaches the options menu, and enters gameplay |
 | 🟢 | WEC Le Mans (Imagine original, sides A and B) | `.tzx` | Protected loading reaches active racing in both machine modes. The 128K load consumes side A completely; in 48K mode, gameplay reaches the side-B request, the first side-B record stops at its explicit marker, and the later manual resume consumes the final record before the game reaches its high-score screen |
 | 🟢 | Where Time Stood Still | `.tap` | Reaches the control menu in 128K and reports tape end. Rewinding leaves the tape stopped at the first block without resetting the running game |
+| 🟢 | Wild West Hero (Timescape original) | `.tzx` | Stock 48K reaches tape end. Select keyboard, then one player, to reach the live arena (`Wild West Hero (Timescape, OR).tzx`) |
 | 🟢 | Willy's New Mansion: Special Edition | `.tap`, `.tzx` | Both formats reach the difficulty-selection menu and remain stable |
+| 🟢 | Wizball (Hit Squad and Ocean original) | `.tzx` | Both tapes stop at the recorded marker in stock 48K. Selecting Kempston and pressing Fire starts Level 1 and reaches the live playfield without resuming the tape (`Wizball (Hit Squad).tzx`, `Wizball (Ocean, OR).tzx`) |
+| 🟠 | Wizball (TAP) | `.tap` | Stock 48K reaches tape end and advances from the loading artwork to the options menu. Starting a playable round on this copy remains unverified (`wizball.tap`) |
+| 🟢 | Yabba Dabba Doo! (Bug-Byte and Quicksilva original) | `.tzx` | Both tapes reach End and enter the opening Flintstones playfield in stock 48K (`Yabba Dabba Doo! (Bug-Byte).tzx`, `Yabba Dabba Dooo! (Quicksilva, OR).tzx`) |
+| 🟢 | Yie Ar Kung-Fu (Hit Squad and Imagine original) | `.tzx` | Both tapes reach End in stock 48K. One-player start advances to the first fight against Buchu (`Yie Ar Kung - Fu (Hit Squad).tzx`, `Yie Ar Kung Fu (Imagine, OR).tzx`) |
+| 🟢 | Yie Ar Kung-Fu II (Imagine original) | `.tzx` | Stock 48K reaches tape end. Choose Kempston with `3`, wait for the player menu, then press `1` to reach Stage 1 fighting (`Yie Ar Kung Fu II (Imagine, OR).tzx`) |
+| 🟠 | Yogi Bear (Alternative and Piranha original) | `.tzx` | Both tapes end in stock 48K and display the animated control and credit panels. Gameplay was not confirmed (`Yogi Bear (Alternative).tzx`, `Yogi Bear (Piranha, OR).tzx`) |
+| 🟢 | Yogi Bear and Friends in the Greed Monster (Hi-Tec original) | `.tzx` | Stock 48K stops automatically at the control menu. Kempston selection starts the treasure hunt and the in-game timer advances without resuming the tape (`Yogi Bear And Friends - In The Greed Monster (Hi-Tec, OR).tzx`) |
+| 🟠 | Yogi's Great Escape (Hi-Tec original, sides 1 and 2) | `.tzx` | Stock 48K finishes Side 1. Select Continue, change to Side 2 at the `PRESS PLAY ON THE TAPE` prompt, then play without resetting. Side 2 reaches its recorded marker and the Jellystone Park introduction. Movement after the introduction remains unverified (`Yogi's Great Escape (Hi-Tec, OR) s1.tzx`, `Yogi's Great Escape (Hi-Tec, OR) s2.tzx`) |
 | 🟢 | Zynaps (original, Erbe, Erbe Serie Leyenda, and TAP) | `.tap`, `.tzx` | In 48K, all four copies enter gameplay. The three TZX tapes end cleanly; the TAP automatically stops at the game handoff |
 | 🟢 | Zzoom (Big Box, sides 1 and 2, and TAP) | `.tap`, `.tzx` | In 48K, all four copies complete fast loading and enter gameplay; Side 2 also loads directly without a side swap |
 
@@ -352,6 +370,10 @@ that every level, control path, or hardware edge case has been tested.
 | 🟠 | Blue Thunder (48K snapshots) | `.sna` | Both restore to the mission and control screen; keyboard selection did not establish gameplay (`Blue Thunder-2.sna`, `Blue Thunder.sna`) |
 | 🟠 | Bobby Bearing | `.sna` | In stock 48K, the snapshot advances to the `EXTRA KEYS` screen, rather than the animated selector reached from tape. Tested input, including the tape's `0` start key, did not reach gameplay. Fuse shows the same screen. Use the verified tape for gameplay (`bobby.sna`) |
 | 🟢 | Bobsleigh | `.sna` | Stock 48K accepts event selection and reaches the first-person sled view and timed race results (`bobslgh.sna`) |
+| 🟢 | The Boggit (Part 1) | `.sna` | Stock 48K advances from the credits to Bimbo's opening room and its command prompt (`boggit-1.sna`) |
+| 🟠 | The Boggit (Parts 2 and 3) | `.z80` | Both snapshots reach their saved-data prompts. Restoring a position saved in the previous part was not tested (`boggit-2.z80`, `boggit-3.z80`) |
+| 🟢 | Bored of the Rings (Part 1) | `.sna` | The snapshot reaches Fordo's opening party field. A direction command produces an in-game response and returns to the parser (`bored of the rings-1.sna`) |
+| 🟠 | Bored of the Rings (Parts 2 and 3) | `.sna` | Both snapshots restore to a password prompt. The correct prior-part passwords and gameplay were not tested (`bored of the rings-2.sna`, `bored of the rings-3.sna`) |
 | 🟢 | Candy | `.z80` | Snapshot reaches the illustrated title screen and remains stable (`CANDY.Z80`) |
 | 🟢 | Captain America Defies the Doom Tube | `.z80` | Snapshot reaches the complete title screen and remains stable |
 | 🟢 | Captain Blood | `.z80` | Snapshot reaches the controller-selection menu and remains stable for 2,000 frames (`Captain Blood.z80`) |
@@ -452,6 +474,7 @@ that every level, control path, or hardware edge case has been tested.
 | 🟢 | Target Renegade (Hit Squad filenames) | `.sna`, `.z80` | Both 128K snapshots reach the title/high-score screen and remain stable; the converted SNA also passes exact representable-state round-trip validation; menu-level checks confirm Sinclair 1 responds to keys 1-5 and Sinclair 2 to keys 6-0 |
 | 🟢 | Robocop | `.z80` | 128K snapshot loads and executes (`Robocop_1988_Ocean_a_128K.z80`) |
 | 🟢 | Robocop 3 | `.z80` | Snapshot reaches active gameplay and remains stable |
+| 🟠 | The Rocky Horror Show | `.sna` | The stock 48K snapshot advances from the Time Warp sequence to the Brad/Janet selector. Mansion gameplay was not confirmed (`rockyhs.sna`) |
 | 🟢 | Rockford | `.sna` | Snapshot reaches the control menu and remains stable |
 | 🟢 | Roller Coaster | `.sna` | Snapshot reaches the title/start screen and remains stable |
 | 🟢 | Sabrina | `.sna` | Snapshot reaches the illustrated title screen and remains stable |
@@ -483,8 +506,14 @@ that every level, control path, or hardware edge case has been tested.
 | 🟢 | Vixen | `.sna` | Snapshot reaches the control-selection menu and remains stable for 2,000 frames (`vixen.sna`) |
 | 🟢 | Wanted! Monty Mole | `.sna` | Snapshot reaches the complete title screen and remains stable |
 | 🟢 | Who Dares Wins | `.sna` | Snapshot reaches active gameplay and remains stable (`who_dare.sna`) |
+| 🟢 | Wild West Hero | `.sna` | Stock 48K accepts keyboard and one-player selection and reaches the live arena (`wild.sna`) |
+| 🟠 | Wild West Hero | `.z80` | Restores to the title and player-selection screen; a playable round was not confirmed (`wildwest.z80`) |
+| 🟢 | Wizball | `.z80` | Restores to the options screen; selecting Kempston and pressing Fire reaches the in-game playfield (`wizball.z80`) |
 | 🟢 | Xenon | `.z80` | Snapshot reaches the control-selection screen and remains stable |
 | 🟢 | Xevious | `.sna` | Snapshot reaches the high-score/title screen and remains stable |
+| 🟢 | Yie Ar Kung-Fu | `.sna` | Stock 48K one-player start reaches the Buchu fight (`yie-ar.sna`) |
+| 🟢 | Yie Ar Kung-Fu II | `.sna` | Stock 48K accepts controller and player selection and reaches the first fight (`yie-ar-2.sna`) |
+| 🟠 | Yogi Bear | `.z80` | Restores to the animated title and control selector. Gameplay remains unverified (`Yogi Bear.z80`) |
 
 ## Demos And Music
 
@@ -537,6 +566,7 @@ that every level, control path, or hardware edge case has been tested.
 | 🟢 | Auf Wiedersehen Monty | `.rzx` | Replay loads and runs through the RZX input path (`aufmonty.rzx`) |
 | 🟢 | Call Me Psycho | `.rzx` | The unmodified recording selects the stock 48K ROM, consumes the exact recorded inputs in all 22,195 playable frames, and ends cleanly after skipping the empty trailing entry. The final Spectrum screen matches SkoolKit's independent replay (`Call Me Psycho.rzx`). |
 | 🟢 | Chuckie Egg (long replay) | `.rzx` | Replay ran through Level 20 and reached 203,860 points at 62,000 frames. The remaining recording was not played through (`Chuckie Egg (≥4hrs).rzx`) |
+| 🟠 | Wake Me Up! (English v2.0) | `.rzx` | Playback reaches an active gameplay scene at 60,000 frames. The recording was still running at that checkpoint; its ending was not checked (`wakemeup.rzx`) |
 
 ## Recording New Results
 
