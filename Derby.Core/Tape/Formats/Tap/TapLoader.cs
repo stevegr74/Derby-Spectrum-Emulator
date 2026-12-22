@@ -1688,9 +1688,7 @@ namespace Derby.Tape
                     "The Spectrum 128 ROM did not initialize its paging workspace.");
             }
 
-            // Allow the menu to settle on its default Tape Loader entry before
-            // mounting. Starting playback here preserves the complete tape while
-            // avoiding consumption during ROM startup.
+            // Allow the menu to settle on its default Tape Loader entry.
             for (int frame = 0; frame < 30; frame++)
                 machine.ExecuteTimeSlice(machine.FrameTStates);
 
@@ -1703,27 +1701,38 @@ namespace Derby.Tape
                 loadableTimingDivisor: loadableTimingDivisor,
                 initialEarLevelHigh: initialEarLevelHigh,
                 allowRomLoadTraps: false);
-            machine.MountTape(tape);
-
-            machine.SetKey(6, 0, true);
-            for (int frame = 0; frame < 10; frame++)
-                machine.ExecuteTimeSlice(machine.FrameTStates);
-            machine.SetKey(6, 0, false);
-
             bool enteredTapeLoader = false;
-            for (int frame = 0; frame < 100; frame++)
+            var previousBeforeInstruction = machine.Cpu.BeforeInstruction;
+            machine.Cpu.BeforeInstruction = cpu =>
             {
-                machine.ExecuteTimeSlice(machine.FrameTStates);
-                if (machine.CurrentRomBank == 1 &&
-                    machine.PagedRamBank == 0 &&
-                    (machine.PeekMemory(FlagsSystemVariableAddress) & 0x10) != 0)
-                {
-                    enteredTapeLoader = true;
-                    break;
-                }
-            }
+                if (previousBeforeInstruction?.Invoke(cpu) == true)
+                    return true;
 
-            machine.ClearKeyboard();
+                // Start playback at LD_BYTES, not while the menu is still
+                // handling Enter, so the ROM receives the whole pilot.
+                if (!enteredTapeLoader && cpu.Regs.PC == 0x0556 &&
+                    machine.CurrentRomBank == 1 && machine.PagedRamBank == 0)
+                {
+                    machine.MountTape(tape);
+                    enteredTapeLoader = true;
+                }
+                return false;
+            };
+            try
+            {
+                machine.SetKey(6, 0, true);
+                for (int frame = 0; frame < 10; frame++)
+                    machine.ExecuteTimeSlice(machine.FrameTStates);
+                machine.SetKey(6, 0, false);
+
+                for (int frame = 0; frame < 100 && !enteredTapeLoader; frame++)
+                    machine.ExecuteTimeSlice(machine.FrameTStates);
+            }
+            finally
+            {
+                machine.Cpu.BeforeInstruction = previousBeforeInstruction;
+                machine.ClearKeyboard();
+            }
             if (!enteredTapeLoader)
                 throw new InvalidOperationException("The Spectrum 128 ROM did not enter its Tape Loader.");
             if (allowRomLoadTraps)
