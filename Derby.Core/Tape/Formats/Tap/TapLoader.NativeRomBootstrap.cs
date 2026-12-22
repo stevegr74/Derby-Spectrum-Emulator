@@ -327,7 +327,8 @@ namespace Derby.Tape
             bool initialEarLevelHigh,
             bool use48Basic = false,
             bool loadCode = false,
-            bool allowRomLoadTraps = false)
+            bool allowRomLoadTraps = false,
+            bool startAtRomRead = false)
         {
             bool use128kMode = Use128kTapeLoadMode(machine);
             // Some tapes restore a 48 BASIC workspace without requiring 48K hardware.
@@ -339,7 +340,8 @@ namespace Derby.Tape
                     nonRomTimingDivisor,
                     loadableTimingDivisor,
                     initialEarLevelHigh,
-                    allowRomLoadTraps)
+                    allowRomLoadTraps,
+                    startAtRomRead)
                 : StartNative48BasicTapeLoader(
                     machine,
                     displayName,

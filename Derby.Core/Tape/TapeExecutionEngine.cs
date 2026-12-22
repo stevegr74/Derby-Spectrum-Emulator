@@ -93,7 +93,8 @@ namespace Derby.Tape
                                 (plan.ReasonCode == TapeLoadPlanReason.LineZeroContinuationRequiresNativeLoad &&
                                  TapLoader.LineZeroContinuationCallsFixedBasicWorkspace(blocks)),
                             loadCode: plan.ReasonCode == TapeLoadPlanReason.LeadingCodeRequiresNativeLoad,
-                            allowRomLoadTraps: allowNativeRomTraps)
+                            allowRomLoadTraps: allowNativeRomTraps,
+                            startAtRomRead: plan.ReasonCode == TapeLoadPlanReason.ProtectedMachineCodeHandoffRequiresNativeLoad)
                         : requiresNative128Basic
                         ? TapLoader.StartNative128kRomTapeLoader(
                             machine,
