@@ -1670,7 +1670,8 @@ namespace Derby.Tape
             int nonRomTimingDivisor,
             int loadableTimingDivisor,
             bool initialEarLevelHigh,
-            bool allowRomLoadTraps = false)
+            bool allowRomLoadTraps = false,
+            bool startAtRomRead = false)
         {
             machine.Reset(SpectrumMachineModel.Spectrum128K);
 
@@ -1703,21 +1704,27 @@ namespace Derby.Tape
                 allowRomLoadTraps: false);
             bool enteredTapeLoader = false;
             var previousBeforeInstruction = machine.Cpu.BeforeInstruction;
-            machine.Cpu.BeforeInstruction = cpu =>
+            if (startAtRomRead)
             {
-                if (previousBeforeInstruction?.Invoke(cpu) == true)
-                    return true;
-
-                // Start playback at LD_BYTES, not while the menu is still
-                // handling Enter, so the ROM receives the whole pilot.
-                if (!enteredTapeLoader && cpu.Regs.PC == 0x0556 &&
-                    machine.CurrentRomBank == 1 && machine.PagedRamBank == 0)
+                machine.Cpu.BeforeInstruction = cpu =>
                 {
-                    machine.MountTape(tape);
-                    enteredTapeLoader = true;
-                }
-                return false;
-            };
+                    if (previousBeforeInstruction?.Invoke(cpu) == true)
+                        return true;
+
+                    // A timing-sensitive handoff needs the full pilot from LD_BYTES.
+                    if (!enteredTapeLoader && cpu.Regs.PC == 0x0556 &&
+                        machine.CurrentRomBank == 1 && machine.PagedRamBank == 0)
+                    {
+                        machine.MountTape(tape);
+                        enteredTapeLoader = true;
+                    }
+                    return false;
+                };
+            }
+            else
+            {
+                machine.MountTape(tape);
+            }
             try
             {
                 machine.SetKey(6, 0, true);
@@ -1726,7 +1733,12 @@ namespace Derby.Tape
                 machine.SetKey(6, 0, false);
 
                 for (int frame = 0; frame < 100 && !enteredTapeLoader; frame++)
+                {
                     machine.ExecuteTimeSlice(machine.FrameTStates);
+                    if (!startAtRomRead)
+                        enteredTapeLoader = machine.CurrentRomBank == 1 && machine.PagedRamBank == 0 &&
+                            (machine.PeekMemory(FlagsSystemVariableAddress) & 0x10) != 0;
+                }
             }
             finally
             {

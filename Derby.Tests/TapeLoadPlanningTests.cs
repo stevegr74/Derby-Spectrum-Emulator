@@ -328,7 +328,20 @@ namespace Derby.Tests
 
             TapeLoadPlan plan = TapeLoadPlanner.Create(machine, blocks);
             Assert.Equal(TapeLoadPlanReason.CodeLoadOverlapsBootstrapStack, plan.ReasonCode);
+            bool? tapeMountedAtFirstRead = null;
+            if (model == SpectrumMachineModel.Spectrum128K)
+            {
+                var beforeInstruction = machine.Cpu.BeforeInstruction;
+                machine.Cpu.BeforeInstruction = cpu =>
+                {
+                    if (cpu.Regs.PC == 0x0556 && machine.CurrentRomBank == 1 && machine.PagedRamBank == 0)
+                        tapeMountedAtFirstRead ??= machine.HasMountedTape;
+                    return beforeInstruction?.Invoke(cpu) == true;
+                };
+            }
             TapLoader.ExecutePlan(machine, "high-code.tap", blocks, plan);
+            if (model == SpectrumMachineModel.Spectrum128K)
+                Assert.True(tapeMountedAtFirstRead);
             for (int frame = 0; frame < 3200 && machine.PeekMemory(0x9000) != 0xA5; frame++)
                 machine.ExecuteFrame();
             Assert.Equal((byte)0xA5, machine.PeekMemory(0x9000));
