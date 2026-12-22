@@ -432,6 +432,11 @@ section or bookmark if needed, then press **Play tape** or `F5`. If DERBY cannot
 find the saved file, locate a copy with identical contents; a different image
 is rejected without changing the current tape.
 
+Pairing is optional. Without it, select **Choose tape...**, pick the other
+file, and choose **Change tape** rather than **Start new game**. Both ways
+leave the new tape stopped and preserve the running game. A saved pairing
+only skips the file picker; it does not decide when to switch or start playing.
+
 ### If A Multi-load Fails
 
 1. Confirm the correct 48K/128K model was selected before mounting.
