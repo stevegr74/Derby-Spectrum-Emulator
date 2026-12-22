@@ -172,11 +172,11 @@ time without changing its pixels or appearance.
 
 ### Windows Frame Pacing
 
-The Windows frontend redraws as emulated frames complete. During normal-speed
-emulation on the primary monitor, DERBY can align redraws to the Windows
-compositor when it reports a suitable refresh rate, roughly 72 Hz or higher.
-This works with every Spectrum model, display size, filter and palette. It does
-not change the Spectrum's frame rate or blend successive frames.
+The Windows frontend redraws as emulated frames complete. When DirectX
+presentation is available, DERBY submits the finished picture directly to a
+display queue. If the queue is busy, DERBY holds that picture intact until
+it can be submitted. No setting is needed. This does not change the Spectrum's
+frame rate or blend successive frames.
 
 The emulation clock is independent of the monitor refresh rate. At normal
 speed, a stock PAL 48K Spectrum produces about 50.08 emulated frames per second
@@ -184,9 +184,10 @@ whether the monitor runs at 100 Hz, 144 Hz, or another rate. The host accounts
 for instruction cycles that spill into the next scheduler tick rather than
 letting them speed up the emulation.
 
-On a secondary monitor, at 60 Hz, or when compositor timing is unavailable,
-DERBY still redraws on completed frames without aligning them to the compositor.
-Turbo tape loading also bypasses compositor pacing and limits display updates.
+If DirectX presentation is unavailable, DERBY uses WinForms painting. That
+fallback can align redraws to the compositor at normal speed on the primary
+monitor when suitable timing is available, typically at 72 Hz or above.
+Turbo tape loading limits display updates on either path.
 Windows refresh timing can still make individual frames stay visible for
 different lengths of time. A steady FPS reading does not mean every frame was
 visible for the same duration. This is more noticeable on Gigascreen images
