@@ -327,7 +327,7 @@ only supported 48K and original 128K state.
 
 ### RZX Recordings
 
-Press `F9` and choose an `.rzx` recording. The same picker shows snapshots and recordings by default, with separate filters for each. Embedded SNA, Z80, and SZX start snapshots are supported; when a recording contains later checkpoint snapshots, the last snapshot before recorded input begins is used as the initial state. Recorded input has priority over live joystick port input so replay remains deterministic. Quick State also preserves the replay position.
+Press `F9` and choose an `.rzx` recording. The same picker shows snapshots and recordings by default, with separate filters for each. Embedded SNA, Z80, and SZX start snapshots are supported; when a recording contains later checkpoint snapshots, the last snapshot before recorded input begins is used as the initial state. A 48K recording uses the stock 48K ROM, even when opened from a 128K machine. Recorded input has priority over live joystick port input so replay remains deterministic. Quick State also preserves the replay position.
 
 ## Chapter 6 - Tapes and Disks
 

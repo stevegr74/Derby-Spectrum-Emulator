@@ -12,7 +12,18 @@ namespace Derby
         private const byte SnapshotBlockId = 0x30;
         private const byte InputRecordingBlockId = 0x80;
 
-        public static void Load(SpectrumMachine machine, string path)
+        public static void Load(SpectrumMachine machine, string path) =>
+            LoadCore(machine, path, create48KMachine: null);
+
+        public static SpectrumMachine LoadDesktop(
+            SpectrumMachine machine, string path, Func<SpectrumMachine> create48KMachine)
+        {
+            ArgumentNullException.ThrowIfNull(create48KMachine);
+            return LoadCore(machine, path, create48KMachine);
+        }
+
+        private static SpectrumMachine LoadCore(
+            SpectrumMachine machine, string path, Func<SpectrumMachine>? create48KMachine)
         {
             if (machine == null)
                 throw new ArgumentNullException(nameof(machine));
@@ -58,11 +69,27 @@ namespace Derby
 
             if (snapshotData == null || string.IsNullOrWhiteSpace(snapshotExtension))
                 throw new InvalidOperationException("The .rzx file does not contain an embedded snapshot block.");
+
+            // Some recorders append an empty entry when recording stops.
+            // It has no emulated time or input, so it must not raise an interrupt.
+            while (frames.Count != 0 && frames[^1] is
+                { InstructionFetchCount: 0, IsRepeatedFrame: false, InputBytes.Length: 0 })
+                frames.RemoveAt(frames.Count - 1);
+
             if (frames.Count == 0)
                 throw new InvalidOperationException("The .rzx file does not contain any input recording frames.");
 
             LoadEmbeddedSnapshot(machine, snapshotExtension, snapshotData);
+            if (create48KMachine != null &&
+                machine.MachineModel == SpectrumMachineModel.Spectrum48K &&
+                machine.RomSet.Model != SpectrumMachineModel.Spectrum48K)
+            {
+                machine = create48KMachine();
+                LoadEmbeddedSnapshot(machine, snapshotExtension, snapshotData);
+            }
+
             machine.AttachRzxPlayback(new RzxPlaybackSession(Path.GetFileName(path), frames));
+            return machine;
         }
 
         private static void ParseSnapshotBlock(byte[] data, int offset, int blockLength, out byte[] snapshotData, out string snapshotExtension)
