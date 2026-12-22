@@ -221,6 +221,35 @@ namespace Derby.Tests
             Assert.Equal(model, machine.MachineModel);
         }
 
+        [Fact]
+        public void ProtectedMachineCodeHandoff_UsesNativeStackForOverlappingCodeRecord()
+        {
+            var machine = new SpectrumMachine(Path.Combine(AppContext.BaseDirectory, "ROMs"));
+            machine.Reset(SpectrumMachineModel.Spectrum128K);
+            byte[] program = BuildBasicProgram(BuildBasicLine(10,
+                Token(253), Ascii("49999"), NumberMarker(49999), Ascii(":"),
+                Token(239), Ascii("\"\""), Token(175), Ascii(":"),
+                Token(249), Token(192), Ascii("65360"), NumberMarker(65360)));
+            byte[] code = [0x3E, 0xA5, 0x32, 0x00, 0x90, 0xC9, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+            var blocks = new List<TapeBlock>(TapLoader.ParseBlocks(BuildTap(
+                BuildHeaderBlock(0, "BOOT", (ushort)program.Length, 10, (ushort)program.Length),
+                BuildDataBlock(program),
+                BuildHeaderBlock(3, "ENGINE", (ushort)code.Length, 0xFF50, 0),
+                BuildDataBlock(code))))
+            {
+                TapeBlock.CreatePureTone(2165, 500),
+                TapeBlock.CreateByteStreamData([0xA0, 0x01], 856, 1712, 8, 0)
+            };
+
+            TapeLoadPlan plan = TapeLoadPlanner.Create(machine, blocks);
+            Assert.Equal(TapeLoadPlanReason.CodeLoadOverlapsBootstrapStack, plan.ReasonCode);
+            TapLoader.ExecutePlan(machine, "stack-overlap.tzx", blocks, plan);
+            for (int frame = 0; frame < 1800 && machine.PeekMemory(0x9000) != 0xA5; frame++)
+                machine.ExecuteFrame();
+
+            Assert.Equal((byte)0xA5, machine.PeekMemory(0x9000));
+        }
+
         [Theory]
         [InlineData(SpectrumMachineModel.Spectrum48K, 0xC000, true)]
         [InlineData(SpectrumMachineModel.Spectrum128K, 0xC000, true)]
