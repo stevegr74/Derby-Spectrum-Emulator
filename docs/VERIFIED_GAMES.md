@@ -27,12 +27,18 @@ that every level, control path, or hardware edge case has been tested.
 | 🟢 | Arkanoid II (Speedlock 4, 48K and 128K) | `.tzx` | Each edition completes protected loading in its matching model (stock 48K or original 128K). The tape ends automatically and stays ended through the high-score screen and into Round 1, where the paddle responds to keyboard input |
 | 🟢 | Athena (Imagine, 48K and 128K) | `.tzx` | Both protected editions complete pulse loading, stop at their final markers, and reach the stable title screen; loader synchronization holds remain internal rather than appearing as transport pauses |
 | 🟢 | Back to Skool (Alternative and Microsphere original) | `.tzx` | Both releases complete native ROM loading, end the tape cleanly, and reach their active demonstration screens |
+| 🟢 | Basket Master (Imagine) | `.tzx` | Stock 48K stops at the recorded marker. Player selection starts a timed one-player basketball match; the CPU scores and the clock advances (`Basket Master (Imagine).tzx`) |
 | 🟢 | Batman | `.tzx` | Chained BASIC and protected loading complete; game runs |
 | 🟢 | Batman: The Caped Crusader: A Bird in the Hand | `.tap` | In stock 48K and original 128K, press Enter when the tape stops on the loading artwork. The final record resumes automatically and the tape reaches End. Select keyboard with `1` to enter the Batcave; movement works in both modes (`Batman - A Bird in the Hand.tap`). |
 | 🟢 | Batman: The Caped Crusader: A Fete Worse Than Death | `.tap` | Tape ends cleanly in stock 48K and original 128K. Keyboard selection starts gameplay in the opening cave (`Batman - A Fete Worse than Death!.tap`) |
+| 🟢 | Beach-Head (Americana and US Gold original) | `.tzx` | Both reach the main menu and start the one-player fleet map in stock 48K after name entry. The Americana release stops automatically; the US Gold original ends its tape (`Beach Head (Americana).tzx`, `Beach-Head (US Gold, OR).tzx`) |
+| 🟠 | Beach-Head II (Americana, sides 1 and 2) | `.tzx` | Side 1 reaches tape end and the stock 48K main menu, which responds to control and player selection. Side 2 alone loads a CODE record and returns to BASIC. Gameplay and the in-session side change were not confirmed (`Beach Head II (Americana) s1.tzx`, `Beach Head II (Americana) s2.tzx`) |
 | 🟢 | Bear Grud | `.tap` | Loading reaches the control-selection menu and remains stable through an extended execution soak |
+| 🟢 | Big Ben Strikes Again (original) | `.tzx` | Stock 48K reaches tape end. Press `1` at the main menu to enter the opening platform stage with active hazards (`Big Ben Strikes Again (orig. release).tzx`) |
+| 🟢 | Black Lamp (Bleepload) | `.tzx` | Stock 48K stops automatically after the initial load and starts the opening timbered room, with enemy and player activity while the tape is stopped (`Black Lamp [Bleepload].tzx`) |
 | 🟢 | Blade Runner (CRL TZX) | `.tzx` | In stock 48K and original 128K, the tape ends before the unskippable beeper intro finishes. The loading artwork stays up for about 74 seconds at normal speed before the control prompt. Choose `N` to keep the default keys, then use `0` for Fire and `5`–`8` to fly the skimmer on the live city map (`Blade Runner.tzx`) |
 | 🟢 | Blade Runner (TAP) | `.tap` | In stock 48K and original 128K, press a key after tape end to leave the illustrated screen and open the control prompt. Default keys move the skimmer on the live city map, and redefining the five controls also works (`BLADERUN.TAP`) |
+| 🟠 | Blood Brothers | `.tzx` | Stock 48K stops at the recorded marker and shows the three-module load menu. Loading a selected module and gameplay remain unverified (`Blood Brothers.tzx`) |
 | 🟢 | Blue Thunder (Encore) | `.tzx` | Tape reaches end in stock 48K and original 128K. Selecting Kempston with `2` and pressing Fire starts Mission 1. The helicopter lifts off the carrier and responds to altitude control (`Blue Thunder (Encore).tzx`). |
 | 🟢 | Blue Thunder (Richard Wilcox original) | `.tzx` | Tape reaches end in stock 48K and original 128K. Selecting Kempston with `2` and pressing Fire starts Mission 1. The helicopter lifts off the carrier and responds to altitude control (`Blue Thunder (Richard Wilcox, OR).tzx`). |
 | 🟢 | BMX Racers (Mastertronic original) | `.tzx` | Normal loading uses the ROM for the CODE transfer that overlaps BASIC workspace. In stock 48K and original 128K the tape ends at the instructions, keyboard input starts the race, and the game records a score (`BMX Racers (Mastertronic, OR).tzx`) |
@@ -40,9 +46,16 @@ that every level, control path, or hardware edge case has been tested.
 | 🟠 | Bobsleigh (Byte Back) | `.tzx` | In stock 48K and original 128K, uninterrupted playback misses the final record's pilot while the game draws the control selector. With the selector visible and the final record still playing, stop the tape, seek back to the start of that record, and play again. Both modes then reach tape end and run a timed Breuil-Cervinia race through the in-game crash report (`Bobsleigh (Byte Back).tzx`) |
 | 🟠 | Bobsleigh (Digital Integration) | `.tzx` | 48K reaches the security-code screen at tape end. Original 128K stalls in the loader; racing not verified on this tape (`Bobsleigh (Digital Integration).tzx`) |
 | 🟠 | The Boggit (CRL, sides 1 and 2) | `.tzx` | Both sides reach the illustrated title and stop at a recorded marker in stock 48K. The continuation and saved-position handoff remain unverified (`The Boggit - Side 1.tzx`, `The Boggit - Side 2.tzx`) |
+| 🟢 | Bomb Jack (Encore and Elite) | `.tzx` | Both tapes end in stock 48K. One-player start reaches the first bomb-collection stage with the pyramid backdrop (`Bomb Jack (Encore).tzx`, `Bomb Jack.tzx`) |
+| 🟢 | Bomb Jack II (Encore) | `.tzx` | Stock 48K reaches tape end and starts the first playable platform screen in one-player mode (`Bomb Jack 2 (Encore).tzx`) |
 | 🟢 | Bored of the Rings (Silversoft, Side A) | `.tzx` | In stock 48K and original 128K, Part 1 stops on the loading artwork at the first recorded marker. Press Enter to continue without resuming the tape. The opening text matches the Part 1 snapshot, and commands advance Fordo from the party tent to the road with Part 2 still unread. Part 2 was not tested (`Bored Of The Rings (Silversoft) Side A.tzx`) |
 | 🟠 | Bored of the Rings (Silversoft, Side B) | `.tzx` | Normal Load Tape leaves the tape mounted and stopped at the stock 48K BASIC screen. Part 3 loading and the password handoff from Side A remain unverified (`Bored Of The Rings (Silversoft) Side B.tzx`) |
 | 🟢 | Booze Up | `.tzx` | Interactive BASIC loading remains under real-ROM control, reaches the loaded program, and detects the terminal tape state correctly |
+| 🟢 | Bruce Lee (Americana Speedlock 2, US Gold Speedlock 1, and TAP) | `.tap`, `.tzx` | All three tapes end in stock 48K and reach the opening room after Enter at the options screen. The original and Americana tapes respond to keyboard movement in the room (`Bruce Lee (US Gold, Speedlock 1).tzx`, `Bruce Lee (Americana, Speedlock 2).tzx`, `Bruce Lee.tap`) |
+| 🟢 | Bubble Bobble (Hit Squad) | `.tzx` | Stock 48K reaches tape end, accepts control selection, and starts one-player Round 1 (`Bubble Bobble (Hit Squad).tzx`) |
+| 🟢 | Buck Rogers: Planet of Zoom | `.tap`, `.tzx` | Both tapes reach tape end in stock 48K. The control menu advances to the first timed flight with gates and the cockpit HUD (`Buck Rogers - Planet Of Zoom.tap`, `Buck Rogers - Planet Of Zoom.tzx`) |
+| 🟢 | Bugsy (CRL original, Side 1) | `.tzx` | Stock 48K reaches tape end and plays the introduction. Accept the scripted retry prompt to start; `I` returns the starting inventory. The `(1)` file is byte-identical (`Bugsy (CRL, OR) s1.tzx`, `Bugsy (CRL, OR) s1 (1).tzx`) |
+| 🟢 | Bugsy (CRL original, Side 2) | `.tzx` | Stock 48K reaches tape end and accepts the Part 2 password, opening the hotel room. The password was not earned through a complete Side 1 playthrough. The `(1)` file is byte-identical (`Bugsy (CRL, OR) s2.tzx`, `Bugsy (CRL, OR) s2 (1).tzx`) |
 | 🟢 | Cabal | `.tzx` | Both editions reach the player-selection menu through real-ROM bootstrap; 48K stops at its first multiload marker, while 128K completes and ends the tape cleanly |
 | 🟢 | Call Me Psycho (original) | `.tzx` | Tape ends in stock 48K and original 128K. Keyboard selection and `0` start gameplay in the opening brick room (`Call Me Psycho.tzx`). |
 | 🟢 | Call Me Psycho (alternate TAP) | `.tap` | Tape reaches End in stock 48K and original 128K. Space opens the control menu; select keyboard with `1` and start with `0`. Left and right movement work in the opening brick room in both modes (`CALPSY.TAP`). |
@@ -90,6 +103,7 @@ that every level, control path, or hardware edge case has been tested.
 | 🟠 | Dark Castle (TAP) | `.tap` | Stock 48K loads normally. Windows **Instant tape loading** reaches the title without a seek; first-room gameplay verified in both 48K and original 128K with the tape at end. With instant loading off, original 128K misses the final record's pilot during continuous playback; seek to the start of that record and play it again without resetting (`Dark Castle.tap`). |
 | 🟢 | Dark Fusion | `.tap` | Select keyboard with `4` and start with `6`. Both models enter the opening stage; 48K stops automatically after loading and original 128K reaches tape end (`Dark Fusion.tap`). |
 | 🟢 | Dark Sceptre (Firebird original) | `.tzx` | Stock 48K and original 128K reach tape end. Select keyboard and Play to reach the first-day scene and Orders display (`Dark Sceptre (Firebird, OR).tzx`). |
+| 🟢 | Bubble Bobble (Firebird original) | `.dsk` | The +3 Loader boots from read-only drive A:. Control and player selection start Round 1 (`Bubble Bobble (Firebird, OR).dsk`) |
 | 🟢 | Dark Side (original release) | `.tzx` | Tape ends in stock 48K. Keyboard controls start the Regulus mission and change the player's position and heading (`Dark Side (orig. release).tzx`) |
 | 🟢 | Dark Star (Design Design original) | `.tzx` | In stock 48K and original 128K, the first recorded stop is preserved. Starting from the title advances to the cockpit without resuming the tape. Later records were not tested (`Dark Star (Design Design, OR).tzx`). |
 | 🟢 | Dark Star (Firebird) | `.tzx` | Tape ends and the title commands start the cockpit sequence in stock 48K and original 128K (`Dark Star (Firebird).tzx`). |
@@ -147,6 +161,8 @@ that every level, control path, or hardware edge case has been tested.
 | 🟢 | Gremlins 2: The New Batch (Elite) | `.tzx` | Stock 48K and original 128K reach Level 1 with responsive keyboard controls. Start the game, resume the tape once at the tape prompt, then press Fire when the level is ready. The deck stops at the next recorded marker before reading Level 2. |
 | 🟢 | Gremlins: The Adventure | `.tzx` | Stock 48K and original 128K reach the bedroom. At the adventure prompt, enter `GO DOWN` to reach the living room and continue the game. |
 | 🟢 | Gutz | `.tzx` | Tape reaches end in stock 48K and original 128K. Starting from the menu enters the first cavern, where keyboard input moves the player and scrolls the playfield. |
+| 🔴 | Gryzor (128K tape) | `.tzx` | Normal Load Tape in original 128K drops to `C Nonsense in BASIC, 10:5` while transport is still playing. No gameplay reached (`Gryzor - 128k.tzx`) |
+| 🟢 | Gryzor (48K tape) | `.tzx` | Stock 48K stops at the first marker. Dismiss `STOP THE TAPE / PRESS ANY KEY`, select keyboard and start. The first jungle stage plays with the tape stopped; later records were not tested (`Gryzor - 48k.tzx`) |
 | 🟢 | Head Over Heels | `.tap` | Loading reaches the complete illustrated title screen and remains stable |
 | 🟢 | Glider Rider (Bug-Byte and Quicksilva original) | `.tzx` | The Bug-Byte release reaches its complete title screen in 48K mode; the Quicksilva 128K release completes native ROM pulse loading, reaches its control menu, accepts Kempston selection, and enters gameplay |
 | 🟢 | Harrier Attack | `.tzx` | Standard loading completes and reaches the illustrated skill-selection screen |
@@ -155,7 +171,7 @@ that every level, control path, or hardware edge case has been tested.
 | 🟢 | Heavy on the Magick (Gargoyle original) | `.tzx` | 128K loading reaches the same introductory advice screen as the snapshots |
 | 🟢 | Heavy on the Magick (Rebound) | `.tzx` | Native loading ends the tape in 48K and 128K. Space advances to the menu showing Axil's stats |
 | 🟢 | Herbert's Dummy Run | `.tzx` | 128K loading reaches the illustrated title and press-any-key prompt |
-| 🟢 | How to Be a Complete Bastard (128K TAP and TZX) | `.tap`, `.tzx` | Both images reach the control menu in 128K. The TZX automatically pauses near its end (`Bastard 128k.tap`) |
+| 🟢 | How to Be a Complete Bastard (128K TAP and TZX) | `.tap`, `.tzx` | The TAP reaches tape end in original 128K. The TZX stops at the recorded marker in stock 48K. On both, `6` starts the house-party scene (`Bastard 128k.tap`, `How To Be A Complete Bastard.tzx`) |
 | 🟢 | Hunchback | `.tzx` | 128K loading reaches the illustrated title. Space advances to the control menu |
 | 🟢 | The Hunt for Red October | `.tzx` | Stock 48K reaches tape end and the live submarine simulation. The mission clock advances and the instrument panel changes during input (`The Hunt For Red October.tzx`) |
 | 🟢 | The Ice Temple (Bubble Bus original) | `.tzx` | Stock 48K reaches tape end. Keyboard selection and `0` enter the temple with the character and fuel, mode and temperature HUD visible (`The Ice Temple (Bubble Bus, OR).tzx`) |
@@ -366,16 +382,23 @@ that every level, control path, or hardware edge case has been tested.
 | 🟢 | Auf Wiedersehen Monty | `.sna`, `.z80` | Both snapshots reach the control menu and remain stable for 2,000 frames |
 | 🟢 | Back to Skool | `.sna` | Snapshot reaches the active demonstration screen and remains stable for 2,000 frames |
 | 🟢 | Barbarian / Barbarian II | `.sna` | Both snapshots reach their complete title or demonstration-selection screens and remain stable for 2,000 frames |
+| 🟢 | Basket Master (Dinamic) | `.sna` | Stock 48K restores the Spanish release, and one-player selection reaches a live match with the timer and scoring active (`Fernando Martin Basket Master (Dinamic).sna`) |
+| 🟢 | Beach-Head | `.sna` | Restores in stock 48K; one-player start and name entry open the fleet map (`Beach Head.sna`) |
+| 🟢 | Blackbeard | `.sna` | Restores in stock 48K, advances through the control menu and starts in the opening ship room (`Blackbeard.sna`) |
 | 🟢 | Barry Burger | `.z80` | Snapshot reaches active gameplay and remains stable for 2,000 frames with sustained audio output (`hamburge.z80`) |
 | 🟠 | Blue Thunder (48K snapshots) | `.sna` | Both restore to the mission and control screen; keyboard selection did not establish gameplay (`Blue Thunder-2.sna`, `Blue Thunder.sna`) |
 | 🟠 | Bobby Bearing | `.sna` | In stock 48K, the snapshot advances to the `EXTRA KEYS` screen, rather than the animated selector reached from tape. Tested input, including the tape's `0` start key, did not reach gameplay. Fuse shows the same screen. Use the verified tape for gameplay (`bobby.sna`) |
 | 🟢 | Bobsleigh | `.sna` | Stock 48K accepts event selection and reaches the first-person sled view and timed race results (`bobslgh.sna`) |
+| 🟢 | Bomb Jack | `.sna` | Stock 48K one-player start reaches the pyramid stage and gameplay (`bombjack.sna`) |
+| 🟢 | Bomb Jack II | `.sna` | Stock 48K one-player start reaches the first platform stage (`bombjac2.sna`) |
 | 🟢 | The Boggit (Part 1) | `.sna` | Stock 48K advances from the credits to Bimbo's opening room and its command prompt (`boggit-1.sna`) |
 | 🟠 | The Boggit (Parts 2 and 3) | `.z80` | Both snapshots reach their saved-data prompts. Restoring a position saved in the previous part was not tested (`boggit-2.z80`, `boggit-3.z80`) |
 | 🟢 | Bored of the Rings (Part 1) | `.sna` | The snapshot reaches Fordo's opening party field. A direction command produces an in-game response and returns to the parser (`bored of the rings-1.sna`) |
 | 🟠 | Bored of the Rings (Parts 2 and 3) | `.sna` | Both snapshots restore to a password prompt. The correct prior-part passwords and gameplay were not tested (`bored of the rings-2.sna`, `bored of the rings-3.sna`) |
 | 🟢 | Candy | `.z80` | Snapshot reaches the illustrated title screen and remains stable (`CANDY.Z80`) |
 | 🟢 | Captain America Defies the Doom Tube | `.z80` | Snapshot reaches the complete title screen and remains stable |
+| 🟢 | Bubble Bobble | `.sna` | Restores in stock 48K and starts one-player Round 1 (`Bubble Bobble.sna`) |
+| 🟢 | Bugsy | `.sna` | Stock 48K restores to Chicago outside Deviney's Bar. The parser accepts `I` and reports the starting inventory (`bugsy.sna`) |
 | 🟢 | Captain Blood | `.z80` | Snapshot reaches the controller-selection menu and remains stable for 2,000 frames (`Captain Blood.z80`) |
 | 🟢 | Castlevania (Spanish translation) | `.z80` | Snapshot reaches the illustrated story opening and remains stable for 2,000 frames (`Castlevania si en.z80`) |
 | 🟢 | Cauldron / Cauldron II | `.sna`, `.z80` | Both snapshots reach their control menus and remain stable |
@@ -412,12 +435,13 @@ that every level, control path, or hardware edge case has been tested.
 | 🟢 | Ghouls 'n Ghosts | `.z80` | Starts the first stage and runs with the timer active and enemies on screen (`Ghouls n Ghosts.z80`) |
 | 🟢 | Glider Rider | `.sna` | Snapshot reaches the control-selection screen and remains stable |
 | 🟢 | Gods | `.sna`, `.z80` | Both snapshots reach the complete title screen and remain stable |
+| 🟢 | Gryzor | `.sna` | Stock 48K restores to the control menu, starts the opening jungle stage and reaches a player loss and respawn (`gryzor.sna`) |
 | 🟢 | Green Beret | `.sna`, `.z80` | Both snapshots reach the control-selection screen and remain stable |
 | 🟢 | Harrier Attack | `.sna` | Snapshot reaches the illustrated skill-selection screen and remains stable for 2,000 frames |
 | 🟢 | Halls of the Things | `.sna` | Restores to the maze and control-selection menu (`Halls Of The Things.sna`) |
 | 🟢 | Heavy on the Magick | `.sna`, `.z80` | Both snapshots reach the introductory advice screen (`Heavy On The Magick.sna`, `Heavy On The Magick.z80`) |
 | 🟢 | Herbert's Dummy Run | `.sna`, `.z80` | Both snapshots restore to the illustrated title and press-any-key prompt (`Herbert.sna`, `Herbert's Dummy Run.z80`) |
-| 🟢 | How to Be a Complete Bastard | `.z80` | Restores to the loading artwork and advances to the control menu after Space (`Bastard 48k.Z80`) |
+| 🟢 | How to Be a Complete Bastard | `.z80` | Stock 48K restores the artwork, Space advances to the menu, and `6` starts the house-party scene (`Bastard 48k.Z80`) |
 | 🟢 | Hunchback | `.sna` | Restores to the illustrated title (`hunchbck.sna`) |
 | 🟢 | Hydrofool | `.z80` | Snapshot reaches the control-selection menu and remains stable for 2,000 frames |
 | 🟢 | Ikari Warriors | `.sna`, `.z80` | Both snapshots reach the control/title screen and remain stable |
