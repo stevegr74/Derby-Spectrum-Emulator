@@ -535,7 +535,7 @@ that every level, control path, or hardware edge case has been tested.
 | Status | Title / file | Format | Verified checkpoint and notes |
 | :---: | --- | --- | --- |
 | 🟢 | Auf Wiedersehen Monty | `.rzx` | Replay loads and runs through the RZX input path (`aufmonty.rzx`) |
-| 🟠 | Call Me Psycho | `.rzx` | Opens and runs to the control menu. A run through the end of the 22,196-frame recording raised a frame-timing exception before full verification (`Call Me Psycho.rzx`). |
+| 🟢 | Call Me Psycho | `.rzx` | The unmodified recording selects the stock 48K ROM, consumes the exact recorded inputs in all 22,195 playable frames, and ends cleanly after skipping the empty trailing entry. The final Spectrum screen matches SkoolKit's independent replay (`Call Me Psycho.rzx`). |
 | 🟢 | Chuckie Egg (long replay) | `.rzx` | Replay ran through Level 20 and reached 203,860 points at 62,000 frames. The remaining recording was not played through (`Chuckie Egg (≥4hrs).rzx`) |
 
 ## Recording New Results

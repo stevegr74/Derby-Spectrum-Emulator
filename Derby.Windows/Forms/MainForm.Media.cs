@@ -223,7 +223,12 @@ namespace Derby
                         case ".sna": SnapshotLoader.Load(newMachine, path, model); break;
                         case ".z80": Z80SnapshotLoader.Load(newMachine, z80!, model); break;
                         case ".szx": break; // Loaded using the profile declared by the snapshot.
-                        case ".rzx": RzxLoader.Load(newMachine, path); break;
+                        case ".rzx":
+                            newMachine = RzxLoader.LoadDesktop(newMachine, path,
+                                () => CreateConfiguredMachineForRomSet(bundled48RomSet, SpectrumMachineModel.Spectrum48K));
+                            romSet = newMachine.RomSet;
+                            model = newMachine.MachineModel;
+                            break;
                         default: throw new InvalidOperationException("Select a .sna, .z80 or .szx snapshot, or an .rzx recording.");
                     }
                     ClearHostAndSpectrumInputState();

@@ -36,6 +36,35 @@ namespace Derby.Tests
         }
 
         [Fact]
+        public void Load_SkipsEmptyTrailingEntryAndReturnsToNormalExecution()
+        {
+            string romFolder = CreateTempRoms();
+            string recordingPath = Path.Combine(romFolder, "empty-trailer.rzx");
+
+            try
+            {
+                byte[] sna = new byte[27 + (48 * 1024)];
+                File.WriteAllBytes(recordingPath, BuildRzxWithEmbeddedSna(sna, [1, 0], [[], []]));
+                var machine = new SpectrumMachine(romFolder);
+                RzxLoader.Load(machine, recordingPath);
+
+                machine.ExecuteFrame();
+                Assert.True(machine.HasRzxPlayback);
+                Assert.Equal(1, machine.FrameCount);
+                ulong endOfRecording = machine.Cpu.TStates;
+
+                machine.ExecuteFrame();
+                Assert.False(machine.HasRzxPlayback);
+                Assert.Equal(2, machine.FrameCount);
+                Assert.True(machine.Cpu.TStates > endOfRecording);
+            }
+            finally
+            {
+                Directory.Delete(romFolder, true);
+            }
+        }
+
+        [Fact]
         public void Load_WithEmbeddedSzx_AttachesPlaybackAndRestoresSnapshot()
         {
             string romFolder = CreateTempRoms();
