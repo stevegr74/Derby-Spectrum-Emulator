@@ -8,6 +8,9 @@ that every level, control path, or hardware edge case has been tested.
 
 ## Tape Images
 
+Instant tape loading coverage is explicit where recorded. An entry that doesn't
+name the setting does not establish that both settings were tested.
+
 | Status | Title / release | Format | Verified checkpoint and notes |
 | :---: | --- | --- | --- |
 | 🟢 | 3D Starstrike (Realtime original) | `.tzx` | The tape stops at the control-selection handoff. Selecting keyboard and Easy starts cockpit combat in stock 48K and original 128K |
@@ -161,8 +164,8 @@ that every level, control path, or hardware edge case has been tested.
 | 🟢 | Gremlins 2: The New Batch (Elite) | `.tzx` | Stock 48K and original 128K reach Level 1 with responsive keyboard controls. Start the game, resume the tape once at the tape prompt, then press Fire when the level is ready. The deck stops at the next recorded marker before reading Level 2. |
 | 🟢 | Gremlins: The Adventure | `.tzx` | Stock 48K and original 128K reach the bedroom. At the adventure prompt, enter `GO DOWN` to reach the living room and continue the game. |
 | 🟢 | Gutz | `.tzx` | Tape reaches end in stock 48K and original 128K. Starting from the menu enters the first cavern, where keyboard input moves the player and scrolls the playfield. |
-| 🟢 | Gryzor (128K tape) | `.tzx` | Original 128K loads the unmodified tape to the same control menu as Fuse with tape traps off. Derby plays the opening jungle stage with transport stopped at the final marker; pressing Play again reaches tape end without interrupting gameplay (`Gryzor - 128k.tzx`) |
-| 🟢 | Gryzor (48K tape) | `.tzx` | Retested in stock 48K: the tape stops at the first marker. Dismiss `STOP THE TAPE / PRESS ANY KEY`, select keyboard and start. The opening jungle stage plays without advancing the tape; later records were not tested (`Gryzor - 48k.tzx`) |
+| 🟢 | Gryzor (128K tape) | `.tzx` | Original 128K loads the unmodified tape to the same control menu as Fuse with tape traps off. With Instant tape loading On and Off, Derby plays the opening jungle stage with transport stopped at the final marker; pressing Play again reaches tape end without interrupting gameplay (`Gryzor - 128k.tzx`) |
+| 🟢 | Gryzor (48K tape) | `.tzx` | In stock 48K with Instant tape loading On and Off, the tape stops at the first marker. Dismiss `STOP THE TAPE / PRESS ANY KEY`, select keyboard and start. The opening jungle stage plays without advancing the tape; later records were not tested (`Gryzor - 48k.tzx`) |
 | 🟢 | Head Over Heels | `.tap` | Loading reaches the complete illustrated title screen and remains stable |
 | 🟢 | Glider Rider (Bug-Byte and Quicksilva original) | `.tzx` | The Bug-Byte release reaches its complete title screen in 48K mode; the Quicksilva 128K release completes native ROM pulse loading, reaches its control menu, accepts Kempston selection, and enters gameplay |
 | 🟢 | Harrier Attack | `.tzx` | Standard loading completes and reaches the illustrated skill-selection screen |
@@ -223,7 +226,7 @@ that every level, control path, or hardware edge case has been tested.
 | 🟢 | Navy SEALs (Ocean, 128K, sides A and B) | `.tzx` | Side A loads Mission 1 (The Harbour); side B loads Mission 2 (The Streets of Beirut). Both reach gameplay in 128K and end the tape. The two missions load independently: use Load Tape for side B, not Insert Tape and resume. There is no live handoff or following stage record to preserve |
 | 🟢 | Nifty Lifty (Currys) | `.tzx` | In both 48K and 128K, the native ROM starts at the next BASIC line after the saved autorun line number. Selecting a speed starts Level 1 |
 | 🟠 | The Fall Guy (original sides 1 and 2) | `.tzx` | Side 1 displays loading artwork; standalone Side 2 reaches the options screen in both modes. A side change was not tested. |
-| 🟢 | The Muncher (Gremlin) | `.tzx` | This [128K release](https://explorer.specnext.dev/zxdb/releases/3323/0) reaches tape end in original 128K. Cycle the controls to Keyboard, then press Space to select it. Left and right movement work after the automatic seashore entrance; `H` pauses and Space resumes play. Stock 48K reaches tape end but stays on the Chewits loading artwork (`The Muncher.tzx`) |
+| 🟢 | The Muncher (Gremlin) | `.tzx` | This [128K release](https://explorer.specnext.dev/zxdb/releases/3323/0) reaches tape end and playable seashore movement in original 128K with Instant tape loading On and Off. Cycle the controls to Keyboard, then press Space to select it. `H` pauses and Space resumes play. Stock 48K reaches tape end but stays on the Chewits loading artwork (`The Muncher.tzx`) |
 | 🟢 | The Incredible Shrinking Fireman (Mastertronic) | `.tzx` | Stock 48K and original 128K reach the control menu. Choose keyboard with `2`, then press `S` to start; input changes the player position in the opening room. |
 | 🟢 | The Ninja Warriors (Dro Soft, side A) | `.tzx` | Cold-boots at normal tape speed and enters gameplay in both 48K and original 128K. In 128K, side A ends automatically |
 | 🟢 | The Ninja Warriors (Dro Soft, side B) | `.tzx` | On original 128K, complete Mission 1 from side A, then insert side B and press Play at `PRESS PLAY ON TAPE`. Mission 2 loads as part of the same session without `DATA ERROR`. Manually stop at `PRESS FIRE TO PLAY` to leave the next data record unread, then press Fire to continue. Verified with keyboard input only, without restoring a snapshot or skipping a mission |
@@ -249,7 +252,7 @@ that every level, control path, or hardware edge case has been tested.
 | 🟢 | Rick Dangerous (Kixx) | `.tzx` | Protected loading reaches the control-selection menu and remains stable |
 | 🟢 | Robocop 2 (Ocean original) | `.tzx` | Protected loading reaches the title screen and remains stable |
 | 🟢 | Robocop 3 (Ocean original, SpeedLock 7) | `.tzx` | Protected loading reaches active gameplay and remains stable |
-| 🟢 | The Rocky Horror Show (CRL original and Alternative, 128K) | `.tzx` | Both tapes reach the Time Warp title in original 128K. At the start prompt, press Enter, choose Brad or Janet, then confirm keyboard controls with Enter. Verified movement in the opening mansion room on both tapes. The Alternative tape runs to end; the CRL tape auto-stops near the end of its final record and plays without resuming. Playing out that tail reaches tape end without interrupting gameplay (`The Rocky Horror Show (CRL, OR) 128k.tzx`, `The Rocky Horror Show (Alternative) 128K.tzx`) |
+| 🟢 | The Rocky Horror Show (CRL original and Alternative, 128K) | `.tzx` | Both tapes reach playable mansion movement in original 128K with Instant tape loading On and Off. At the Time Warp start prompt, press Enter, choose Brad or Janet, then confirm keyboard controls with Enter. The Alternative tape runs to end; the CRL tape auto-stops near the end of its final record and plays without resuming. Playing out that tail reaches tape end without interrupting gameplay (`The Rocky Horror Show (CRL, OR) 128k.tzx`, `The Rocky Horror Show (Alternative) 128K.tzx`) |
 | 🟠 | The Rocky Horror Show (CRL original and Alternative, 48K) | `.tzx` | Both stock 48K tapes reach the animated Time Warp title and the Brad/Janet selector. Mansion gameplay was not confirmed (`The Rocky Horror Show (CRL, OR) 48k.tzx`, `The Rocky Horror Show (Alternative) 48K.tzx`) |
 | 🟢 | Roller Coaster (Elite) | `.tzx` | End-of-load transition starts the game correctly |
 | 🟢 | Rotozlow | `.tap` | Loading reaches the demo-generation sequence and continues executing without an error |
@@ -600,3 +603,8 @@ the media format, and the furthest checkpoint actually observed. New media may
 be recorded as Grey before validation; promote it to Green, Orange, or Red only
 from a reproducible result. Record unusual requirements such as machine mode,
 manual tape resume, protected loading, or a known limitation.
+For Windows tape cold loads, record the **Instant tape loading** setting as
+On, Off, or both, and note any difference in gameplay or tape stops. "Off"
+means DERBY's normal loading policy, which may still accelerate a tape.
+Report which setting was tested if the other was not. A side change is not
+an instant-load test; record it separately.

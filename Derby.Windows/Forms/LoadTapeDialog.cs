@@ -28,8 +28,7 @@ internal static class LoadTapeDialog
             dialog.SetFileTypes((uint)types.Length, types);
             dialog.GetOptions(out uint options);
             dialog.SetOptions(options | NoChangeDirectory | ForceFileSystem | PathMustExist | FileMustExist);
-            customize.AddCheckButton(InstantLoadingCheckBox,
-                chooseTape ? "Instant tape loading (new games only)" : "Instant tape loading", instantLoading);
+            customize.AddCheckButton(InstantLoadingCheckBox, "Instant tape loading", instantLoading);
 
             int result = dialog.Show(owner.Handle);
             if (result == Cancelled)

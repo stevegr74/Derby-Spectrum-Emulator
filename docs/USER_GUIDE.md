@@ -385,22 +385,24 @@ pause the Spectrum.
 
 #### Instant Tape Loading
 
-On Windows, tick **Instant tape loading** in the **Load Tape** (`F6`) file
-picker or the picker opened by **Choose tape...** in Tape Transport. The two
-pickers share a setting for starting new games, including later loads from
-the Game Library. Canceling either dialog, changing sides, or using **Insert
-Tape** / **Change Tape** leaves the setting unchanged. It resets to Off on
-restart.
+On Windows, **Instant tape loading** speeds up starting a game from a
+supported tape. The checkbox is in **Load Tape** (`F6`) and the
+**Choose tape...** picker in Tape Transport. Leave it off to use DERBY's
+normal loading, which can already speed up some tapes.
+
+The two pickers share the setting, and Game Library uses it for later tape loads.
+Canceling a picker leaves the setting unchanged. Inserting or changing a tape
+in a running game neither uses nor changes it. The setting resets to Off when
+DERBY restarts.
 
 If a tape remains mounted, rewind, named sections, and bookmarks still work
 with the same stop and seek rules. They reposition the tape, not the game.
 A load that leaves no tape in the deck has nothing to seek.
 
-Eligible TAP and TZX tapes can use the ROM loader's requests to read standard
-records directly rather than wait for the signal. Turning the option off restores
-DERBY's normal loading policy, including its existing automatic acceleration
-where appropriate. Custom pulses, recorded stops, and loads that need a live
-handoff between stages still use their normal loading path.
+Eligible TAP and TZX tapes can read standard records directly at the ROM
+loader's request instead of waiting for the tape signal. Custom pulses, recorded
+stops, and loads that need a live handoff between stages still use their normal
+loading path.
 
 #### Scrubbing And Audio Preview
 
