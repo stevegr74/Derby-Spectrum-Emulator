@@ -332,7 +332,7 @@ that every level, control path, or hardware edge case has been tested.
 | 🟢 | Dream Warrior | `.sna`, `.z80` | Both formats restore to the title and start the first stage. Left and right movement scroll the arena as on tape (`dream warrior.sna`, `dream.z80`). |
 | 🟢 | Dun Darach | `.sna` | Restores the options menu in stock 48K. Selecting option 1 enters the city, and walking scrolls the street. |
 | 🟢 | Everyone's a Wally | `.sna` | Keyboard selection and start enter the game and show Wally's inventory and endurance display. |
-| 🟠 | Excalibur (exalibur) | `.sna` | Restores the opening hut and accepts `LOOK`. Entering `NORTH` in stock 48K returns to the Sinclair start screen instead of reaching the next room. |
+| 🟢 | Excalibur | `.sna` | Restores at the retry prompt. In stock 48K, answer `Y` and press Enter, then enter `LOOK` to inspect the hut and `NORTH` to reach the grass-bordered track. Both checkpoints were reproduced in Fuse. Answering `N` at the retry prompt exits to the Sinclair start screen (`exalibur.sna`). |
 | 🟢 | Fairlight | `.z80` | Restores the title. Isvar crosses the opening courtyard and enters the stairwell. |
 | 🟢 | Fairlight II (Z80 and two SNA snapshots) | `.z80`, `.sna` | Both title snapshots start play and allow a room transition. The in-game SNA resumes with responsive movement. |
 | 🟢 | Firelord | `.sna` | Restores the selection menu. Keyboard selection and Start lead to responsive movement in the opening woodland area. |
