@@ -188,7 +188,30 @@ namespace Derby.Tests
             }
 
             Assert.Equal(TapeLoadPlanReason.ProtectedMachineCodeHandoffRequiresNativeLoad, plan.ReasonCode);
+            bool reachedLoadBytes = false;
+            bool mountedBeforeLoadBytes = false;
+            if (model == SpectrumMachineModel.Spectrum128K)
+            {
+                var beforeInstruction = machine.Cpu.BeforeInstruction;
+                machine.Cpu.BeforeInstruction = cpu =>
+                {
+                    if (!reachedLoadBytes)
+                    {
+                        mountedBeforeLoadBytes |= machine.HasMountedTape;
+                        reachedLoadBytes = cpu.Regs.PC == 0x0556 &&
+                            machine.CurrentRomBank == 1 && machine.PagedRamBank == 0;
+                    }
+                    return beforeInstruction?.Invoke(cpu) == true;
+                };
+            }
+
             TapeExecutionResult result = TapLoader.ExecutePlan(machine, "protected-handoff.tap", blocks, plan);
+            if (model == SpectrumMachineModel.Spectrum128K)
+            {
+                Assert.True(reachedLoadBytes);
+                Assert.False(mountedBeforeLoadBytes);
+                Assert.True(machine.HasMountedTape);
+            }
             Assert.Equal(0, result.ConsumedBlockCount);
             Assert.Equal((byte)0, machine.PeekMemory(0x7000));
             for (int frame = 0; frame < 1400 && machine.PeekMemory(0x9000) != 0xA5; frame++)
