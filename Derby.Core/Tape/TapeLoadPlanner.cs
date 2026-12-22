@@ -300,6 +300,14 @@ namespace Derby.Tape
                             "The standard CODE loader hands off to a sync tone, silence, and custom data; preserve the transition with native ROM loading.");
                     }
 
+                    if (canStartNativeRom && use128kMode && TapLoader.HasCodeOverlappingBootstrapStack(blocks))
+                    {
+                        return new TapeLoadPlan(
+                            TapeLoadStrategy.RomBootstrapMounted,
+                            TapeLoadPlanReason.CodeLoadOverlapsBootstrapStack,
+                            "A standard CODE record overlaps the bootstrap stack before custom playback; preserve the native BASIC stack and tape handoff.");
+                    }
+
                     return new TapeLoadPlan(
                         TapeLoadStrategy.RomBootstrapMounted,
                         TapeLoadPlanReason.ProtectedBasicRequiresRom,
