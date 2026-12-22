@@ -1466,6 +1466,15 @@ namespace Derby.Tape
                                 yield break;
                             continue;
                         }
+                        // Retargeting the screen channel to RET suppresses output
+                        // without changing which tape record the next LOAD reads.
+                        if (statement is ["POKE", var channel, ",", var output] &&
+                            ushort.TryParse(channel, out ushort channelAddress) &&
+                            channelAddress == ScreenChannelDescriptorAddress &&
+                            byte.TryParse(output, out byte outputLowByte) &&
+                            outputLowByte == ScreenOutputReturnLowByte)
+                            continue;
+
                         if (statement[0] is not ("BORDER" or "INK" or "PAPER" or "BRIGHT" or "FLASH" or
                             "INVERSE" or "OVER" or "CLS" or "PRINT") ||
                             statement.Contains("USR"))
