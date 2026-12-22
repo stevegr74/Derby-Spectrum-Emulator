@@ -44,7 +44,7 @@ that every level, control path, or hardware edge case has been tested.
 | 🟢 | Call Me Psycho (original) | `.tzx` | Tape ends in stock 48K and original 128K. Keyboard selection and `0` start gameplay in the opening brick room (`Call Me Psycho.tzx`). |
 | 🟠 | Call Me Psycho (alternate TAP) | `.tap` | Stock 48K reaches the opening room after starting. Original 128K remains at the crack intro in the tested sequence (`CALPSY.TAP`). |
 | 🟢 | Camelot Warriors (Dinamic, Spanish) | `.tzx` | The unmodified tape loads to completion in stock 48K and original 128K. Keyboard input starts the forest stage with the tape at end (`Camelot Warriors (Dinamic, OR, Spanish).tzx`). |
-| 🟠 | Camelot Warriors (Mastertronic) | `.tzx` | Stock 48K starts the forest stage. Original 128K returns to BASIC without reaching gameplay (`Camelot Warriors (Mastertronic).tzx`). |
+| 🟠 | Camelot Warriors (Mastertronic) | `.tzx` | Both modes reach tape end. Press `1` for keyboard and `0` to start the forest stage. In original 128K, leaving the game idle after loading can reset to BASIC; the same reset occurs in Fuse with tape traps disabled. Use stock 48K or the Spanish Dinamic tape for a reliable start (`Camelot Warriors (Mastertronic).tzx`). |
 | 🟢 | Captain America | `.tzx` | Protected loader completes; game runs |
 | 🟢 | Captain Blood | `.tap` | Verified in both 48K and 128K modes; the complete tape loads, transport ends automatically, and the game reaches its cockpit screen |
 | 🟢 | Carmania (original and duplicate filename) | `.tzx` | The two files are byte-identical. In stock 48K and original 128K, pressing a key at the score prompt starts a new timed driving run. |
