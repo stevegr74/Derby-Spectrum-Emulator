@@ -536,6 +536,34 @@ namespace Derby.Tests
         }
 
         [Fact]
+        public void RomSwapOverlap_IsVisibleAfterBasicMutesScreenOutput()
+        {
+            var machine = new SpectrumMachine(SpectrumRomSet.Bundled128K(Path.Combine(AppContext.BaseDirectory, "ROMs")));
+            byte[] program = BuildBasicProgram(
+                BuildBasicLine(10, Token(244), Token(176), Ascii("\"23739\""), Comma(), Token(176), Ascii("\"111\"")),
+                BuildBasicLine(20, Token(239), QuoteQuote(), Token(175)),
+                BuildBasicLine(30, Token(244), Ascii("36864"), NumberMarker(36864), Comma(), Ascii("42"), NumberMarker(42)));
+            byte[] screenAndBuffer = new byte[0x1C00];
+            screenAndBuffer[0x1B00] = 0xA5;
+            var blocks = TapLoader.ParseBlocks(BuildTap(
+                BuildHeaderBlock(0, "BOOT", (ushort)program.Length, 10, (ushort)program.Length),
+                BuildDataBlock(program),
+                BuildHeaderBlock(3, "SCREEN", (ushort)screenAndBuffer.Length, 0x4000, 0),
+                BuildDataBlock(screenAndBuffer)));
+
+            TapeLoadPlan plan = TapeLoadPlanner.Create(machine, blocks);
+            Assert.Equal(TapeLoadPlanReason.CodeLoadReplaces128RomSwap, plan.ReasonCode);
+            TapLoader.ExecutePlan(machine, "buffer-after-muted-output.tap", blocks, plan);
+            for (int frame = 0; frame < 4500 && machine.PeekMemory(0x9000) != 42; frame++)
+                machine.ExecuteFrame();
+
+            Assert.Equal(SpectrumMachineModel.Spectrum128K, machine.MachineModel);
+            Assert.Equal(SpectrumMachine.FrameTStates128, machine.FrameTStates);
+            Assert.Equal((byte)0xA5, machine.PeekMemory(0x5B00));
+            Assert.Equal((byte)42, machine.PeekMemory(0x9000));
+        }
+
+        [Fact]
         public void PrinterBufferDataCopy_Uses48BasicOn128kHardware()
         {
             var machine = new SpectrumMachine(SpectrumRomSet.Bundled128K(Path.Combine(AppContext.BaseDirectory, "ROMs")));
