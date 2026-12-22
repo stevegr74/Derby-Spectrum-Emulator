@@ -304,6 +304,20 @@ namespace Derby.Tape
             return false;
         }
 
+        internal static bool LeadingLineZeroRoutesReportStreamToPrinter(IReadOnlyList<TapeBlock> blocks)
+        {
+            int index = 0;
+            while (index < blocks.Count && blocks[index].Kind == TapeBlockKind.Metadata)
+                index++;
+            if (index + 1 >= blocks.Count || !IsStandardHeaderBlock(blocks[index]) ||
+                blocks[index + 1] is not { Flag: DataFlag, Payload: byte[] program })
+                return false;
+
+            TapHeaderInfo header = ParseHeaderInfo(blocks[index]);
+            return header.Type == ProgramType && header.AutoStartLine == 0 && header.DataLength == program.Length &&
+                   BasicBootstrapExecutor.RoutesReportStreamToPrinter(program, header.ProgramLength);
+        }
+
         internal static bool LeadingLineZeroPokesCurrentChannel(IReadOnlyList<TapeBlock> blocks)
         {
             int index = 0;

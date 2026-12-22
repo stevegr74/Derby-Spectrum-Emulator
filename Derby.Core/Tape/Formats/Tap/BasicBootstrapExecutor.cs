@@ -1978,6 +1978,31 @@ namespace Derby.Tape
                 return false;
             }
 
+            internal static bool RoutesReportStreamToPrinter(byte[] data, ushort programLength)
+            {
+                bool redirected = false;
+                foreach (BasicLine line in ParseLinesFromData(data, programLength))
+                {
+                    foreach (List<string> statement in line.Statements)
+                    {
+                        if (statement.Count == 0)
+                            continue;
+                        if (statement[0] == "REM")
+                            break;
+                        if (statement[0] == "LOAD")
+                            return redirected;
+                        if (statement.Count >= 4 && statement[0] == "POKE" && statement[2] == "," &&
+                            ushort.TryParse(statement[1], out ushort streamAddress) && streamAddress == ReportStreamAddress)
+                        {
+                            redirected = statement.Count == 4 && byte.TryParse(statement[3], out byte channelOffset) &&
+                                         channelOffset == PrinterChannelOffset;
+                        }
+                    }
+                }
+
+                return false;
+            }
+
             internal static bool LineZeroPokesCurrentChannel(byte[] data, ushort programLength)
             {
                 foreach (BasicLine line in ParseLinesFromData(data, programLength))
