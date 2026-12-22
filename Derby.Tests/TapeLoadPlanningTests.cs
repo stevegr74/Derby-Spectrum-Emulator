@@ -563,6 +563,44 @@ namespace Derby.Tests
             Assert.Equal((byte)42, machine.PeekMemory(0x9000));
         }
 
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public void LineZeroPrinterReportStream_UsesNative48BasicWhenStillRedirected(bool restoresScreenChannel)
+        {
+            var machine = new SpectrumMachine(SpectrumRomSet.Bundled128K(Path.Combine(AppContext.BaseDirectory, "ROMs")));
+            byte[] program = BuildBasicProgram(
+                BuildBasicLine(0, Token(234), Ascii("BOOT")),
+                BuildBasicLine(0, Token(231), Ascii("0"), NumberMarker(0)),
+                BuildBasicLine(10, Token(244), Token(176), Ascii("\"23570\""), Comma(), Token(176), Ascii("\"16\"")),
+                restoresScreenChannel
+                    ? BuildBasicLine(15, Token(244), Ascii("23570"), NumberMarker(23570), Comma(), Ascii("6"), NumberMarker(6))
+                    : BuildBasicLine(15, Token(234), Ascii("KEEP PRINTER STREAM")),
+                BuildBasicLine(20, Token(239), QuoteQuote(), Token(175)),
+                BuildBasicLine(30, Token(244), Ascii("36865"), NumberMarker(36865), Comma(), Ascii("42"), NumberMarker(42)));
+            var blocks = TapLoader.ParseBlocks(BuildTap(
+                BuildHeaderBlock(0, "BOOT", (ushort)program.Length, 0, (ushort)program.Length),
+                BuildDataBlock(program),
+                BuildHeaderBlock(3, "DATA", 1, 0x9000, 0),
+                BuildDataBlock([0xA5])));
+
+            TapeLoadPlan plan = TapeLoadPlanner.Create(machine, blocks);
+            if (restoresScreenChannel)
+            {
+                Assert.Equal(TapeLoadPlanReason.NonCanonicalBasicProgram, plan.ReasonCode);
+                return;
+            }
+            Assert.Equal(TapeLoadPlanReason.BasicChannelBootstrapRequires48Basic, plan.ReasonCode);
+            TapLoader.ExecutePlan(machine, "printer-report-stream.tap", blocks, plan);
+            for (int frame = 0; frame < 3100 && machine.PeekMemory(0x9001) != 42; frame++)
+                machine.ExecuteFrame();
+
+            Assert.Equal(SpectrumMachineModel.Spectrum128K, machine.MachineModel);
+            Assert.Equal(SpectrumMachine.FrameTStates128, machine.FrameTStates);
+            Assert.Equal((byte)0xA5, machine.PeekMemory(0x9000));
+            Assert.Equal((byte)42, machine.PeekMemory(0x9001));
+        }
+
         [Fact]
         public void PrinterBufferDataCopy_Uses48BasicOn128kHardware()
         {

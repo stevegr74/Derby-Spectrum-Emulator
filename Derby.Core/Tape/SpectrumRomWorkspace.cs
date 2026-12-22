@@ -18,6 +18,8 @@ namespace Derby.Tape
         internal const ushort TvFlagSystemVariableAddress = 23612;
         internal const ushort BorderSystemVariableAddress = 23624;
         internal const ushort StreamsAddress = 23568;
+        internal const ushort ReportStreamAddress = StreamsAddress + 2; // Internal stream -2.
+        internal const byte PrinterChannelOffset = 16; // One-based offset in the standard channel table.
         internal const ushort VarsAddress = 23627;
         internal const ushort ChansAddress = 23631;
         internal const ushort CurChlAddress = 23633;
