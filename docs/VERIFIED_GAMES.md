@@ -29,6 +29,7 @@ name the setting does not establish that both settings were tested.
 | 🟢 | Arkanoid (Hit Squad) | `.tzx` | LOAD capability gating falls back to the real-ROM protected path; loading reaches gameplay and beam-aware rendering eliminates the previously observed ship flicker |
 | 🟢 | Arkanoid II (Speedlock 4, 48K and 128K) | `.tzx` | Each edition completes protected loading in its matching model (stock 48K or original 128K). The tape ends automatically and stays ended through the high-score screen and into Round 1, where the paddle responds to keyboard input |
 | 🟢 | Athena (Imagine, 48K and 128K) | `.tzx` | Both protected editions complete pulse loading, stop at their final markers, and reach the stable title screen; loader synchronization holds remain internal rather than appearing as transport pauses |
+| 🟢 | Automania (Mikro-Gen) | `.tzx` | Stock 48K reaches tape end with Instant On and Off. The opening assembly floor was verified with Instant On (`Automania.tzx`) |
 | 🟢 | Back to Skool (Alternative and Microsphere original) | `.tzx` | Both releases complete native ROM loading, end the tape cleanly, and reach their active demonstration screens |
 | 🟢 | Basket Master (Imagine) | `.tzx` | Stock 48K stops at the recorded marker. Player selection starts a timed one-player basketball match; the CPU scores and the clock advances (`Basket Master (Imagine).tzx`) |
 | 🟢 | Batman | `.tzx` | Chained BASIC and protected loading complete; game runs |
@@ -136,6 +137,7 @@ name the setting does not establish that both settings were tested.
 | 🟢 | Fairlight II (original 128K Alkatraz) | `.tzx` | Original 128K finishes loading and reaches tape end. Starting from the title, Isvar moves through the opening area and into the next forest room. |
 | 🟠 | Fairlight II (original 48K Alkatraz) | `.tzx` | Stock 48K loads Part 1, and Isvar moves from the opening area into the next forest room. Continuous playback reaches tape end but runs past Part 2 before the game requests it. Stop the tape in the gap after Part 1 to leave Part 2 unread, as the [original instructions](https://www.esp32rainbow.com/games/11261) advise. Playing through the later Part 2 handoff is unverified. |
 | 🟢 | Fairlight: A Prelude | `.tap` | Loading reaches the illustrated title screen and remains stable |
+| 🟢 | Fantasia (Rabbit original) | `.tzx` | Stock 48K reaches tape end and starts the space-invader wave with Instant On and Off. The tape ends much earlier with Instant On (`Fantasia (Rabbit, OR).tzx`) |
 | 🟢 | Fernandez Must Die | `.tap` | The tape ends in stock 48K and original 128K. Start a one-player run with `1`; the Sinclair controls move the player and fire in the opening area. |
 | 🟢 | Feud (Bulldog original release) | `.tzx` | Loading reaches the control-selection menu and remains stable |
 | 🟢 | Firefly | `.tzx` | Stock 48K and original 128K finish loading and reach tape end. Both enter an occupied sector from the map and accept ship movement and fire in the scrolling combat area. |
@@ -239,8 +241,13 @@ name the setting does not establish that both settings were tested.
 | 🟢 | Pac-Land | `.tzx` | In 48K mode, ROM-driven loading reaches the game/high-score screen and remains stable |
 | 🟢 | Paperboy (Elite original and Encore) | `.tzx` | Both releases reach the high-score/start screen and remain stable; Encore completes protected playback and ends the tape cleanly from both 48K and 128K startup selections |
 | 🟢 | Paperboy 2 (Mindscape) | `.tzx` | Loading reaches the character-selection menu and remains stable |
+| 🟢 | Para Academy (Zeppelin) | `.tzx` | Stock 48K reaches tape end and starts the timed parachute event with Instant On and Off (`Para Academy (Zeppelin).tzx`) |
 | 🟢 | Pasteman Pat (Silverbird original) | `.tzx` | Normal Load Tape preserves the order of the code and overlapping picture records. The tape ends and the timed BillBoard game starts in stock 48K and original 128K (`Pasteman Pat (Silverbird, OR).tzx`) |
+| 🔴 | Phantom Club (Ocean original) | `.tzx` | Stock 48K does not reach the title after extended playback with Instant On or Off; it remains at the ROM screen. Original 128K with Instant Off also fails to reach the title (`Phantom Club (Ocean, OR).tzx`) |
 | 🟢 | Pietro Bros. v1.91 (stop slip sliding fix) | `.tap` | The hybrid BASIC bootstrap and mounted remainder reach tape end in 48K and 128K. Starting a one-player game reaches active Phase 1 in both modes |
+| 🟠 | Ping Pong (Imagine original) | `.tzx` | Stock 48K stops at the load handoff with Instant On and Off. Player and control selection work and the court appears at the level selector; a rally was not verified (`Ping Pong (Imagine, OR).tzx`) |
+| 🟠 | Pink Panther (Gremlin original) | `.tzx` | Stock 48K reaches tape end with Instant On and Off. The title asks for Up or 0; the tested inputs did not enter a stage (`Pink Panther (Gremlin, OR).tzx`) |
+| 🟠 | Pixel Quest | `.tap` | Stock 48K reaches tape end and the title/control prompts with Instant On and Off. With Instant Off it advances to the Practice selection; first-stage gameplay remains unverified (`Pixel Quest.tap`) |
 | 🟢 | Platoon (Hit Squad and Ocean original, 48K) | `.tzx` | Both stop at the opening marker in stock 48K. One manual Play after setup loads the first jungle stage and stops at the next marker. Verified gameplay and scoring; the Ocean original was retested with Instant tape loading On and Off (`Platoon (Hit Squad).tzx`, `Platoon 48K (Ocean, OR) s1.tzx`) |
 | 🟠 | Platoon (Ocean original, 48K side 2) | `.tzx` | With Instant tape loading On and Off, load Side 1's common data in stock 48K. At the first `ENTERING THE COMBAT ZONE` screen, insert Side 2 without resetting and press `F5`. The jungle loads, the tape stops at its recorded marker, and movement and scoring work. This verifies the first section from Side 2, not the [documented restart after losing a later section](https://www.gamesdatabase.org/Media/SYSTEM/Sinclair_ZX_Spectrum/manual/Formated/Platoon_-_1988_-_Ocean_Software_Ltd..pdf#page=2) (`Platoon 48K (Ocean, OR) s2.tzx`) |
 | 🟢 | Platoon (Ocean original, 128K) | `.tzx` | Tape ends in original 128K. Cursor controls start the first jungle stage and reach the soldier selection after a scored encounter (`Platoon 128K (Ocean, OR_) s1.tzx`) |
@@ -248,8 +255,25 @@ name the setting does not establish that both settings were tested.
 | 🟢 | Quazatron (Hewson original) | `.tzx` | Tape ends in stock 48K. Keyboard controls start the game and move the droid in the opening isometric city (`Quazatron (Hewson, OR).tzx`) |
 | 🟢 | Rambo (Hit Squad) | `.tzx` | Long protected loader completes; title and game screens run |
 | 🟢 | Rambo (Ocean) | `.tzx` | Speedlock BASIC handoff uses real-ROM bootstrap; protected pulse loading completes without initial screen corruption |
+| 🔴 | Ramparts (Go! original) | `.tzx` | Stock 48K goes black at tape end with Instant On and Off. Original 128K with Instant Off also stays black after tape end (`Ramparts (Go!, OR).tzx`) |
+| 🟢 | Rapid Fire (Mastertronic original) | `.tzx` | Stock 48K reaches tape end and enters Level 1 with Instant On and Off (`Rapid Fire (Mastertronic, OR)).tzx`) |
+| 🟢 | Rasputin (Firebird Softlock, 48K) | `.tzx` | Stock 48K reaches tape end and opens the isometric playfield with Instant On and Off (`Rasputin 48K (Firebird, Softlock).tzx`) |
+| 🟢 | Rastan (Hit Squad, 128K) | `.tzx` | Original 128K stops after the first part with Instant On and Off. With Instant Off, acknowledge the prompt, press Play once and choose controls to enter Round 1. The filename says 1288K (`Rastan (Hit Squad) 1288K.tzx`) |
+| 🟢 | Rastan (Hit Squad, 48K) | `.tzx` | Stock 48K stops at the first recorded marker and enters Round 1 from its controls with Instant On and Off. Later record handoffs were not checked (`Rastan (Hit Squad) 48K.tzx`) |
+| 🟢 | Rastan (Imagine original, 128K) | `.tzx` | Original 128K stops after the first part with Instant On and Off. With Instant Off, acknowledge the prompt, press Play once and choose controls to enter Round 1 (`Rastan (Imagine, OR) 128K.tzx`) |
+| 🟢 | Rastan (Imagine original, 48K) | `.tzx` | Stock 48K stops at the first recorded marker and enters Round 1 from its controls with Instant On and Off. Later record handoffs were not checked (`Rastan (Imagine, OR) 48K.tzx`) |
 | 🟢 | Red Hawk (parts 1 and 2) | `.tap` | In 48K, both headered multi-stage CODE chains reach their distinct start screens and the tapes end cleanly. In original 128K, neither reached the same start screen |
+| 🟢 | Rentakill Rita (Mastertronic original) | `.tzx` | Stock 48K reaches tape end and opens the first isometric room with Instant On and Off (`Rentakill Rita (Mastertronic, OR).tzx`) |
 | 🟢 | Rick Dangerous (Kixx) | `.tzx` | Protected loading reaches the control-selection menu and remains stable |
+| 🔴 | Rider (Virgin original) | `.tzx` | Stock 48K starts stopped with a garbled image and ends at the ROM screen after Play with Instant On and Off. Original 128K with Instant Off also fails to reach gameplay (`Rider (Virgin, OR).tzx`) |
+| 🟢 | Road Blasters (Kixx, 128K) | `.tzx` | Original 128K reaches tape end and starts the road stage with Instant On and Off (`Road Blasters (Kixx) 128K.tzx`) |
+| 🟢 | Road Blasters (Kixx, 48K) | `.tzx` | Stock 48K loads Rally 1. Space at the play prompt starts the road stage with Instant On and Off (`Road Blasters (Kixx) 48K.tzx`) |
+| 🔴 | Road Blasters (US Gold original) | `.tzx` | Stock 48K returns to the ROM screen without reaching the game with Instant On or Off. Original 128K with Instant Off did not reach gameplay in the extended check (`Road Blasters (US Gold, OR).tzx`) |
+| 🟠 | Road Runner and Wile E. Coyote (Hi-Tec original) | `.tzx` | Stock 48K stops at the marker and reaches control setup with Instant On and Off. Play beyond setup remains unverified (`Road Runner And Wile E. Coyote (Hi-Tec, OR).tzx`) |
+| 🟠 | Road Runner (Kixx, Side 1) | `.tzx` | Stock 48K reaches tape end and accepts control/start input with Instant On and Off. Level 1 gameplay was not confirmed (`Road Runner (Kixx) s1.tzx`) |
+| 🟠 | Road Runner (Kixx, Side 2) | `.tzx` | Stock 48K continuation side was checked for playback with Instant On and Off; a same-session handoff from Side 1 was not reached (`Road Runner (Kixx) s2.tzx`) |
+| 🟠 | Road Runner (US Gold original, Side 1) | `.tzx` | Stock 48K reaches tape end and accepts control/start input with Instant On and Off. Level 1 gameplay was not confirmed (`Road Runner (US Gold, OR) s1.tzx`) |
+| 🟠 | Road Runner (US Gold original, Side 2) | `.tzx` | Stock 48K continuation side was checked for playback with Instant On and Off; a same-session handoff from Side 1 was not reached (`Road Runner (US Gold, OR) s2.tzx`) |
 | 🟢 | Robocop 2 (Ocean original) | `.tzx` | Protected loading reaches the title screen and remains stable |
 | 🟢 | Robocop 3 (Ocean original, SpeedLock 7) | `.tzx` | Protected loading reaches active gameplay and remains stable |
 | 🟢 | The Rocky Horror Show (CRL original and Alternative, 128K) | `.tzx` | Both tapes reach playable mansion movement in original 128K with Instant tape loading On and Off. At the Time Warp start prompt, press Enter, choose Brad or Janet, then confirm keyboard controls with Enter. The Alternative tape runs to end; the CRL tape auto-stops near the end of its final record and plays without resuming. Playing out that tail reaches tape end without interrupting gameplay (`The Rocky Horror Show (CRL, OR) 128k.tzx`, `The Rocky Horror Show (Alternative) 128K.tzx`) |
@@ -265,6 +289,7 @@ name the setting does not establish that both settings were tested.
 | 🟢 | Spy vs. Spy (Beyond original and Hi-Tec) | `.tzx` | Both tapes end in 48K and reach the animated split-screen demonstration |
 | 🟢 | Spy vs. Spy II: The Island Caper (Databyte original and Hi-Tec, both sides) | `.tzx` | All four images load independently in 48K and reach the split-screen demonstration. The Hi-Tec side 2 copy also accepts player selection and reaches the Player 1 controls menu |
 | 🟢 | Star Farce (Mastertronic original) | `.tzx` | In 48K, loading ends cleanly and reaches the credits and press-any-key prompt |
+| 🟢 | Star Firebirds (Firebird) | `.tzx` | Stock 48K reaches tape end with Instant On and Off and starts the one-player shooting stage with Instant On (`Star Firebirds (Firebird).tzx`) |
 | 🟢 | Star Paws (Software Projects original and Alternative) | `.tzx` | Both reach the animated title in 48K. The original automatically pauses at the handoff; the Alternative tape reaches end |
 | 🟢 | Star Trek (Mikro-Gen original) | `.tzx` | Loads through the native 48 BASIC tape path, stops tape playback automatically, and enters gameplay in both 48K and 128K |
 | 🟢 | Star Wars (Hit Squad) | `.tzx` | Loading reaches the complete X-Wing control menu and remains stable |
@@ -278,14 +303,20 @@ name the setting does not establish that both settings were tested.
 | 🟢 | Starstrike II (Realtime original) | `.tzx` | The tape ends cleanly in 48K and original 128K. Verified a new game through star-system and target selection into combat, with responsive steering and laser fire in both modes |
 | 🟢 | Steve Davis Snooker (CDS original and Blue Ribbon) | `.tzx` | Both reach the control menu and end the tape in 48K. Blue Ribbon also reaches the same menu in original 128K |
 | 🟢 | Stop the Express (Sinclair original) | `.tzx` | Normal Load Tape uses native ROM playback because the BASIC loader's CODE block crosses its relocated stack. The tape ends cleanly in 48K and original 128K at the same train demo and control prompt as the snapshots. Press `K` to start Stage 1 with keyboard controls; movement was verified in both modes |
+| 🟠 | Stormbringer (MAD original, 48K) | `.tzx` | Stock 48K reaches tape end and holds the controls menu with Instant On and Off; gameplay remains unverified (`Stormbringer 48K (MAD, OR).tzx`) |
 | 🟢 | Stormlord (Hewson original) | `.tzx` | In 48K, the tape ends cleanly at the illustrated controls and start screen |
 | 🟢 | Stormlord II: Deliverance (Hewson original) | `.tzx` | Part I reaches gameplay in stock 48K after one resume at the initial marker. Parts II and III reach gameplay with responsive keyboard movement in stock 48K and original 128K. Select the part at the initial stop, go to its named Level 2 or Level 3 section in Tape Transport, and press Play. At the score-code prompt, enter `RSJAREVA` for Part II or `RJOAAEVB` for Part III, then start from the game menu. Part II stops at the recorded marker with Part III unread; Part III reaches tape end. Neither restarts playback during gameplay |
 | 🟢 | Strange Loop (Virgin original, Bug-Byte, and TAP) | `.tap`, `.tzx` | Both TZXs end cleanly in 48K at the start and control options. `STRANGEL.TAP` automatically pauses at the illustrated title; Space then `0` reaches the first room |
+| 🟠 | Streaker (Bulldog original) | `.tzx` | Stock 48K reaches tape end and accepts input at its title and controls with Instant On and Off. Play beyond setup was not confirmed (`Streaker (Bulldog, OR).tzx`) |
 | 🟢 | Street Hawk (Crash Subscribers Edition) | `.tzx` | In 48K, loading ends at the high-score and control-selection screen |
+| 🟢 | Street Hawk (Ocean original) | `.tzx` | Stock 48K reaches tape end with Instant On and Off; Instant Off reaches active street gameplay with traffic (`Street Hawk (Ocean, OR).tzx`) |
 | 🟢 | Stunt Bike Simulator (Silverbird original) | `.tzx` | Native ROM loading completes the protected handoff and ends the tape in 48K and original 128K. Press `N` at the title to start the playable Hang-glider Drop event |
 | 🟢 | Subsunk (Firebird original) | `.tzx` | Stock 48K reaches tape end. Enter dismisses the introduction and opens the wardroom at the interactive text prompt (`Subsunk (Firebird, OR).tzx`) |
 | 🟢 | Stunt Car Racer (Kixx and Micro Style, 48K and 128K) | `.tzx` | The four tapes end cleanly and reach the title in their named modes. Space opens key selection on both Micro Style editions |
 | 🟢 | Super Cars (GBH, side 1 and side 2) | `.tzx` | The sides boot independently: side 1 is the 128K edition and reaches the sales office after Fire. Side 2 is the 48K edition; acknowledge the stop prompt and manually resume at `LOADING TRACK 1` to reach the first race. Later track loads were not checked |
+| 🟠 | Super Soccer (Imagine original) | `.tzx` | Stock 48K reaches tape end and advances through the animated intro with Instant On and Off. A match was not confirmed from this tape (`Super Soccer (Imagine, OR).tzx`) |
+| 🟠 | Super Stock Car (Mastertronic Plus original) | `.tzx` | Stock 48K reaches tape end and accepts input through car selection with Instant On and Off. A race was not confirmed (`Super Stock Car (Mastertronic Plus, OR).tzx`) |
+| 🟠 | Super Ted (Longman original) | `.tzx` | Stock 48K reaches tape end and the joystick question with Instant On and Off. Activity beyond that prompt was not confirmed (`Super Ted (Longman, OR).tzx`) |
 | 🟢 | Superman: The Game (Firebird original) | `.tzx` | Normal Load Tape uses native ROM playback, shows the loading artwork, and ends cleanly in 48K and original 128K. Press `8` at the options menu to start; player movement in Metropolis was verified in both modes |
 | 🟢 | Superman: The Man of Steel (Tynesoft original) | `.tzx` | Verified first-stage flight and firing in 48K and original 128K. The tape stops at the control menu, resumes automatically when the game starts loading the first stage, and stops again with the next record unread |
 | 🟢 | Target Renegade | `.tzx` | Both modes reach playable Level 1. In 48K, the tape stops once Level 1 is loaded. A gameplay-only level advance reaches `LOOKING FOR BLOCK 2` without moving the tape. One manual resume loads playable Level 2 and stops in the gap before the Level 3 header. In 128K, the complete game loads and transport reports tape end. Both modes remain responsive with good audio |
@@ -295,6 +326,7 @@ name the setting does not establish that both settings were tested.
 | 🟢 | The New Zealand Story (Hit Squad) | `.tzx` | On the original 128K, native ROM loading reaches the menu. Starting the game automatically resumes the tape and loads the first group of levels. The 1-1 to 1-2 transition plays from RAM with the tape cursor unchanged. The next actual tape request resumes automatically and loads the next group. At both stops the following record's pilot is still unread. Level transitions were exercised with the game's built-in level skip |
 | 🟢 | The Oracle's Cave (Doric Computer) | `.tzx` | ROM-driven multi-stage loading completes; maze generation and level selection lead into the playable cave |
 | 🟢 | Terrormolinos (Melbourne House original) | `.tzx` | Ends in both modes. A key advances past the introduction to the hallway, where the adventure accepts command input (`Terrormolinos (Melbourne House, OR).tzx`) |
+| 🟢 | Three Weeks in Paradise (Mikro-Gen original, 48K) | `.tzx` | Stock 48K reaches tape end with Instant On and Off; game start into the jungle was verified with Instant Off (`Three Weeks In Paradise 48K (Mikro-Gen, OR).tzx`) |
 | 🟢 | Through the Trapdoor (Alternative and Piranha original) | `.tzx` | Both editions end in 48K and original 128K. `S` opens the first room and keyboard controls change the scene (`Through The Trap Door (Alternative).tzx`, `Through The Trapdoor (Piranha, OR).tzx`) |
 | 🟢 | Thrust (Firebird original) | `.tzx` | Ends cleanly in both modes. Starting with the defined keys reaches the flight HUD and the high-score screen after a run (`Thrust (Firebird, OR).tzx`) |
 | 🟠 | Thrust II (Firebird original) | `.tzx` | Stock 48K reaches tape end and playable flight: `1` starts the game, `P` thrusts, and `Q` turns the ship. In original 128K, normal Load Tape stays at `Searching 00` after tape end. An aligned-pilot diagnostic and Fuse both got as far as the title artwork, but neither confirmed flight. Use stock 48K for this tape; original 128K is parked (`Thrust II (Firebird, OR).tzx`) |
@@ -305,20 +337,36 @@ name the setting does not establish that both settings were tested.
 | 🟢 | Thundercats (Elite original, 128K tape) | `.tzx` | In original 128K, the tape runs to end without a manual resume. Kempston fire starts the game and Level 1 responds to movement, jumping and sword attacks (`Thundercats (Elite, OR) 128k.tzx`) |
 | 🟢 | Thundercats (Elite original, 48K tape) | `.tzx` | Stock 48K stops at the first recorded marker and enters Level 1 with responsive keyboard movement and sword attacks; no resume is needed for the first level. In original 128K, press Play at each of the three recorded stops to finish loading. The tape ends and Level 1 plays with Kempston. Later 48K level loads were not checked (`Thundercats (Elite, OR) 48k.tzx`) |
 | 🟢 | Thundercats (Encore) | `.tzx` | Stock 48K reaches Level 1 with responsive keyboard controls and the tape still at the first marker. Original 128K loads continuously to tape end and Level 1 responds to Kempston movement, jumping and sword attacks. Later stage handoffs were not checked (`Thundercats (Encore).tzx`) |
+| 🟢 | Tir Na Nog (Gargoyle) | `.tzx` | Stock 48K reaches tape end. Entering the game from Options opens the playable plain with Instant On and Off (`Tir Na Nog (Gargoyle).tzx`) |
+| 🟢 | Tir Na Nog (Rebound) | `.tzx` | Stock 48K reaches tape end. Entering the game from Options opens the playable plain with Instant On and Off (`Tir Na Nog (Rebound).tzx`) |
 | 🟢 | Tokyo Gang (Spanish TAP) | `.tap` | Both modes finish loading. `1` starts the first street scene with the character and countdown HUD (`Tokyo Gang (Spanish).tap`) |
 | 🟢 | Toobin' (Hit Squad tape) | `.tzx` | The tape reaches End and starts a one-player river run in stock 48K and original 128K. Keyboard paddling changes the player's position and score compared with an idle run (`Toobin' (Hit Squad).tzx`) |
+| 🟢 | Top Cat in Beverly Hills Cats (Hi-Tec original) | `.tzx` | Stock 48K reaches tape end with Instant On and Off. Selecting Kempston and Continue enters the opening room with Instant Off (`Top Cat In Beverly Hills Cats (Hi-Tec, OR).tzx`) |
 | 🟢 | Top Gun (Hit Squad and Ocean original) | `.tzx` | Both tapes end. Enter from the options advances to the cockpit in stock 48K and original 128K (`Top Gun (Hit Squad).tzx`, `Top Gun (Ocean, OR).tzx`) |
+| 🔴 | Total Recall (Hit Squad) | `.tzx` | Stock 48K shows the loading artwork but returns to the ROM screen by tape end with Instant On and Off (`Total Recall (Hit Squad).tzx`) |
+| 🔴 | Total Recall (Ocean original) | `.tzx` | Stock 48K shows the loading artwork but returns to the ROM screen by tape end with Instant On and Off (`Total Recall (Ocean, OR).tzx`) |
+| 🟠 | Toyota Celica GT Rally (GBH, Side 1) | `.tzx` | Stock 48K reaches the turn-tape-over prompt with Instant On and Off. Swapping to Side 2 without resetting advances to Preferences in both settings. Instant Off reaches the practice cockpit at Start Your Engine; driving was not confirmed (`Toyota Celica GT Rally (GBH) s1.tzx`) |
+| 🟠 | Toyota Celica GT Rally (GBH, Side 2) | `.tzx` | Stock 48K reads this side in the live Side 1 session with Instant On and Off. Instant Off advances from Preferences to the practice cockpit; driving was not confirmed (`Toyota Celica GT Rally (GBH) s2.tzx`) |
+| 🔴 | Trailblazer (Gremlin original) | `.tzx` | Stock 48K ends at the ROM screen with Instant On and Off. Original 128K with Instant Off also ends without reaching the game (`Trailblazer (Gremlin, OR).tzx`) |
+| 🟢 | Trailblazer (Ricochet) | `.tzx` | Stock 48K reaches tape end with Instant On and Off. With Instant Off, Play the Game starts the Easy Going course and the timer advances (`Trailblazer (Ricochet).tzx`) |
 | 🟢 | Trantor (Go! original) | `.tzx` | Stock 48K and original 128K reach tape end and finish the opening animation. Space cycles the menu icons and Enter selects one. After redefining the keyboard controls and selecting Play, Trantor moves in both directions and fires the flamethrower against active enemies with the tape ended (`Trantor (Go!, OR).tzx`) |
 | 🟢 | Trashman (New Generation original) | `.tzx` | Stock 48K and original 128K both load to tape end. All five Montague Road bins were emptied and returned, and the next round at Pulteney Road was offered (`Trashman (New Generation, OR).tzx`) |
 | 🟢 | Travel with Trashman (New Generation original) | `.tzx` | Stock 48K and original 128K both load to tape end. Completed the single-player visa application, flew from London to Paris, caught all 50 frogs and returned to the map with Paris marked `Job completed` (`Travel with Trashman (New Generation, OR).tzx`) |
 | 🟢 | The Way of the Exploding Fist (Melbourne House original and Ricochet) | `.tzx` | Both releases complete their multi-file load and reach the animated title screen; explicit BASIC CODE destinations override conflicting header addresses |
+| 🟠 | TT Racer (Digital Integration original, Lenslok) | `.tzx` | Stock 48K ends the tape with Instant On and Off and starts the Lenslok alignment prompt. No authenticated gameplay check was made (`TT Racer (Digital Integration, OR, Lenslok).tzx`) |
 | 🟢 | Turbo Esprit (Durell original, side 2) | `.tzx` | ROM-driven loading and the explicit copyright prompts advance to the city-selection menu |
 | 🟢 | Turbo Out Run | `.tap` | In 128K, native ROM loading reaches the start screen and stops automatically. A timer-assisted gameplay run advances from New York to Washington: the tape resumes automatically, then stops again during Washington gameplay without consuming the following Pittsburgh record |
+| 🟠 | Turrican 2 (Kixx) | `.tzx` | Stock 48K stops at the title and reaches the Start Tape prompt with Instant On and Off. The tested manual resume with Instant Off ends at the ROM screen rather than entering gameplay (`Turrican 2 (Kixx).tzx`) |
+| 🟠 | Turrican (Kixx) | `.tzx` | Stock 48K reaches a tape stop and a Start Tape prompt with Instant On and Off. The tested resume did not confirm gameplay. An original 128K Instant Off attempt did not pass the loader (`Turrican (Kixx).tzx`) |
 | 🟢 | Universal Hero (Mastertronic original) | `.tzx` | Loads, stops tape playback automatically, and enters gameplay in both 48K and 128K. Raw loads that require real ROM behavior run through the tape signal |
 | 🟢 | Uridium and Uridium Plus (Hewson original) | `.tzx` | Both releases preserve their intentionally malformed BASIC headers under native ROM loading and reach the animated title sequence from 48K and 128K startup; Uridium auto-stops at its completed handoff and Uridium Plus ends cleanly |
 | 🟢 | V (Ocean original) | `.tzx` | Native ROM loading completes, ends the tape cleanly, and reaches the control-selection menu |
 | 🟢 | Virus (Firebird original) | `.tzx` | Mounted protected loading completes, ends the tape cleanly, and reaches the title/input prompt |
 | 🟢 | Vixen (Martech original, sides 1 and 2) | `.tzx` | Both sides independently reach the control-selection menu and stop at their appropriate handoff boundaries |
+| 🟠 | Viz: The Computer Game (Tronix, Tape 1 Side 1) | `.tzx` | Stock 48K reaches control selection and requests Tape 1 Side 2 with Instant On and Off. With Instant Off the live Side 2 swap advances to the request for Tape 2 Side 2 (`Viz - The Computer Game (Tronix) t1s1.tzx`) |
+| 🟠 | Viz: The Computer Game (Tronix, Tape 1 Side 2) | `.tzx` | Stock 48K reads the side through its marker when checked separately with Instant On and Off. In the live session with Instant Off this side advances to the Tape 2 Side 2 request (`Viz - The Computer Game (Tronix) t1s2.tzx`) |
+| 🟠 | Viz: The Computer Game (Tronix, Tape 2 Side 1) | `.tzx` | Stock 48K reads the side to a recorded marker with Instant On and Off. Its gameplay handoff was not reached (`Viz - The Computer Game (Tronix) t2s1.tzx`) |
+| 🟠 | Viz: The Computer Game (Tronix, Tape 2 Side 2) | `.tzx` | Stock 48K reads the side to a recorded marker with Instant On and Off. Its gameplay handoff was not reached (`Viz - The Computer Game (Tronix) t2s2.tzx`) |
 | 🟠 | Wake Me Up! (English v2.0) | `.tap` | The tape ends in stock 48K. Skipping the animated intro reaches the Options, Help and Play menu; playable movement was not confirmed (`WAKEMEUP ENG 2.0.tap`) |
 | 🟢 | Wanted! Monty Mole (Gremlin original) | `.tzx` | In 48K mode, the ROM-driven continuation completes, ends the tape cleanly, reaches the options menu, and enters gameplay |
 | 🟢 | WEC Le Mans (Imagine original, sides A and B) | `.tzx` | Protected loading reaches active racing in both machine modes. The 128K load consumes side A completely; in 48K mode, gameplay reaches the side-B request, the first side-B record stops at its explicit marker, and the later manual resume consumes the final record before the game reaches its high-score screen |
@@ -327,6 +375,8 @@ name the setting does not establish that both settings were tested.
 | 🟢 | Willy's New Mansion: Special Edition | `.tap`, `.tzx` | Both formats reach the difficulty-selection menu and remain stable |
 | 🟢 | Wizball (Hit Squad and Ocean original) | `.tzx` | Both tapes stop at the recorded marker in stock 48K. Selecting Kempston and pressing Fire starts Level 1 and reaches the live playfield without resuming the tape (`Wizball (Hit Squad).tzx`, `Wizball (Ocean, OR).tzx`) |
 | 🟢 | Wizball (TAP) | `.tap` | In stock 48K with Instant tape loading On and Off, the tape ends before gameplay. Press Enter to reach the options menu, select `3` (Kempston), then press Fire at `GET READY!`. Level 1 responds to steering and firing. The same start sequence works on both verified TZX releases, which stop at their recorded markers instead of reaching tape end (`wizball.tap`) |
+| 🟠 | WWF WrestleMania (Ocean original, Side 1) | `.tzx` | Stock 48K stops at the keypress prompt and resumes to the wrestler selector with Instant On and Off. Original 128K with Instant Off reaches the same selector. Stock 48K with Instant Off advances to the player menu, but the header is garbled and a match was not confirmed (`WWF WrestleMania (Ocean, OR) s1.tzx`) |
+| 🟠 | WWF WrestleMania (Ocean original, Side 2) | `.tzx` | Stock 48K reads to tape end when checked separately with Instant On and Off. The attempted live swap with Instant Off left the game at its play-tape prompt; the correct match-loading handoff was not confirmed (`WWF WrestleMania (Ocean, OR) s2.tzx`) |
 | 🟢 | Yabba Dabba Doo! (Bug-Byte and Quicksilva original) | `.tzx` | Both tapes reach End and enter the opening Flintstones playfield in stock 48K (`Yabba Dabba Doo! (Bug-Byte).tzx`, `Yabba Dabba Dooo! (Quicksilva, OR).tzx`) |
 | 🟢 | Yie Ar Kung-Fu (Hit Squad and Imagine original) | `.tzx` | Both tapes reach End in stock 48K. One-player start advances to the first fight against Buchu (`Yie Ar Kung - Fu (Hit Squad).tzx`, `Yie Ar Kung Fu (Imagine, OR).tzx`) |
 | 🟢 | Yie Ar Kung-Fu II (Imagine original) | `.tzx` | Stock 48K reaches tape end. Choose Kempston with `3`, wait for the player menu, then press `1` to reach Stage 1 fighting (`Yie Ar Kung Fu II (Imagine, OR).tzx`) |
@@ -384,6 +434,7 @@ name the setting does not establish that both settings were tested.
 | 🟢 | The Artist II | `.sna` | Resumes in keyboard mode despite the retained LOADING banner. Kempston pointer movement and button reads are verified after selecting **Extras → KEMPS MOUSE**. The snapshot was saved without the program's AMX startup flag; use the verified +3 disk for AMX (`artist2.sna`) |
 | 🟢 | Athena | `.sna` | Snapshot reaches the active title/game screen and remains stable for 2,000 frames (`athena.sna`) |
 | 🟢 | Auf Wiedersehen Monty | `.sna`, `.z80` | Both snapshots reach the control menu and remain stable for 2,000 frames |
+| 🟢 | Automania | `.sna` | Enter starts the assembly floor with active conveyor hazards in stock 48K (`Automania.sna`) |
 | 🟢 | Back to Skool | `.sna` | Snapshot reaches the active demonstration screen and remains stable for 2,000 frames |
 | 🟢 | Barbarian / Barbarian II | `.sna` | Both snapshots reach their complete title or demonstration-selection screens and remain stable for 2,000 frames |
 | 🟢 | Basket Master (Dinamic) | `.sna` | Stock 48K restores the Spanish release, and one-player selection reaches a live match with the timer and scoring active (`Fernando Martin Basket Master (Dinamic).sna`) |
@@ -470,13 +521,17 @@ name the setting does not establish that both settings were tested.
 | 🟢 | Terrormolinos | `.sna` | In stock 48K, input advances past the introduction to the hallway and reaches the command prompt (`termolin.sna`) |
 | 🟠 | The Fall Guy | `.sna` | Restores the title/credits screen; gameplay not exercised. |
 | 🟢 | The Incredible Shrinking Fireman | `.sna`, `.z80` | Both snapshots restore the control menu and start the first room. Kempston movement progresses to The Stretching Plant room. |
+| 🟢 | Three Weeks in Paradise | `.sna` | Entering the game from the keyboard menu reaches the opening jungle in stock 48K (`3weeks.sna`) |
+| 🟢 | Three Weeks in Paradise (twip) | `.z80` | Stock 48K restores the title and starts the opening jungle (`twip.z80`) |
 | 🟢 | Through the Trapdoor | `.sna` | In stock 48K, `S` starts the first room and keyboard input changes the scene (`tttdoor.sna`) |
 | 🟠 | Thrust | `.z80` | Restores to the key setup and reaches the in-game HUD or high-score screen. Sustained flight was not confirmed for the snapshot (`thrust.z80`) |
 | 🟢 | Thrust II (thrust2 snapshot) | `.sna` | Stock 48K starts a player-controlled run from the attract screen. Thrust and turning change the ship's position and heading compared with an idle run (`thrust2.sna`). |
 | 🟢 | Thrust II (thrustii snapshot) | `.sna` | Stock 48K reaches the first field with a live HUD; `P` thrusts and `Q` turns the ship, matching the Firebird tape in 48K (`thrustii.sna`) |
 | 🟢 | Thundercats (128K snapshot) | `.z80` | Both filenames contain the same SHA-256 content. In original 128K, choose joystick and Kempston at the title, then press Fire. Level 1 starts and responds to movement and jumping (`Thundercats 128.z80`, `TCATS128.Z80`). |
 | 🟢 | Thundercats (48K snapshots) | `.sna` | Both stock 48K snapshots start Level 1 after keyboard setup and respond to movement during the first enemy encounter (`thuncats.sna`, `thunderc.sna`). |
+| 🟢 | Tir Na Nog | `.sna` | Stock 48K restores the options and enters the opening plain (`tir-na-nog.sna`) |
 | 🟢 | Tokyo Gang (Spanish snapshot) | `.sna` | Stock 48K accepts `1` and reaches the first street scene with the running countdown (`Tokyo Gang (Spanish).sna`) |
+| 🟢 | Top Cat in Beverly Hills Cats | `.z80` | Stock 48K restores the title. Selecting Kempston and Continue enters the opening room (`Top Cat.z80`) |
 | 🟢 | Top Gun | `.sna` | Stock 48K reaches the cockpit after selecting the players and controls (`topgun.sna`) |
 | 🟢 | Total Eclipse II: The Sphinx Jinx | `.sna` | Select keyboard and press Enter in stock 48K to enter the 3D opening area (`totalec2.sna`) |
 | 🟢 | Trantor | `.sna` | Stock 48K finishes the opening animation and reaches the same menu as the tape. Redefining the keys and selecting Play gives responsive movement and flamethrower combat in the opening stage (`Trantor.sna`) |
@@ -493,13 +548,19 @@ name the setting does not establish that both settings were tested.
 | 🟢 | Oracle's Cave | `.sna` | Snapshot reaches quest selection and remains stable (`oracle.sna`) |
 | 🟢 | Pac-Land | `.sna` | Snapshot reaches the high-score screen and remains stable (`Pacland.sna`) |
 | 🟢 | Paperboy | `.sna` | Snapshot reaches the high-score/start screen and remains stable (`Paperboy.sna`) |
+| 🟢 | Paws | `.sna` | Stock 48K restores the title. Selecting keyboard and a level starts the opening playfield with the score, stamina and life counters visible (`paws.sna`) |
 | 🟢 | Pentagram | `.sna` | Keyboard selection and start reach isometric woodland gameplay (`pentgram.sna`) |
+| 🟠 | Ping Pong | `.sna` | Stock 48K restores the one-player selector and reaches the court's level selector; a rally was not verified (`pingpong.sna`) |
 | 🟢 | Platoon | `.sna` | Cursor controls start the first jungle stage; the run reaches soldier selection with a score of 1,500 (`platoon.sna`) |
+| 🟢 | Pyjamarama | `.sna` | Enter starts the game after the control screen; the opening staircase room runs in stock 48K (`pyjamara.sna`) |
 | 🟢 | Quazatron | `.sna` | Keyboard selection and start reach the opening isometric city and move the droid (`quazatrn.sna`) |
 | 🟢 | Rainbow Islands | `.z80` | Snapshot reaches the complete title screen and remains stable |
 | 🟢 | Rambo | `.sna` | Snapshot reaches the high-score/title screen and remains stable (`rambo.sna`) |
+| 🟢 | Rasputin | `.sna` | Stock 48K restores the control menu and enters the isometric playfield (`Rasputin.sna`) |
 | 🟢 | Red Hawk | `.sna` | Snapshot reaches active gameplay and remains stable (`redhawk.sna`) |
+| 🟠 | Super Stock Car | `.sna` | Stock 48K restores the title and advances to car selection; a race was not verified (`sstcars.sna`) |
 | 🟢 | Target Renegade (Hit Squad filenames) | `.sna`, `.z80` | Both 128K snapshots reach the title/high-score screen and remain stable; the converted SNA also passes exact representable-state round-trip validation; menu-level checks confirm Sinclair 1 responds to keys 1-5 and Sinclair 2 to keys 6-0 |
+| 🟢 | Rentakill Rita | `.z80` | Stock 48K restores the control menu and opens the first isometric room (`Rentakill Rita.z80`) |
 | 🟢 | Robocop | `.z80` | 128K snapshot loads and executes (`Robocop_1988_Ocean_a_128K.z80`) |
 | 🟢 | Robocop 3 | `.z80` | Snapshot reaches active gameplay and remains stable |
 | 🟠 | The Rocky Horror Show | `.sna` | The stock 48K snapshot advances from the Time Warp sequence to the Brad/Janet selector. Mansion gameplay was not confirmed (`rockyhs.sna`) |
@@ -513,20 +574,29 @@ name the setting does not establish that both settings were tested.
 | 🟢 | Spy Hunter | `.sna` | Both snapshots reach the start and control menu (`spyhunt.sna`, `spyhuntr.sna`) |
 | 🟢 | Spy vs. Spy | `.sna` | Both snapshots run the animated split-screen demonstration (`Spy vs Spy.sna`, `spyvspy.sna`) |
 | 🟢 | Spy vs. Spy II: The Island Caper | `.z80` | Restores to the animated split-screen options screen (`spyvspy2.z80`) |
+| 🟢 | StarBlade | `.z80` | Stock 48K restores the controls and reaches the opening playfield (`STARBLAD.Z80`) |
 | 🟢 | Starglider | `.sna` | Snapshot reaches the control menu and remains stable |
+| 🟢 | Star Firebirds | `.z80` | Stock 48K restores the menu and starts the shooting stage (`STARFIRB.Z80`) |
 | 🟢 | Star Wars | `.sna` | Snapshot reaches the complete title screen and remains stable |
 | 🟠 | Starstrike II (existing snapshot) | `.sna` | Loads into the cockpit, but part of the display corrupts during the attract sequence and remains corrupt in the start menus in stock 48K and original 128K. A second emulator reproduces the attract-screen corruption from the same file. Use the original tape or the snapshot captured from it (`Starstrike II.sna`) |
 | 🟢 | Starstrike II (captured from the verified tape) | `.sna` | A 48K snapshot captured after the original TZX ends. Loaded in stock 48K and original 128K through a clean attract sequence, star-system and target selection, and combat with scoring (`Starstrike II (from verified tape).sna`) |
 | 🟢 | Stop the Express | `.sna` | Both snapshots run the animated train and control prompt (`express.sna`, `stop_the.sna`) |
+| 🟠 | Stormbringer (128K) | `.z80` | Original 128K restores into the live game code and settles on the controls menu after the initially garbled display. Play past that menu was not confirmed (`Stormbringer 128.z80`) |
+| 🟠 | Stormbringer (48K) | `.sna` | Stock 48K restores to BASIC. Running the resident program reaches the Stormbringer controls menu; gameplay remains unverified (`Stormbringer.sna`) |
 | 🟢 | Stormlord | `.sna` | Restores to the illustrated title sequence (`stormlor.sna`) |
 | 🟢 | Stormlord II: Deliverance | `.sna` | Both snapshots reach the full title and control prompt after declining or dismissing their trainer prompts with `N` (`storml2.sna`, `storl2-2.sna`) |
 | 🟢 | Strange Loop | `.z80` | Restores to the illustrated title screen (`Strangeloop.z80`) |
+| 🟠 | Streaker | `.z80` | Stock 48K restores the title and accepts input; play beyond setup was not confirmed (`Streaker.z80`) |
+| 🟢 | Street Hawk (shawk) | `.sna` | Stock 48K restores the control menu and starts street gameplay with oncoming traffic (`shawk.sna`) |
 | 🟢 | Strip Poker | `.sna` | Restores to the card table and betting prompt (`Strip Poker.sna`) |
 | 🟢 | Stunt Car Racer | `.z80` | Restores to the 128K title and Space prompt (`Stunt Car Racer.z80`) |
+| 🟢 | Super Soccer (ssoccer) | `.sna` | Stock 48K restores the team and options menu and starts a match with an advancing clock (`ssoccer.sna`) |
+| 🟠 | Super Soccer (Z80) | `.z80` | Stock 48K restores the animated intro; a match was not confirmed from this snapshot (`super soccer.z80`) |
 | 🟢 | Super Star Trek | `.sna` | Restores to the German title; `J` advances to the opening briefing and instructions prompt |
 | 🟢 | The Great Escape | `.sna`, `.z80` | Both snapshots reach the control-selection screen and remain stable |
 | 🟢 | The Thompson Twins | `.sna` | Snapshot reaches active gameplay and remains stable (`ttwins.sna`) |
 | 🟢 | The Way of the Exploding Fist | `.sna` | Snapshot reaches active gameplay and remains stable (`fist.sna`) |
+| 🟢 | TT Racer | `.sna` | Stock 48K restores the title and enters the motorcycle track view (`TT Racer.sna`) |
 | 🟢 | Universal Hero | `.sna` | Snapshot reaches active gameplay and remains stable for 2,000 frames (`unihero.sna`) |
 | 🟢 | Uridium / Uridium Plus | `.sna`, `.z80` | Both snapshots reach stable title/game screens (`Uridium.sna`, `uridplus.z80`) |
 | 🟢 | V | `.sna` | Snapshot reaches the control-selection menu and remains stable for 2,000 frames (`v.sna`) |
