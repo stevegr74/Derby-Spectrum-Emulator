@@ -218,9 +218,10 @@ namespace Derby.Tape
             return false;
         }
 
-        internal static bool HasToneDelimitedProtectedCodeHandoff(IReadOnlyList<TapeBlock> blocks)
+        internal static bool HasTimingSensitiveProtectedCodeHandoff(IReadOnlyList<TapeBlock> blocks)
         {
             int index = 0;
+            ushort codePauseMs = 0;
 
             TapeBlock? NextSignal()
             {
@@ -240,9 +241,20 @@ namespace Derby.Tape
                 if (header.Type != type || data is not { CanUseRomLoadTrap: true, Flag: DataFlag } ||
                     data.Payload?.Length != header.DataLength)
                     return false;
+                if (type == CodeType)
+                    codePauseMs = data.PauseAfterBlockMs;
             }
 
-            return NextSignal() is { Kind: TapeBlockKind.PureTone } &&
+            TapeBlock? firstProtectedSignal = NextSignal();
+            // A ROM-speed CODE record can hand off to a turbo pilot during its recorded pause.
+            if (codePauseMs > 0 && firstProtectedSignal is
+                {
+                    Kind: TapeBlockKind.Data, CanUseRomLoadTrap: false, PilotPulseCount: > 0,
+                    PilotPulseLength: > 0, SyncFirstPulseLength: > 0, SyncSecondPulseLength: > 0
+                })
+                return true;
+
+            return firstProtectedSignal is { Kind: TapeBlockKind.PureTone } &&
                    NextSignal() is { Kind: TapeBlockKind.Pause, PauseAfterBlockMs: > 0 } &&
                    NextSignal() is { Kind: TapeBlockKind.Data, CanUseRomLoadTrap: false };
         }
