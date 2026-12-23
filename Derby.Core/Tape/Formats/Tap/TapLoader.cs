@@ -2265,21 +2265,9 @@ namespace Derby.Tape
 
         internal static bool HasNonCanonicalLeadingBasicProgram(IReadOnlyList<TapeBlock> blocks, bool checkAutoStartLine = false)
         {
-            int index = 0;
-            while (index < blocks.Count && blocks[index].Kind == TapeBlockKind.Metadata)
-                index++;
-
-            if (index + 1 >= blocks.Count ||
-                !IsStandardHeaderBlock(blocks[index]) ||
-                blocks[index + 1].Flag != DataFlag)
-            {
+            if (!TryGetLeadingBasicProgramData(blocks, out TapHeaderInfo header, out byte[] payload))
                 return false;
-            }
 
-            TapHeaderInfo header = ParseHeaderInfo(blocks[index]);
-            byte[]? payload = blocks[index + 1].Payload;
-            if (header.Type != ProgramType || header.ProgramLength == 0 || payload == null)
-                return false;
             if (header.ProgramLength > payload.Length)
                 return true;
 
@@ -2310,6 +2298,50 @@ namespace Derby.Tape
             // The ROM can start at the next line; the bootstrap requires an exact line.
             return checkAutoStartLine && header.AutoStartLine is > 0 and < 32768 &&
                 header.AutoStartLine < previousLineNumber && !hasExactAutoStartLine;
+        }
+
+        internal static bool HasLeadingBasicLineOutsideRecordedData(IReadOnlyList<TapeBlock> blocks)
+        {
+            if (!TryGetLeadingBasicProgramData(blocks, out TapHeaderInfo header, out byte[] payload))
+                return false;
+
+            int cursor = 0;
+            while (cursor < header.ProgramLength)
+            {
+                if (payload.Length - cursor < 4)
+                    return true;
+
+                int lineLength = payload[cursor + 2] | (payload[cursor + 3] << 8);
+                cursor += 4 + lineLength;
+                if (cursor > payload.Length)
+                    return true;
+            }
+
+            return false;
+        }
+
+        private static bool TryGetLeadingBasicProgramData(
+            IReadOnlyList<TapeBlock> blocks, out TapHeaderInfo header, out byte[] payload)
+        {
+            header = default!;
+            payload = [];
+            int index = 0;
+            while (index < blocks.Count && blocks[index].Kind == TapeBlockKind.Metadata)
+                index++;
+
+            if (index + 1 >= blocks.Count ||
+                !IsStandardHeaderBlock(blocks[index]) ||
+                blocks[index + 1].Flag != DataFlag)
+            {
+                return false;
+            }
+
+            header = ParseHeaderInfo(blocks[index]);
+            if (header.Type != ProgramType || header.ProgramLength == 0 || blocks[index + 1].Payload is not byte[] data)
+                return false;
+
+            payload = data;
+            return true;
         }
 
         private readonly record struct BootstrapExecutionResult(int IgnoredLoadCount, int ConsumedMountedLoadCount)
