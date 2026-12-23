@@ -158,6 +158,11 @@ namespace Derby.Tape
             if (reason is not (TapeLoadPlanReason.NonCanonicalBasicProgram or TapeLoadPlanReason.LeadingCodeRequiresNativeLoad))
                 return false;
 
+            // An incomplete BASIC line needs the ROM's live load behavior.
+            if (reason == TapeLoadPlanReason.NonCanonicalBasicProgram &&
+                TapLoader.HasLeadingBasicLineOutsideRecordedData(blocks))
+                return false;
+
             bool hasData = false;
             foreach (TapeBlock block in blocks)
             {

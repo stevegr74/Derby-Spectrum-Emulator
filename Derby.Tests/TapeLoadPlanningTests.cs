@@ -56,6 +56,22 @@ namespace Derby.Tests
             Assert.Equal(TapeTransportState.Ended, normal.TapeTransportState);
         }
 
+        [Theory]
+        [InlineData(1, true)]
+        [InlineData(255, false)]
+        public void InstantTapeLoading_RequiresBasicLinesToFitRecordedData(byte secondLineLength, bool eligible)
+        {
+            byte[] line = BuildBasicLine(10, Token(226));
+            byte[] program = [..line, 0x00, 0x14, secondLineLength, 0x00, 0x0D];
+            var blocks = TapLoader.ParseBlocks(BuildTap(
+                BuildHeaderBlock(0, "BOOT", (ushort)program.Length, 10, (ushort)(program.Length - 1)),
+                BuildDataBlock(program)));
+
+            Assert.True(TapLoader.HasNonCanonicalLeadingBasicProgram(blocks));
+            Assert.Equal(eligible, TapeExecutionEngine.CanInstantLoadNativeTape(
+                TapeLoadPlanReason.NonCanonicalBasicProgram, blocks));
+        }
+
         [Fact]
         public void InstantTapeLoading_RejectsProtectedSignalsStopsAndInvalidRecords()
         {
