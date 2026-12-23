@@ -271,6 +271,10 @@ namespace Derby.Tape
                         "A standard CODE record in the mixed tape overlaps the bootstrap stack; preserve the native BASIC stack and tape handoff.");
                 }
 
+                if (canStartNativeRom && TapLoader.HasTimingSensitiveProtectedCodeHandoff(blocks) &&
+                    TapLoader.LeadingBasicProgramHasMachineCodeHandoff(blocks))
+                    return PlanNativeProtectedCodeHandoff();
+
                 return new TapeLoadPlan(
                     TapeLoadStrategy.BootstrapHybrid,
                     TapeLoadPlanReason.MixedTapeBootstrap,
@@ -292,13 +296,8 @@ namespace Derby.Tape
                 if (TapeExecutionEngine.ContainsElectricallyDecodedProtectedStream(blocks) &&
                     TapLoader.LeadingBasicProgramHasMachineCodeHandoff(blocks))
                 {
-                    if (canStartNativeRom && TapLoader.HasToneDelimitedProtectedCodeHandoff(blocks))
-                    {
-                        return new TapeLoadPlan(
-                            TapeLoadStrategy.RomBootstrapMounted,
-                            TapeLoadPlanReason.ProtectedMachineCodeHandoffRequiresNativeLoad,
-                            "The standard CODE loader hands off to a sync tone, silence, and custom data; preserve the transition with native ROM loading.");
-                    }
+                    if (canStartNativeRom && TapLoader.HasTimingSensitiveProtectedCodeHandoff(blocks))
+                        return PlanNativeProtectedCodeHandoff();
 
                     if (canStartNativeRom && use128kMode && TapLoader.HasCodeOverlappingBootstrapStack(blocks))
                     {
@@ -361,6 +360,11 @@ namespace Derby.Tape
                 TapeLoadPlanReason.NoSafeAccelerationPath,
                 "Tape does not have a safe fake-load bootstrap path.");
         }
+
+        private static TapeLoadPlan PlanNativeProtectedCodeHandoff() => new(
+            TapeLoadStrategy.RomBootstrapMounted,
+            TapeLoadPlanReason.ProtectedMachineCodeHandoffRequiresNativeLoad,
+            "The standard CODE loader hands off to a custom signal across recorded silence; preserve the transition with native ROM loading.");
 
         private static TapeLoadPlan CreateRomSwapCodeLoadPlan() => new(
             TapeLoadStrategy.RomBootstrapMounted,

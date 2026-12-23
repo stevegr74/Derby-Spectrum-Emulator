@@ -172,6 +172,49 @@ namespace Derby.Tests
         }
 
         [Theory]
+        [InlineData(SpectrumMachineModel.Spectrum48K, false)]
+        [InlineData(SpectrumMachineModel.Spectrum48K, true)]
+        [InlineData(SpectrumMachineModel.Spectrum128K, false)]
+        [InlineData(SpectrumMachineModel.Spectrum128K, true)]
+        public void ProtectedMachineCodeHandoff_PreservesCodePauseBeforeTurboPilot(
+            SpectrumMachineModel model, bool instantLoading)
+        {
+            var machine = new SpectrumMachine(Path.Combine(AppContext.BaseDirectory, "ROMs"));
+            machine.Reset(model);
+            byte[] program = BuildBasicProgram(
+                BuildBasicLine(10, Token(253), Ascii("28671"), NumberMarker(28671)),
+                BuildBasicLine(20, Token(239), Ascii("\"ENGINE\""), Token(175), Ascii("28672"), NumberMarker(28672)),
+                BuildBasicLine(30, Token(249), Token(192), Ascii("28672"), NumberMarker(28672)));
+            byte[] code = [0x3E, 0xA5, 0x32, 0x00, 0x90, 0xC9];
+            var blocks = new List<TapeBlock>(TapLoader.ParseBlocks(BuildTap(
+                BuildHeaderBlock(0, "BOOT", (ushort)program.Length, 10, (ushort)program.Length),
+                BuildDataBlock(program),
+                BuildHeaderBlock(3, "ENGINE", (ushort)code.Length, 0x7000, 0),
+                BuildDataBlock(code))));
+            blocks[3] = TapeBlock.CreateData(BuildDataBlock(code), 2168, 3223, 667, 735, 855, 1710, 8, 2000);
+            blocks.Add(TapeBlock.CreateTurboByteStreamData([0xFF, 0xA5, 0x5A], 2140, 2800, 670, 730, 470, 940, 8, 0));
+
+            TapeLoadPlan plan = TapeLoadPlanner.Create(machine, blocks);
+            Assert.Equal(TapeLoadPlanReason.ProtectedMachineCodeHandoffRequiresNativeLoad, plan.ReasonCode);
+            int? blockAtUsr = null;
+            var beforeInstruction = machine.Cpu.BeforeInstruction;
+            machine.Cpu.BeforeInstruction = cpu =>
+            {
+                if (cpu.Regs.PC == 0x7000 && !blockAtUsr.HasValue)
+                    blockAtUsr = machine.CaptureTapeDeck()?.BlockIndex;
+                return beforeInstruction?.Invoke(cpu) == true;
+            };
+            TapeExecutionResult result = TapeExecutionEngine.Execute(machine, "turbo-handoff.tzx", blocks, plan,
+                initialEarLevelHigh: false, instantLoading: instantLoading);
+            Assert.Equal(0, result.ConsumedBlockCount);
+            for (int frame = 0; frame < 2000 && machine.PeekMemory(0x9000) != 0xA5; frame++)
+                machine.ExecuteFrame();
+
+            Assert.Equal((byte)0xA5, machine.PeekMemory(0x9000));
+            Assert.Equal(3, blockAtUsr);
+        }
+
+        [Theory]
         [InlineData(SpectrumMachineModel.Spectrum48K, true)]
         [InlineData(SpectrumMachineModel.Spectrum128K, true)]
         [InlineData(SpectrumMachineModel.Spectrum128K, false)]
