@@ -103,7 +103,7 @@ namespace Derby.Tape
             // Let authored stop markers and the silence after the last consumed
             // record finish without inserting another automatic stop.
             if (tape == null || tape.IsPlaybackPaused || tape.HasCompletedPlayback ||
-                tape.IsInSilenceBeforeStopMarker || tape.IsInTrailingSilenceAfterFinalClaimedRomRecord)
+                tape.IsInSilenceBeforeStopMarker || tape.IsInTrailingSilenceAfterFinalDataBlock)
             {
                 LoaderActivityObserved = false;
                 HandoffFrames = 0;

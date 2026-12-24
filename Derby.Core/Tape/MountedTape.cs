@@ -128,14 +128,18 @@ namespace Derby.Tape
             earPlaybackState == EarPlaybackState.Pause &&
             earNextBlockIndexAfterPause == earPlaybackBlockIndex &&
             blocks[nextBlockIndex].IsLoadableRomBlock;
-        internal bool IsInTrailingSilenceAfterFinalClaimedRomRecord =>
-            nextBlockIndex == blocks.Count && IsInTrailingSilenceAfterClaimedRomRecord;
+        internal bool IsInTrailingSilenceAfterFinalDataBlock =>
+            IsInTrailingSilenceAfterConsumedData &&
+            FindNextPlaybackBlockIndex(nextBlockIndex) == blocks.Count;
 
         private bool IsInTrailingSilenceAfterClaimedRomRecord =>
+            IsInTrailingSilenceAfterConsumedData && blocks[earPlaybackBlockIndex].CanUseRomLoadTrap;
+
+        private bool IsInTrailingSilenceAfterConsumedData =>
             earPlaybackState == EarPlaybackState.Pause &&
             earPlaybackBlockIndex >= 0 && earPlaybackBlockIndex < blocks.Count &&
             completedRomLoadableBlockIndex != earPlaybackBlockIndex &&
-            blocks[earPlaybackBlockIndex].CanUseRomLoadTrap &&
+            blocks[earPlaybackBlockIndex].Kind == TapeBlockKind.Data &&
             earStreamByteIndex == blocks[earPlaybackBlockIndex].StreamByteCount &&
             nextBlockIndex == earPlaybackBlockIndex + 1 &&
             earNextBlockIndexAfterPause == nextBlockIndex;
