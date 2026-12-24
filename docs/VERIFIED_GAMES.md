@@ -266,9 +266,8 @@ name the setting does not establish that both settings were tested.
 | 🟢 | Rentakill Rita (Mastertronic original) | `.tzx` | Stock 48K reaches tape end and opens the first isometric room with Instant On and Off (`Rentakill Rita (Mastertronic, OR).tzx`) |
 | 🟢 | Rick Dangerous (Kixx) | `.tzx` | Protected loading reaches the control-selection menu and remains stable |
 | 🔴 | Rider (Virgin original) | `.tzx` | Stock 48K starts stopped with a garbled image and ends at the ROM screen after Play with Instant On and Off. Original 128K with Instant Off also fails to reach gameplay (`Rider (Virgin, OR).tzx`) |
-| 🟢 | Road Blasters (Kixx, 128K) | `.tzx` | Original 128K reaches tape end and starts the road stage with Instant On and Off (`Road Blasters (Kixx) 128K.tzx`) |
-| 🟢 | Road Blasters (Kixx, 48K) | `.tzx` | Stock 48K loads Rally 1. Space at the play prompt starts the road stage with Instant On and Off (`Road Blasters (Kixx) 48K.tzx`) |
-| 🔴 | Road Blasters (US Gold original) | `.tzx` | Stock 48K returns to the ROM screen without reaching the game with Instant On or Off. Original 128K with Instant Off did not reach gameplay in the extended check (`Road Blasters (US Gold, OR).tzx`) |
+| 🟢 | Road Blasters (Kixx, 128K) | `.tzx` | Original 128K reaches tape end with Instant On and Off. Space starts the road stage; acceleration and steering work (`Road Blasters (Kixx) 128K.tzx`) |
+| 🟢 | Road Blasters (Kixx, 48K) | `.tzx` | Stock 48K loads Rally 1 with Instant On and Off. Space at the play prompt starts the road stage; acceleration and steering work (`Road Blasters (Kixx) 48K.tzx`) |
 | 🟠 | Road Runner and Wile E. Coyote (Hi-Tec original) | `.tzx` | Stock 48K stops at the marker and reaches control setup with Instant On and Off. Play beyond setup remains unverified (`Road Runner And Wile E. Coyote (Hi-Tec, OR).tzx`) |
 | 🟠 | Road Runner (Kixx, Side 1) | `.tzx` | Stock 48K reaches tape end and accepts control/start input with Instant On and Off. Level 1 gameplay was not confirmed (`Road Runner (Kixx) s1.tzx`) |
 | 🟠 | Road Runner (Kixx, Side 2) | `.tzx` | Stock 48K continuation side was checked for playback with Instant On and Off; a same-session handoff from Side 1 was not reached (`Road Runner (Kixx) s2.tzx`) |
