@@ -56,6 +56,34 @@ namespace Derby.Tests
             Assert.True(tape.IsPausedByStopMarker);
         }
 
+        [Theory]
+        [InlineData(false, false)]
+        [InlineData(true, false)]
+        [InlineData(true, true)]
+        public void AutomaticHandoff_OnlyHoldsCustomDataPauseWhenAnotherSignalFollows(
+            bool includeMetadata, bool hasNextSignal)
+        {
+            var tracker = new TapeActivityTracker();
+            var blocks = new List<TapeBlock> { TapeBlock.CreateByteStreamData([0x00], 50, 100, 1, 3000) };
+            if (includeMetadata)
+                blocks.Add(TapeBlock.CreateMetadata("End of group"));
+            if (hasNextSignal)
+                blocks.Add(TapeBlock.CreatePureTone(50, 8));
+            var tape = new MountedTape("custom.tzx", blocks);
+            tape.ReadEarBit(0);
+            tape.ReadEarBit(100);
+            tracker.ObserveLoaderActivity();
+            Assert.False(TryStop(tracker, tape));
+            Assert.False(TryStop(tracker, tape));
+            Assert.Equal(hasNextSignal, TryStop(tracker, tape));
+            Assert.Equal(hasNextSignal, tape.IsPlaybackPaused);
+            if (!hasNextSignal)
+            {
+                tape.ReadEarBit(3_547_000);
+                Assert.True(tape.HasCompletedPlayback);
+            }
+        }
+
         [Fact]
         public void AutomaticHandoff_LeavesSilenceBeforeExplicitStopToTheMarker()
         {
