@@ -196,9 +196,13 @@ name the setting does not establish that both settings were tested.
 | 🟢 | Joe Blade | `.tzx` | Loading reaches the stable title/options screen |
 | 🟢 | Joe Blade 2 (48K and 128K) | `.tzx` | Both editions reach their stable title/information menus |
 | 🟢 | Joe Blade 3 (48K and 128K) | `.tzx` | Both editions reach their stable control-selection menus |
+| 🟢 | Kick Off | `.tzx` | In stock 48K, the tape ends and the default one-player selection opens the pitch. Direction and Fire inputs work in practice (`Kick Off.tzx`) |
 | 🟢 | Kick Off 2 | `.tzx` | Loading reaches its complete title/menu prompt and remains stable |
 | 🟢 | Killed Until Dead (sides 1 and 2) | `.tzx` | In stock 48K and original 128K, press `Q` to leave joystick selection, define the keyboard controls, then confirm with `Y`. Press Play to continue past the recorded stop. Keep Side 1 inserted at **Insert mystery tape**; do not rewind or switch. If it is still playing, let it reach the next stop, then press Play again for the difficulty menu. Choose **Elementary, my dear Watson** and **Weight Watchers** with the defined Fire key. At the next **Press PLAY on tape**, use the arrow next to **Choose tape...** to switch to the paired Side 2, or choose the file and select **Change tape**. Press Play. The desk and Notes work, and the tape stops before the next data record |
+| 🟢 | Knight Force | `.tzx` | In 48K and 128K, stop the tape at `PRESS STOP`, press a key and resume at `PRESS PLAY`. Stop again at the next prompt and press a key to enter the blue courtyard. The timer runs and the round reaches Game Over (`Knight Force.tzx`) |
 | 🟢 | Knight Rider | `.tzx` | In 48K, the tape stops at its marker and reaches the mission menu. Choosing keyboard and starting reaches the in-game briefing and destination map |
+| 🟢 | Kong | `.tzx` | In stock 48K, select Kempston with `2`, then `0` and Fire. Movement and jumping work on the first ladder screen (`Kong.tzx`) |
+| 🟢 | Kong Strikes Back | `.tzx` | In stock 48K, `S` starts the fairground round. The clock counts down and the player moves along the track (`Kong Strikes Back.tzx`) |
 | 🟢 | Kung-Fu Master (Americana and US Gold/Ocean original) | `.tzx` | Both releases reach their complete illustrated title screens; the original accepts input into its start/demonstration menu after its padded two-stage BASIC prefix and protected loader complete |
 | 🟢 | Kwah! (Melbourne House original) | `.tzx` | In 48K mode, the ROM-driven continuation completes, ends the tape cleanly, accepts SPACE at the start prompt, and enters the game |
 | 🟠 | Last Ninja 2 (System 3 original, sides 1/2) | `.tzx` | Side 1 stops at the recorded marker; park movement and combat work in stock 48K and original 128K. In a diagnostic that advanced the game's level-completion routine, the unmodified Street record was rejected before writing its payload in both modes. Shortening its first sync pulse in memory let the payload load in 128K; the tape file and emulator timing are unchanged. The original Side 2 loads the playable Basement and stops before the next record in both modes when inserted at the Basement prompt reached from Hit Squad Side 1. The same-release handoff remains unverified. |
@@ -283,6 +287,12 @@ name the setting does not establish that both settings were tested.
 | 🟢 | Scuba Dive (Durell) | `.tzx` | Nonstandard leading tape structure mounts and loads correctly |
 | 🟢 | Shao Lin's Road (Hit Squad and The Edge original) | `.tzx` | Tape ends in both modes. Select keyboard with `1`, then `5` to start. Opening arena gameplay checked on Hit Squad in stock 48K and The Edge original in original 128K (`Shao Lin's Road (Hit Squad).tzx`, `Shao Lin's Road (The Edge, OR).tzx`) |
 | 🟢 | Sherlock (Melbourne House original and v2.0) | `.tzx` | Both load into the opening sitting room in stock 48K and original 128K. `LOOK` redraws the room and `NORTH` returns the same blocked-movement response as the snapshots. The original stops after the final record; v2.0 reaches End (`Sherlock (Melbourne House, OR).tzx`, `Sherlock (Melbourne House) v2.0.tzx`) |
+| 🟠 | Shinobi (Mastertronic Plus and Tronix, first sides) | `.tzx` | Both tapes stop at the menu. In original 128K, Space then `3` starts Mission One. Movement and attacks work without resuming the tape. In stock 48K, playing the rest of the first side leaves the mission prompt on screen (`Shinobi (Mastertronic Plus) s1.tzx`, `Shinobi (Tronix) Side A.tzx`) |
+| 🟠 | Shinobi (Mastertronic Plus and Tronix, second sides) | `.tzx` | These are level data, not standalone loaders. Changing sides at the 48K Mission One prompt and pressing Play did not start the mission during the test. The correct swap point remains unconfirmed (`Shinobi (Mastertronic Plus) s2.tzx`, `Shinobi (Tronix) Side B.tzx`) |
+| 🟢 | Silent Service (Microprose original) | `.tzx` | Stock 48K reaches tape end. Torpedo practice accepts half speed, full speed and stop orders. Speed changes on the instrument display (`Silent Service (Microprose, OR).tzx`) |
+| 🟢 | Silk Worm (Mastertronic Plus and Virgin original) | `.tzx` | In stock 48K, `4` selects Kempston and `0` starts Wave 1. The helicopter moves and fires on both releases. Mastertronic stops before the trailing pause; Virgin reaches End (`Silk Worm (Mastertronic Plus).tzx`, `Silk Worm (Virgin, OR).tzx`) |
+| 🟠 | Sirwood (Opera original, Spanish, side 1) | `.tzx` | Stock 48K reaches the animated intro. Playing the tape straight through leaves the intro running at End. Starting Part I from tape remains unverified (`Sirwood (Opera, OR, Spanish) s1.tzx`) |
+| 🟠 | Sirwood (Opera original, Spanish, side 2) | `.tzx` | This is the +2A version, not a continuation of side 1. Stock 48K and original 128K show the compatibility notice. The +2A runs the animated intro, but gameplay from tape is unconfirmed (`Sirwood (Opera, OR, Spanish) s2.tzx`) |
 | 🟢 | Skool Daze (Microsphere original) | `.tzx` | Native ROM loading completes, ends the tape cleanly, and reaches the active demonstration screen |
 | 🟢 | Space Harrier (Elite original and Encore) | `.tzx` | Both releases reach the start/control menu and remain stable |
 | 🟢 | Spy Hunter (original, Erbe, Erbe Serie Leyenda, Kixx, and TAP) | `.tap`, `.tzx` | In 48K, all five copies end the tape cleanly. The original `Spy Hunter.tzx` and `SPYHUNTE.TAP` accept custom keys and reach Novice road gameplay, with driving and scoring verified without pokes. The Erbe, Erbe Serie Leyenda, and Kixx copies were checked to the title or control menu only |
@@ -371,6 +381,7 @@ name the setting does not establish that both settings were tested.
 | 🟢 | Wanted! Monty Mole (Gremlin original) | `.tzx` | In 48K mode, the ROM-driven continuation completes, ends the tape cleanly, reaches the options menu, and enters gameplay |
 | 🟢 | WEC Le Mans (Imagine original, sides A and B) | `.tzx` | Protected loading reaches active racing in both machine modes. The 128K load consumes side A completely; in 48K mode, gameplay reaches the side-B request, the first side-B record stops at its explicit marker, and the later manual resume consumes the final record before the game reaches its high-score screen |
 | 🟢 | Where Time Stood Still | `.tap` | Reaches the control menu in 128K and reports tape end. Rewinding leaves the tape stopped at the first block without resetting the running game |
+| 🟢 | Who Dares Wins II (Alligata original and Alternative) | `.tzx` | Both tapes end in stock 48K. Select Kempston with `K` and press Fire to start. Movement and firing work in the first scrolling area (`Who Dares Wins II (Alligata, OR).tzx`, `Who Dares Wins II (Alternative).tzx`) |
 | 🟢 | Wild West Hero (Timescape original) | `.tzx` | Stock 48K reaches tape end. Select keyboard, then one player, to reach the live arena (`Wild West Hero (Timescape, OR).tzx`) |
 | 🟢 | Willy's New Mansion: Special Edition | `.tap`, `.tzx` | Both formats reach the difficulty-selection menu and remain stable |
 | 🟢 | Wizball (Hit Squad and Ocean original) | `.tzx` | Both tapes stop at the recorded marker in stock 48K. Selecting Kempston and pressing Fire starts Level 1 and reaches the live playfield without resuming the tape (`Wizball (Hit Squad).tzx`, `Wizball (Ocean, OR).tzx`) |
@@ -510,6 +521,8 @@ name the setting does not establish that both settings were tested.
 | 🟢 | Knight Rider | `.sna` | Restores to the mission and control menu (`knightri.sna`) |
 | 🟢 | Joe Blade 3 | `.sna` | The standard snapshot reaches its control menu and the hacked snapshot reaches its cheat prompt; both remain stable for 2,000 frames (`joeblade3.sna`, `joblade3 (hacked).sna`) |
 | 🟢 | Kokotoni Wilf | `.sna` | Snapshot reaches the complete Elite/Kokotoni Wilf title screen and remains stable for 2,000 frames (`kokotoni_wilf.sna`) |
+| 🟢 | Kong | `.z80` | As on the 48K tape, `2`, `0` and Kempston Fire start the first stage. Moving and jumping work (`Kong.z80`) |
+| 🟢 | Kong Strikes Back | `.sna` | `S` starts the fairground round in 48K. The player moves and the timer counts down as on the tape (`kong2.sna`) |
 | 🟢 | Lunar Jetman | `.z80` | Snapshot reaches the game-selection menu and remains stable for 2,000 frames (`Lunar Jetman (1983)(Ultimate).z80`) |
 | 🟢 | Mario Bros | `.sna` | Stock 48K starts a one-player game from the Ocean splash. Default movement and jumping work, and clearing Phase 1 advances to `PHASE 2`, as on the Ocean tape (`Mario Bros.sna`) |
 | 🟢 | Marsport | `.sna` | Choosing `1` opens the first corridor and keyboard actions update the viewport (`marsport.sna`) |
@@ -569,6 +582,10 @@ name the setting does not establish that both settings were tested.
 | 🟢 | Sabrina | `.sna` | Snapshot reaches the illustrated title screen and remains stable |
 | 🟢 | Scorias | `.z80` | Snapshot reaches the preview/title screen and remains stable |
 | 🟢 | Sex Simulator 1 | `.sna` | Snapshot reaches its menu and remains stable |
+| 🟢 | Silent Service | `.z80` | The 48K snapshot enters torpedo practice. Engine orders change the indicated speed as on the tape (`sservice.z80`) |
+| 🟢 | Silk Worm | `.sna` | The 48K snapshot accepts Kempston selection, movement and fire in Wave 1 (`silkworm.sna`) |
+| 🟢 | Sirwood (intro) | `.z80` | Restores the animated 128K introduction. The title sequence repeats; this is not a playable chapter (`sirwood0.z80`) |
+| 🟢 | Sirwood (Parts I–III) | `.z80` | Each 128K snapshot enters its own playable area without enabling the trainer: forest, cavern and castle respectively. Checked movement in all three (`sirwood1.z80`, `sirwood2.z80`, `sirwood3.z80`) |
 | 🟢 | Skool Daze | `.sna`, `.z80` | Both snapshots reach the active demonstration screen and remain stable for 2,000 frames |
 | 🟢 | Space Harrier | `.sna`, `.z80` | Both snapshots reach the title screen and remain stable |
 | 🟢 | Spy Hunter | `.sna` | Both snapshots reach the start and control menu (`spyhunt.sna`, `spyhuntr.sna`) |
