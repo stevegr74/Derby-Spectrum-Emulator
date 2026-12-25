@@ -979,6 +979,35 @@ namespace Derby.Tests
             }
         }
 
+        [Theory]
+        [InlineData(SpectrumMachineModel.Spectrum48K)]
+        [InlineData(SpectrumMachineModel.Spectrum128K)]
+        public void MixedTape_BasicAfterScreenRunsUnderRomBeforeRecordedStop(SpectrumMachineModel model)
+        {
+            string roms = Path.Combine(AppContext.BaseDirectory, "ROMs");
+            var machine = new SpectrumMachine(model == SpectrumMachineModel.Spectrum48K
+                ? SpectrumRomSet.Bundled48K(roms) : SpectrumRomSet.Bundled128K(roms));
+            byte[] loader = BuildBasicProgram(BuildBasicLine(10,
+                Token(239), QuoteQuote(), Token(170), Colon(), Token(239), QuoteQuote()));
+            byte[] second = BuildBasicProgram(BuildBasicLine(20,
+                Token(242), Ascii("0"), NumberMarker(0), Colon(), Token(239), QuoteQuote(), Token(175)));
+            var blocks = new List<TapeBlock>(TapLoader.ParseBlocks(BuildTap(
+                BuildHeaderBlock(0, "INTRO", (ushort)loader.Length, 10, (ushort)loader.Length),
+                BuildDataBlock(loader),
+                BuildHeaderBlock(3, "IMAGE", 6912, 0x4000, 0),
+                BuildDataBlock(new byte[6912]),
+                BuildHeaderBlock(0, "OPTIONS", (ushort)second.Length, 20, (ushort)second.Length),
+                BuildDataBlock(second),
+                BuildHeaderBlock(3, "GAME", 1, 0x8000, 0),
+                BuildDataBlock(new byte[] { 0xC9 }))));
+            blocks.Insert(6, TapeBlock.CreateStopTape());
+
+            TapeLoadPlan plan = TapeLoadPlanner.Create(machine, blocks);
+
+            Assert.Equal(TapeLoadStrategy.RomBootstrapMounted, plan.Strategy);
+            Assert.Equal(TapeLoadPlanReason.MixedBasicChainRequiresRom, plan.ReasonCode);
+        }
+
         [Fact]
         public void CreateExecutionPlan_Classifies_Standard_CustomAndMounted_Tapes()
         {

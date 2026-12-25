@@ -932,8 +932,10 @@ namespace Derby.Tape
                 return false;
 
             TapHeaderInfo nextHeader = ParseHeaderInfo(blocks[index]);
+            // A screen or other file can precede the next BASIC stage. Its
+            // autorun must execute before a recorded stop, just as on a TAP.
             if (nextHeader.Type != ProgramType)
-                return false;
+                return HasNonContiguousBasicProgramStage(blocks, index);
 
             bool use128kMode = Use128kTapeLoadMode(machine);
             return !CanBootstrapLoadedBasicProgram(machine, nextHeader, blocks[index + 1].Payload!, use128kMode);
