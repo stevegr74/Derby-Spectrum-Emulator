@@ -3170,6 +3170,37 @@ namespace Derby.Tests
         [Theory]
         [InlineData(SpectrumMachineModel.Spectrum48K)]
         [InlineData(SpectrumMachineModel.Spectrum128K)]
+        public void LetUsrRunsBeforeTheRecordedStopAndReturnsItsValueToBasic(SpectrumMachineModel model)
+        {
+            var machine = new SpectrumMachine(Path.Combine(AppContext.BaseDirectory, "ROMs"));
+            machine.Reset(model);
+            byte[] loader = BuildBasicProgram(
+                BuildBasicLine(10, Token(239), QuoteQuote(), Token(175)),
+                BuildBasicLine(20, Token(241), Ascii("n="), Token(192), Ascii("32768"), NumberMarker(32768)),
+                BuildBasicLine(30, Token(244), Ascii("36864"), NumberMarker(36864), Comma(), Ascii("n")));
+            byte[] code = [0x01, 42, 0, 0xC9]; // LD BC,42; RET
+            var blocks = new List<TapeBlock>(TapLoader.ParseBlocks(BuildTap(
+                BuildHeaderBlock(0, "START", (ushort)loader.Length, 10, (ushort)loader.Length),
+                BuildDataBlock(loader),
+                BuildHeaderBlock(3, "CODE", (ushort)code.Length, 0x8000, 0),
+                BuildDataBlock(code),
+                BuildDataBlock(new byte[] { 0x01 }))));
+            blocks.Insert(blocks.Count - 1, TapeBlock.CreateStopTape());
+
+            TapeLoadPlan plan = TapeLoadPlanner.Create(machine, blocks);
+            Assert.Equal(TapeLoadStrategy.RomBootstrapMounted, plan.Strategy);
+            Assert.Equal(TapeLoadPlanReason.LetUsrRequiresRom, plan.ReasonCode);
+            TapLoader.ExecutePlan(machine, "stage.tzx", blocks, plan);
+            for (int frame = 0; frame < 2500 && machine.TapeTransportState != TapeTransportState.Stopped; frame++)
+                machine.ExecuteFrame();
+
+            Assert.Equal(TapeTransportState.Stopped, machine.TapeTransportState);
+            Assert.Equal(42, machine.PeekMemory(0x9000));
+        }
+
+        [Theory]
+        [InlineData(SpectrumMachineModel.Spectrum48K)]
+        [InlineData(SpectrumMachineModel.Spectrum128K)]
         public void PrintUsrUsesRomExpressionAndReturnsToBasic(SpectrumMachineModel model)
         {
             var machine = new SpectrumMachine(Path.Combine(AppContext.BaseDirectory, "ROMs"));
@@ -3192,7 +3223,7 @@ namespace Derby.Tests
 
             Assert.Equal((byte)42, machine.PeekMemory(0x9000));
             byte[] printedLiteral = BuildBasicLine(10, Token(245), Ascii("\"USR\""));
-            Assert.False(BasicBootstrapExecutor.HasPrintUsr(printedLiteral, (ushort)printedLiteral.Length, 10));
+            Assert.False(BasicBootstrapExecutor.HasUsrInStatement(printedLiteral, (ushort)printedLiteral.Length, 10, "?"));
         }
 
         [Fact]

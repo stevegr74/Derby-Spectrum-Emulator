@@ -78,9 +78,17 @@ namespace Derby.Tape
                     "BASIC writes over the 128 BASIC ROM-switching routine; start the tape in 48 BASIC on the selected hardware.");
             }
 
+            // LET must call USR and assign its return value, even when the
+            // tape subsequently stops for a separate load.
+            if (canStartNativeRom && TapLoader.LeadingBasicUsesUsrInStatement(blocks, "LET"))
+                return new TapeLoadPlan(
+                    TapeLoadStrategy.RomBootstrapMounted,
+                    TapeLoadPlanReason.LetUsrRequiresRom,
+                    "BASIC assigns a USR result; preserve the ROM calculator and return context.");
+
             if (TapLoader.CanLoadAllStandardTapeBlocks(blocks))
             {
-                if (canStartNativeRom && TapLoader.LeadingBasicPrintsUsr(blocks))
+                if (canStartNativeRom && TapLoader.LeadingBasicUsesUsrInStatement(blocks, "?"))
                 {
                     return new TapeLoadPlan(
                         TapeLoadStrategy.RomBootstrapMounted,

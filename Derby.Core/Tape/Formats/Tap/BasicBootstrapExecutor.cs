@@ -1827,7 +1827,7 @@ namespace Derby.Tape
                 return TouchesProtectedInterpreterHandoff(parsedLines, startLineIndex);
             }
 
-            internal static bool HasPrintUsr(byte[] program, ushort programLength, ushort autoStartLine)
+            internal static bool HasUsrInStatement(byte[] program, ushort programLength, ushort autoStartLine, string keyword)
             {
                 foreach (BasicLine line in ParseLinesFromData(program, programLength))
                 {
@@ -1836,7 +1836,7 @@ namespace Derby.Tape
 
                     foreach (List<TokenSpan> statement in line.StatementTokenSpans)
                     {
-                        if (statement.Count != 0 && NormalizeStatementKeyword(statement[0].Text) == "?" &&
+                        if (statement.Count != 0 && NormalizeStatementKeyword(statement[0].Text) == keyword &&
                             statement.Exists(token => token.Text == "USR" &&
                                 program[line.DataAddress - BasicProgramStart + token.ByteOffset] == 192))
                             return true;
