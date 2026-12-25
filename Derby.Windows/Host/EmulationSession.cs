@@ -13,6 +13,7 @@ namespace Derby
         }
 
         internal object MachineSyncRoot { get; } = new();
+        internal object AudioSyncRoot { get; } = new();
         internal EmulationLoopController Loop { get; } = new();
         internal SpectrumMachine Machine { get; set; }
         internal AudioPipeline AudioPipeline { get; set; }
@@ -23,7 +24,8 @@ namespace Derby
                 return;
 
             Loop.Dispose();
-            AudioPipeline.Dispose();
+            lock (AudioSyncRoot)
+                AudioPipeline.Dispose();
             disposed = true;
         }
     }
