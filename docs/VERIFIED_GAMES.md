@@ -317,7 +317,7 @@ name the setting does not establish that both settings were tested.
 | 🟢 | Stormlord (Hewson original) | `.tzx` | In 48K, the tape ends cleanly at the illustrated controls and start screen |
 | 🟢 | Stormlord II: Deliverance (Hewson original) | `.tzx` | Part I reaches gameplay in stock 48K after one resume at the initial marker. Parts II and III reach gameplay with responsive keyboard movement in stock 48K and original 128K. Select the part at the initial stop, go to its named Level 2 or Level 3 section in Tape Transport, and press Play. At the score-code prompt, enter `RSJAREVA` for Part II or `RJOAAEVB` for Part III, then start from the game menu. Part II stops at the recorded marker with Part III unread; Part III reaches tape end. Neither restarts playback during gameplay |
 | 🟢 | Strange Loop (Virgin original, Bug-Byte, and TAP) | `.tap`, `.tzx` | Both TZXs end cleanly in 48K at the start and control options. `STRANGEL.TAP` automatically pauses at the illustrated title; Space then `0` reaches the first room |
-| 🟠 | Streaker (Bulldog original) | `.tzx` | Stock 48K reaches tape end and accepts input at its title and controls with Instant On and Off. Play beyond setup was not confirmed (`Streaker (Bulldog, OR).tzx`) |
+| 🟢 | Streaker (Bulldog original) | `.tzx` | Stock 48K reaches tape end with Instant On and Off. Press Space then `0` to leave the controls menu. Walk right with `8` to the gold padlock outside the Mayor's House. Press `0` twice to open the menu and select Pick Up Object. Both runs confirmed the pickup and kept the padlock in CARRYING after walking left with `5` (`Streaker (Bulldog, OR).tzx`) |
 | 🟢 | Street Hawk (Crash Subscribers Edition) | `.tzx` | In 48K, loading ends at the high-score and control-selection screen |
 | 🟢 | Street Hawk (Ocean original) | `.tzx` | Stock 48K reaches tape end with Instant On and Off; Instant Off reaches active street gameplay with traffic (`Street Hawk (Ocean, OR).tzx`) |
 | 🟢 | Stunt Bike Simulator (Silverbird original) | `.tzx` | Native ROM loading completes the protected handoff and ends the tape in 48K and original 128K. Press `N` at the title to start the playable Hang-glider Drop event |
@@ -603,7 +603,7 @@ name the setting does not establish that both settings were tested.
 | 🟢 | Stormlord | `.sna` | Restores to the illustrated title sequence (`stormlor.sna`) |
 | 🟢 | Stormlord II: Deliverance | `.sna` | Both snapshots reach the full title and control prompt after declining or dismissing their trainer prompts with `N` (`storml2.sna`, `storl2-2.sna`) |
 | 🟢 | Strange Loop | `.z80` | Restores to the illustrated title screen (`Strangeloop.z80`) |
-| 🟠 | Streaker | `.z80` | Stock 48K restores the title and accepts input; play beyond setup was not confirmed (`Streaker.z80`) |
+| 🟢 | Streaker | `.z80` | Stock 48K restores the title. Repeated the tape route to the Mayor's House, picked up the gold padlock and walked back to the starting street with the padlock still in CARRYING (`Streaker.z80`) |
 | 🟢 | Street Hawk (shawk) | `.sna` | Stock 48K restores the control menu and starts street gameplay with oncoming traffic (`shawk.sna`) |
 | 🟢 | Strip Poker | `.sna` | Restores to the card table and betting prompt (`Strip Poker.sna`) |
 | 🟢 | Stunt Car Racer | `.z80` | Restores to the 128K title and Space prompt (`Stunt Car Racer.z80`) |
