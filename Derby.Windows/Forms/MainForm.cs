@@ -98,7 +98,7 @@ namespace Derby
         }
         internal SpectrumMachine MachineForTesting => emulationSession.Machine;
         private readonly object inputStateLock = new();
-        private readonly object audioPipelineLock = new();
+        private object audioPipelineLock => emulationSession.AudioSyncRoot;
         private readonly Queue<SpectrumHostKeyEvent> pendingSpectrumHostKeyEvents = new();
         private readonly SpectrumKeyboardInputController keyboardInputController = new();
         private readonly IHostJoystickSource joystickSource = HostJoystickSourceFactory.Create();
@@ -798,7 +798,9 @@ namespace Derby
                                 DrainPendingSpectrumHostKeyEvents();
                                 DrainSpectrumMouseInput(activeMachine);
                                 PollJoystick(activeMachine);
-                                bool executeWholeFrame = activeMachine.HasMountedTape && tStatesBudget >= activeMachine.FrameTStates;
+                                // RZX input is recorded per frame. A polling slice alone cannot advance it.
+                                bool executeWholeFrame = (activeMachine.HasMountedTape || activeMachine.HasRzxPlayback)
+                                    && tStatesBudget >= activeMachine.FrameTStates;
                                 int executedSliceTStates;
                                 int framesThisSlice;
                                 if (executeWholeFrame)
@@ -868,6 +870,9 @@ namespace Derby
                         long audioStartTicks = frameClock.ElapsedTicks;
                         lock (audioPipelineLock)
                         {
+                            // The final batch can outlive the loop's bounded shutdown wait.
+                            if (cancellationToken.IsCancellationRequested)
+                                break;
                             foreach (var completedAudioFrame in completedFramesToSubmit)
                                 audioPipeline.SubmitFrame(completedAudioFrame);
                         }
@@ -1200,15 +1205,15 @@ namespace Derby
         {
             lock (audioPipelineLock)
             {
+                var previous = audioPipeline;
+                audioPipeline = CreateAudioPipeline();
                 try
                 {
-                    audioPipeline.Dispose();
+                    previous.Dispose();
                 }
                 catch
                 {
                 }
-
-                audioPipeline = CreateAudioPipeline();
             }
         }
 
@@ -1376,8 +1381,7 @@ namespace Derby
                     performanceDiagnosticsWriter?.Dispose();
                     performanceDiagnosticsWriter = null;
                 }
-                lock (audioPipelineLock)
-                    emulationSession.Dispose();
+                emulationSession.Dispose();
                 ReleaseFramePresenter();
                 screenBitmap.Dispose();
                 enhanced2xBitmap.Dispose();

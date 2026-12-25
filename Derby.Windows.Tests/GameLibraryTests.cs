@@ -209,6 +209,28 @@ public sealed class GameLibraryTests
         }));
     }
 
+    [Fact]
+    public void LibraryRecordingAdvancesThroughTheDesktopLoop()
+    {
+        WithFolder(root => RunSta(() =>
+        {
+            using var form = new MainForm(new QuickStateArchiveStore(Path.Combine(root, "states.dat")), CreateLibrary(root));
+            form.ShowInTaskbar = false;
+            form.Opacity = 0;
+            form.Show();
+            byte[] sna = new byte[27 + 48 * 1024];
+            sna[24] = 0x80;
+            string path = Write(root, "Playback.rzx", BuildRecording(sna));
+            form.OpenLibraryMedia(new(path));
+            var machine = form.MachineForTesting;
+            Assert.True(SpinWait.SpinUntil(() =>
+            {
+                Application.DoEvents();
+                return machine.FrameCount > 0 && !machine.HasRzxPlayback;
+            }, TimeSpan.FromSeconds(5)), "Desktop playback did not finish the single recorded frame.");
+        }));
+    }
+
     private static byte[] BuildRecording(byte[] sna)
     {
         using var output = new MemoryStream();
