@@ -391,7 +391,7 @@ name the setting does not establish that both settings were tested.
 | 🟢 | Yabba Dabba Doo! (Bug-Byte and Quicksilva original) | `.tzx` | Both tapes reach End and enter the opening Flintstones playfield in stock 48K (`Yabba Dabba Doo! (Bug-Byte).tzx`, `Yabba Dabba Dooo! (Quicksilva, OR).tzx`) |
 | 🟢 | Yie Ar Kung-Fu (Hit Squad and Imagine original) | `.tzx` | Both tapes reach End in stock 48K. One-player start advances to the first fight against Buchu (`Yie Ar Kung - Fu (Hit Squad).tzx`, `Yie Ar Kung Fu (Imagine, OR).tzx`) |
 | 🟢 | Yie Ar Kung-Fu II (Imagine original) | `.tzx` | Stock 48K reaches tape end. Choose Kempston with `3`, wait for the player menu, then press `1` to reach Stage 1 fighting (`Yie Ar Kung Fu II (Imagine, OR).tzx`) |
-| 🟠 | Yogi Bear (Alternative and Piranha original) | `.tzx` | Both tapes end in stock 48K and display the animated control and credit panels. Gameplay was not confirmed (`Yogi Bear (Alternative).tzx`, `Yogi Bear (Piranha, OR).tzx`) |
+| 🟢 | Yogi Bear (Alternative and Piranha original) | `.tzx` | Both tapes reach End in stock 48K with Instant On and Off. Select `3` for Kempston and press Fire. Once the opening chase ends and the credits appear, press Fire again. Steered Yogi right from the cave (202) past the tree (201) to the cracked path (200), as in the snapshot (`Yogi Bear (Alternative).tzx`, `Yogi Bear (Piranha, OR).tzx`) |
 | 🟢 | Yogi Bear and Friends in the Greed Monster (Hi-Tec original) | `.tzx` | Stock 48K stops automatically at the control menu. Kempston selection starts the treasure hunt and the in-game timer advances without resuming the tape (`Yogi Bear And Friends - In The Greed Monster (Hi-Tec, OR).tzx`) |
 | 🟢 | Yogi's Great Escape (Hi-Tec original, sides 1 and 2) | `.tzx` | Verified in stock 48K with Instant tape loading On and Off. Select `1` (Continue), change to Side 2 at the `PRESS PLAY ON THE TAPE` prompt without resetting, then press `F5`. Side 2 stops at its recorded marker. Press Enter at `STOP THE TAPE` and again at the Jellystone Park introduction. Yogi moves left and right in the opening stage while the tape stays stopped (`Yogi's Great Escape (Hi-Tec, OR) s1.tzx`, `Yogi's Great Escape (Hi-Tec, OR) s2.tzx`) |
 | 🟢 | Zynaps (original, Erbe, Erbe Serie Leyenda, and TAP) | `.tap`, `.tzx` | In 48K, all four copies enter gameplay. The three TZX tapes end cleanly; the TAP automatically stops at the game handoff |
@@ -628,7 +628,7 @@ name the setting does not establish that both settings were tested.
 | 🟢 | Xevious | `.sna` | Snapshot reaches the high-score/title screen and remains stable |
 | 🟢 | Yie Ar Kung-Fu | `.sna` | Stock 48K one-player start reaches the Buchu fight (`yie-ar.sna`) |
 | 🟢 | Yie Ar Kung-Fu II | `.sna` | Stock 48K accepts controller and player selection and reaches the first fight (`yie-ar-2.sna`) |
-| 🟠 | Yogi Bear | `.z80` | Restores to the animated title and control selector. Gameplay remains unverified (`Yogi Bear.z80`) |
+| 🟢 | Yogi Bear | `.z80` | Restores to the control selector in stock 48K. Select `3` for Kempston, press Fire for the opening chase and press Fire again during the credits. Verified rightward movement from screen 202 through 201 to 200 and a return to 201. With no directional input Yogi stayed on 202 (`Yogi Bear.z80`) |
 
 ## Demos And Music
 
