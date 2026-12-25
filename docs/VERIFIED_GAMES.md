@@ -324,7 +324,7 @@ name the setting does not establish that both settings were tested.
 | 🟢 | Subsunk (Firebird original) | `.tzx` | Stock 48K reaches tape end. Enter dismisses the introduction and opens the wardroom at the interactive text prompt (`Subsunk (Firebird, OR).tzx`) |
 | 🟢 | Stunt Car Racer (Kixx and Micro Style, 48K and 128K) | `.tzx` | The four tapes end cleanly and reach the title in their named modes. Space opens key selection on both Micro Style editions |
 | 🟢 | Super Cars (GBH, side 1 and side 2) | `.tzx` | The sides boot independently: side 1 is the 128K edition and reaches the sales office after Fire. Side 2 is the 48K edition; acknowledge the stop prompt and manually resume at `LOADING TRACK 1` to reach the first race. Later track loads were not checked |
-| 🟠 | Super Soccer (Imagine original) | `.tzx` | Stock 48K reaches tape end and advances through the animated intro with Instant On and Off. A match was not confirmed from this tape (`Super Soccer (Imagine, OR).tzx`) |
+| 🟢 | Super Soccer (Imagine original) | `.tzx` | Stock 48K reaches tape end with Instant On and Off. Press `S` during the credits, repeat if needed until the options appear, then press `S` and `Enter`. With Sinclair 1, used `9` + `0` to kick off and steered with `7` and `8`. Both runs matched as Everton took possession and the clock counted down to 04:39 (`Super Soccer (Imagine, OR).tzx`) |
 | 🟠 | Super Stock Car (Mastertronic Plus original) | `.tzx` | Stock 48K reaches tape end and accepts input through car selection with Instant On and Off. A race was not confirmed (`Super Stock Car (Mastertronic Plus, OR).tzx`) |
 | 🟠 | Super Ted (Longman original) | `.tzx` | Stock 48K reaches tape end and the joystick question with Instant On and Off. Activity beyond that prompt was not confirmed (`Super Ted (Longman, OR).tzx`) |
 | 🟢 | Superman: The Game (Firebird original) | `.tzx` | Normal Load Tape uses native ROM playback, shows the loading artwork, and ends cleanly in 48K and original 128K. Press `8` at the options menu to start; player movement in Metropolis was verified in both modes |
@@ -607,8 +607,8 @@ name the setting does not establish that both settings were tested.
 | 🟢 | Street Hawk (shawk) | `.sna` | Stock 48K restores the control menu and starts street gameplay with oncoming traffic (`shawk.sna`) |
 | 🟢 | Strip Poker | `.sna` | Restores to the card table and betting prompt (`Strip Poker.sna`) |
 | 🟢 | Stunt Car Racer | `.z80` | Restores to the 128K title and Space prompt (`Stunt Car Racer.z80`) |
-| 🟢 | Super Soccer (ssoccer) | `.sna` | Stock 48K restores the team and options menu and starts a match with an advancing clock (`ssoccer.sna`) |
-| 🟠 | Super Soccer (Z80) | `.z80` | Stock 48K restores the animated intro; a match was not confirmed from this snapshot (`super soccer.z80`) |
+| 🟢 | Super Soccer (ssoccer) | `.sna` | Stock 48K restores the team menu. Press `S` then `Enter` for Manchester United vs Everton. Verified kick-off, steering and midfield play to 04:39. Without input the ball stayed on the centre spot (`ssoccer.sna`) |
+| 🟢 | Super Soccer (Z80) | `.z80` | Stock 48K restores the animated intro. Reached the team menu and repeated the same kick-off and movement inputs as the SNA. Both showed the same midfield play at 04:44 and 04:39 (`super soccer.z80`) |
 | 🟢 | Super Star Trek | `.sna` | Restores to the German title; `J` advances to the opening briefing and instructions prompt |
 | 🟢 | The Great Escape | `.sna`, `.z80` | Both snapshots reach the control-selection screen and remain stable |
 | 🟢 | The Thompson Twins | `.sna` | Snapshot reaches active gameplay and remains stable (`ttwins.sna`) |
