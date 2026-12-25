@@ -67,6 +67,7 @@ namespace Derby.Tape
                             TapeLoadPlanReason.CodeLoadCrossesBasicRamTop or
                             TapeLoadPlanReason.ScreenLoadOverridesHeaderAddress or
                             TapeLoadPlanReason.PrintUsrRequiresRom or
+                            TapeLoadPlanReason.LetUsrRequiresRom or
                             TapeLoadPlanReason.ProtectedMachineCodeHandoffRequiresNativeLoad or
                             TapeLoadPlanReason.HeaderlessContinuationRequiresNativeLoad or
                             TapeLoadPlanReason.LineZeroContinuationRequiresNativeLoad;
