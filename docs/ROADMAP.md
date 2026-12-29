@@ -89,6 +89,17 @@ disk work need not wait if hardware access delays the EAR comparison.
 - Done when each supported read-only path has reproducible expected results and
   the remaining controller or hardware gaps are documented.
 
+## Milestone 46 - Dedicated Quick Save Slot
+
+Planned for Windows. Keep F10 and the eight numbered Quick State Manager slots
+unchanged. Ctrl+F10 saves directly to a separate persistent slot without opening
+the manager. Show a brief confirmation and make the latest save available to
+load from the manager. Keep Shift+F10 for the context menu.
+
+Reuse Quick State capture, media checks and restore. Replace the previous quick
+save only after a successful write. Test repeated saves, restart persistence,
+older eight-slot files, failed writes and restores with missing media.
+
 ## Evidence and Regression Tests
 
 Record the diagnostic version, provenance, machine, ROM and timing variant, and
