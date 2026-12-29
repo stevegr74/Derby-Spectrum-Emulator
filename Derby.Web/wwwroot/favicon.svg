@@ -1,4 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <rect width="32" height="32" fill="#1e2d31"/>
-  <path d="M9 7h8l6 5v8l-6 5H9zm4 4v10h3l3-3v-4l-3-3z" fill="#59ddc3" fill-rule="evenodd"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="title">
+  <title id="title">DERBY mark</title>
+  <rect width="256" height="256" fill="#1e2d31"/>
+  <path fill="#5fe1c3" fill-rule="evenodd" d="M55.5 42.5H142.5C183 42.5 213.5 81.5 213.5 128.5S183 214.5 142.5 214.5H55.5Z
+    M103.5 80.5H135.5C156 80.5 174.5 101.5 174.5 128.5S156 176.5 135.5 176.5H103.5Z"/>
+  <rect x="96.5" y="110.5" width="74" height="36" fill="#f6f6f2"/>
 </svg>
