@@ -96,6 +96,9 @@ not game names or hashes.
 See [Tape State Ownership](TAPE_STATE_OWNERSHIP.md) for the tape lifecycle and
 [Design Language](DESIGN_LANGUAGE.md) for Windows UI work.
 
+For a worked port decoder, input ownership and the checklist for adding devices,
+see [Adding expansion interfaces](EXPANSION_INTERFACES.md).
+
 ## Build And Run
 
 ```powershell

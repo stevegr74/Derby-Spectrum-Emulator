@@ -35,6 +35,39 @@ public sealed class KempstonMouseTests
     }
 
     [Fact]
+    public void ReleaseResetAndRestore_KeepMouseCountersSeparateFromLiveJoystick()
+    {
+        var machine = CreateMachine();
+        machine.SetMouseType(SpectrumMouseType.Kempston);
+        machine.SetJoystickState(SpectrumJoystickInterface.Kempston, SpectrumJoystickState.Left);
+        machine.UpdateMouse(255, 1, SpectrumMouseButtons.Middle);
+        Assert.Equal(0xFF, machine.DebugReadPort(0xFADF));
+        machine.UpdateMouse(3, -4, SpectrumMouseButtons.Left | SpectrumMouseButtons.Right | SpectrumMouseButtons.Middle);
+        var saved = machine.CaptureQuickState();
+        machine.ReleaseMouseInput();
+        Assert.Equal(0xFF, machine.DebugReadPort(0xFADF));
+        Assert.Equal(2, machine.DebugReadPort(0xFBDF));
+        Assert.Equal(253, machine.DebugReadPort(0xFFDF));
+        Assert.Equal(2, machine.DebugReadPort(0xFB1F));
+
+        machine.Reset(SpectrumMachineModel.Spectrum48K);
+        Assert.True(machine.IsKempstonMouseEnabled);
+        Assert.Equal(0, machine.DebugReadPort(0xFBDF));
+        Assert.Equal(0, machine.DebugReadPort(0xFFDF));
+        Assert.Equal(0xFF, machine.DebugReadPort(0xFADF));
+
+        machine.SetJoystickState(SpectrumJoystickInterface.Kempston, SpectrumJoystickState.Fire);
+        machine.RestoreQuickState(saved);
+        Assert.Equal(2, machine.DebugReadPort(0xFBDF));
+        Assert.Equal(253, machine.DebugReadPort(0xFFDF));
+        Assert.Equal(0xFC, machine.DebugReadPort(0xFADF));
+        Assert.Equal(0x10, machine.DebugReadPort(0xFA1F));
+        machine.UpdateMouse(-3, 4, SpectrumMouseButtons.None);
+        Assert.Equal(255, machine.DebugReadPort(0xFBDF));
+        Assert.Equal(1, machine.DebugReadPort(0xFFDF));
+    }
+
+    [Fact]
     public void Z80TimedReadsSeeMouseAndJoystickOnSeparatePorts()
     {
         var machine = CreateMachine();

@@ -38,10 +38,7 @@ namespace Derby
             0xFF, 0xFF, 0xFF, 0xFF
         };
         private readonly ulong[] keyboardRowScanCounts = new ulong[8];
-        private readonly SpectrumJoystickState[] joystickStates =
-            new SpectrumJoystickState[Enum.GetValues<SpectrumJoystickInterface>().Length];
-        private readonly bool[] activeJoystickInterfaces =
-            new bool[Enum.GetValues<SpectrumJoystickInterface>().Length];
+        private readonly JoystickInputs joysticks = new();
         private readonly TapeActivityTracker tapeActivity = new TapeActivityTracker();
         private readonly TapeTransportController tapeTransport = new TapeTransportController();
         
@@ -269,8 +266,7 @@ namespace Derby
 
         public void Reset(SpectrumMachineModel model)
         {
-            kempstonMouse = new KempstonMouseState(IsKempstonMouseEnabled, 0, 0, SpectrumMouseButtons.None);
-            amxMouse.Reset();
+            mouseInterfaces.Reset();
             diskController.Reset();
             if (MemoryPagingModel == SpectrumMemoryPagingModel.Plus2APlus3)
             {
@@ -753,27 +749,16 @@ namespace Derby
                 keyboardMatrix[row] = (byte)(keyboardMatrix[row] | (1 << bit));
         }
 
-        public void SetJoystickState(SpectrumJoystickInterface joystickInterface, SpectrumJoystickState state)
-        {
-            if (joystickInterface == SpectrumJoystickInterface.None)
-                return;
-            activeJoystickInterfaces[(int)joystickInterface] = true;
-            joystickStates[(int)joystickInterface] = state & SpectrumJoystickState.All;
-        }
+        public void SetJoystickState(SpectrumJoystickInterface joystickInterface, SpectrumJoystickState state) =>
+            joysticks.Set(joystickInterface, state);
 
         public SpectrumJoystickState GetJoystickState(SpectrumJoystickInterface joystickInterface) =>
-            joystickInterface == SpectrumJoystickInterface.None
-                ? SpectrumJoystickState.None
-                : joystickStates[(int)joystickInterface];
+            joysticks.Get(joystickInterface);
 
         public bool IsJoystickInterfaceActive(SpectrumJoystickInterface joystickInterface) =>
-            joystickInterface != SpectrumJoystickInterface.None && activeJoystickInterfaces[(int)joystickInterface];
+            joysticks.IsActive(joystickInterface);
 
-        public void ClearJoystick()
-        {
-            Array.Clear(joystickStates);
-            Array.Clear(activeJoystickInterfaces);
-        }
+        public void ClearJoystick() => joysticks.Clear();
 
         public byte[] GetKeyboardMatrixCopy() => (byte[])keyboardMatrix.Clone();
 
@@ -1253,10 +1238,8 @@ namespace Derby
                 value = ReadKeyboardEarPort(port, cpu.TStates);
             else if (TryReadDiskPort(port, cpu.TStates, out byte diskValue))
                 value = diskValue;
-            else if (TryReadMousePort(port, out byte mouseValue))
-                value = mouseValue;
-            else if (IsKempstonJoystickPort(port))
-                value = (byte)GetJoystickState(SpectrumJoystickInterface.Kempston);
+            else if (TryReadExpansionInput(port, out byte inputValue))
+                value = inputValue;
             else if (IsAyRegisterReadPort(port))
                 value = ay.ReadRegister(ay.CurrentRegister);
             else
@@ -1305,14 +1288,8 @@ namespace Derby
             {
                 value = diskValue;
             }
-            else if (TryReadMousePort(port, out byte mouseValue))
-            {
-                value = mouseValue;
-            }
-            else if (IsKempstonJoystickPort(port))
-            {
-                value = (byte)GetJoystickState(SpectrumJoystickInterface.Kempston);
-            }
+            else if (TryReadExpansionInput(port, out byte inputValue))
+                value = inputValue;
             else if (IsAyRegisterReadPort(port))
             {
                 value = ay.ReadRegister(ay.CurrentRegister);
@@ -1331,8 +1308,11 @@ namespace Derby
         private bool IsAyRegisterReadPort(ushort port) =>
             IsAyHardwareEnabled && (port & 0xC002) == 0xC000;
 
-        private static bool IsKempstonJoystickPort(ushort port) =>
-            (port & 0x00FF) == 0x001F;
+        // AMX claims port 1F while selected. CPU and debugger reads must agree.
+        private bool TryReadExpansionInput(ushort port, out byte value) =>
+            mouseInterfaces.TryRead(port, out value) ||
+            KempstonJoystick.TryRead(port, joysticks, out value) ||
+            FullerJoystick.TryRead(port, joysticks, out value);
 
         private byte ReadKeyboardEarPort(ushort port, ulong sampleTStates)
         {
@@ -1345,7 +1325,7 @@ namespace Derby
                 {
                     keyboardRowScanCounts[row]++;
                     result &= keyboardMatrix[row];
-                    result &= ReadJoystickKeyboardRow(row);
+                    result &= KeyboardJoysticks.ReadRow(row, joysticks);
                 }
             }
 
@@ -1374,53 +1354,6 @@ namespace Derby
                 result = (byte)(result & ~0x40);
 
             return result;
-        }
-
-        private byte ReadJoystickKeyboardRow(int row)
-        {
-            byte value = 0xFF;
-            SpectrumJoystickState cursorState = GetJoystickState(SpectrumJoystickInterface.Cursor);
-            if (row == 3)
-                ClearJoystickKey(ref value, cursorState, SpectrumJoystickState.Left, 4);  // 5
-            else if (row == 4)
-            {
-                ClearJoystickKey(ref value, cursorState, SpectrumJoystickState.Down, 4);  // 6
-                ClearJoystickKey(ref value, cursorState, SpectrumJoystickState.Up, 3);    // 7
-                ClearJoystickKey(ref value, cursorState, SpectrumJoystickState.Right, 2); // 8
-                ClearJoystickKey(ref value, cursorState, SpectrumJoystickState.Fire, 0);  // 0
-            }
-
-            SpectrumJoystickState sinclairKeys6To0 = GetJoystickState(SpectrumJoystickInterface.SinclairKeys6To0);
-            if (row == 4)
-            {
-                ClearJoystickKey(ref value, sinclairKeys6To0, SpectrumJoystickState.Left, 4);  // 6
-                ClearJoystickKey(ref value, sinclairKeys6To0, SpectrumJoystickState.Right, 3); // 7
-                ClearJoystickKey(ref value, sinclairKeys6To0, SpectrumJoystickState.Down, 2);  // 8
-                ClearJoystickKey(ref value, sinclairKeys6To0, SpectrumJoystickState.Up, 1);    // 9
-                ClearJoystickKey(ref value, sinclairKeys6To0, SpectrumJoystickState.Fire, 0);  // 0
-            }
-
-            SpectrumJoystickState sinclairKeys1To5 = GetJoystickState(SpectrumJoystickInterface.SinclairKeys1To5);
-            if (row == 3)
-            {
-                ClearJoystickKey(ref value, sinclairKeys1To5, SpectrumJoystickState.Left, 0);  // 1
-                ClearJoystickKey(ref value, sinclairKeys1To5, SpectrumJoystickState.Right, 1); // 2
-                ClearJoystickKey(ref value, sinclairKeys1To5, SpectrumJoystickState.Down, 2);  // 3
-                ClearJoystickKey(ref value, sinclairKeys1To5, SpectrumJoystickState.Up, 3);    // 4
-                ClearJoystickKey(ref value, sinclairKeys1To5, SpectrumJoystickState.Fire, 4);  // 5
-            }
-
-            return value;
-        }
-
-        private static void ClearJoystickKey(
-            ref byte value,
-            SpectrumJoystickState state,
-            SpectrumJoystickState control,
-            int bit)
-        {
-            if ((state & control) != 0)
-                value = (byte)(value & ~(1 << bit));
         }
 
         private void TryAutomaticallyResumeTapeForRomLoaderRead(
@@ -1753,8 +1686,7 @@ namespace Derby
             if (plusD?.TryWritePort(port, value, writeTStates, PlusDByteTime) == true && (port & 1) != 0)
                 return;
 
-            if (MouseType == SpectrumMouseType.Amx)
-                amxMouse.WriteControl(port, value);
+            mouseInterfaces.WriteControl(port, value);
 
             if ((port & 0x0001) == 0)
             {

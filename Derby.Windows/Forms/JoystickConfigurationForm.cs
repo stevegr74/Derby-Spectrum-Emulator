@@ -36,7 +36,7 @@ namespace Derby
             MaximizeBox = false;
             MinimizeBox = false;
             ShowInTaskbar = false;
-            ClientSize = new Size(940, 485);
+            ClientSize = new Size(940, 510);
             EmulatorUiStyle.ApplyForm(this);
             FixedDialogWorkArea.Enable(this);
 
@@ -557,7 +557,8 @@ namespace Derby
                 new("Kempston", SpectrumJoystickInterface.Kempston),
                 new("Cursor (keys 5, 8, 6, 7, 0)", SpectrumJoystickInterface.Cursor),
                 new("Sinclair 1 (keys 1-5; Interface II socket 2)", SpectrumJoystickInterface.SinclairKeys1To5),
-                new("Sinclair 2 (keys 6-0; Interface II socket 1)", SpectrumJoystickInterface.SinclairKeys6To0)
+                new("Sinclair 2 (keys 6-0; Interface II socket 1)", SpectrumJoystickInterface.SinclairKeys6To0),
+                new("Fuller", SpectrumJoystickInterface.Fuller)
             ];
             selector.Items.AddRange(choices.Cast<object>().ToArray());
             int selectedIndex = Array.FindIndex(choices, choice => choice.Value == selectedValue);
@@ -567,6 +568,7 @@ namespace Derby
         private static string FormatInterface(SpectrumJoystickInterface joystickInterface) => joystickInterface switch
         {
             SpectrumJoystickInterface.Cursor => "CURSOR",
+            SpectrumJoystickInterface.Fuller => "FULLER",
             SpectrumJoystickInterface.SinclairKeys1To5 => "SINCLAIR 1",
             SpectrumJoystickInterface.SinclairKeys6To0 => "SINCLAIR 2",
             _ => "KEMPSTON"

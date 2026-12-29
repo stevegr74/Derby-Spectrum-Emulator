@@ -329,6 +329,7 @@ namespace Derby
         private static string FormatJoystickInterface(SpectrumJoystickInterface joystickInterface) => joystickInterface switch
         {
             SpectrumJoystickInterface.Kempston => "Kempston",
+            SpectrumJoystickInterface.Fuller => "Fuller",
             SpectrumJoystickInterface.Cursor => "Cursor (keys 5, 8, 6, 7, 0)",
             SpectrumJoystickInterface.SinclairKeys1To5 => "Sinclair 1 (keys 1-5; Interface II socket 2)",
             SpectrumJoystickInterface.SinclairKeys6To0 => "Sinclair 2 (keys 6-0; Interface II socket 1)",

@@ -101,6 +101,7 @@ namespace Derby
                 ("Off", "Disconnect that controller channel from the emulated machine"),
                 ("Automatic", "Keep the current device, then prefer its profile or use an unclaimed device"),
                 ("Kempston", "Expose active-high directions and Fire through port 1FH"),
+                ("Fuller", "Read directions and Fire through port 7FH (active low; joystick only)"),
                 ("Cursor", "Map directions and Fire to keys 5, 8, 6, 7, and 0"),
                 ("Sinclair", "Sinclair 1 uses keys 1-5 (socket 2); Sinclair 2 uses keys 6-0 (socket 1)"),
                 ("Configure", "Map both controllers; duplicate devices and interfaces are rejected"),

@@ -73,8 +73,21 @@ and their SHA-256 files.
 | 44 | Windows and Linux SZX import for grey +2, +2A, and +3, with model selection from the snapshot |
 | 45 | Windows Poke Manager import review, prompted values, and personal verification per cheat and game image |
 | 46 | Windows Quick Save, Quick Load and copies to numbered slots |
+| 47 | Core joystick and mouse interfaces, with Fuller joystick selection on Windows |
 
 ## Implementation And Validation Notes
+
+### Milestone 47 - Expansion Interfaces
+
+The [input layer](EXPANSION_INTERFACES.md) handles Kempston and Fuller joystick
+ports, Sinclair and Cursor keyboard mappings, Kempston mouse counters and AMX
+interrupts. Windows offers Fuller in both [controller dropdowns](USER_GUIDE.md#spectrum-interface).
+Existing mappings, default selections and Quick State formats are unchanged.
+
+Tests cover simultaneous controllers and keys, button release, reset, restore
+during an interrupt and the shared port where Fuller reads coexist with AMX
+writes. The Windows dialog test saves and reopens a Fuller mapping and checks
+the resulting Spectrum port with simulated input.
 
 ### Milestone 46 - Dedicated Quick Save Slot
 

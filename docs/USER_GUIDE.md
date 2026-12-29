@@ -582,12 +582,14 @@ expected by the game for each enabled channel:
 
 ![Joystick Configuration window](images/joystick-configuration.png)
 
-*Figure 8.1. Two independent mappings support original dual-joystick software; each live preview verifies the selected interface and controls before **Save mappings** is used.*
+*Figure 8.1. Controller 1 shows Fuller with Right, Up and Fire held. Controller 2 uses Sinclair 2.*
 
 - **Kempston:** active-high directions and Fire through port `1FH`.
 - **Cursor:** directions and Fire through Spectrum keys `5`, `8`, `6`, `7`, and `0`.
 - **Sinclair 1:** keys `1-5` (physical Interface II socket 2).
 - **Sinclair 2:** keys `6-0` (physical Interface II socket 1).
+- **Fuller:** active-low directions and Fire through port `7FH`. Choose this
+  for games that offer Fuller joystick controls. This does not enable Fuller sound.
 
 The socket numbers on the original Interface II hardware run opposite to the
 Sinclair 1/2 labels commonly presented by games. The configuration dialog shows
@@ -793,7 +795,7 @@ Press `F5` once. If loading fails immediately, capture the exact error rather th
 ### A Game Loads With The Wrong Controls
 
 - Check the game’s own selected control scheme.
-- Match it to Kempston, Cursor, or Interface II in Joystick Configuration.
+- Match the game's setting to Kempston, Fuller, Cursor or Sinclair (Interface II) in Joystick Configuration.
 - Use the live preview to confirm directions and Fire.
 
 ### Keys Do Not Reach The Game
