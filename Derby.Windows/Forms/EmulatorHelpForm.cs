@@ -21,7 +21,9 @@ namespace Derby
                 ("F7", "Insert or change a tape without resetting; the tape stays stopped"),
                 ("F8", "Open Disk Drive for read-only +3 and +D disk images"),
                 ("F9", "Load a .sna, .z80, or .szx snapshot, or play an .rzx recording"),
-                ("F10", "Open the eight-slot Quick State Manager"),
+                ("F10", "Quick State Manager: keep a copy of Quick Save in any numbered slot"),
+                ("Ctrl+F10", "Quick Save without opening the manager"),
+                ("Ctrl+Shift+F10", "Quick Load replaces current play with the last Quick Save"),
                 ("F11", "Open the paused debugger and disassembler"),
                 ("F12", "Save a diagnostic dump and briefly show an on-screen badge"),
                 ("Shift+F12", "Open Debug Dumps to view saved files or locate them in Explorer"),
@@ -241,7 +243,7 @@ namespace Derby
             };
             table.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 160));
             table.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-            int rowHeight = sectionList.SelectedIndex == 0 ? 25 : 27;
+            int rowHeight = sectionList.SelectedIndex == 0 ? 22 : 27;
             for (int row = 0; row < section.Rows.Length; row++)
             {
                 table.RowStyles.Add(new RowStyle(SizeType.Absolute, rowHeight));

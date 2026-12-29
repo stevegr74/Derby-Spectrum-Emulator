@@ -105,7 +105,9 @@ Press `F1` to open Help. Emulation pauses while it is open. The first page lists
 | `F7` | Insert or change tape without resetting; press Play or `F5` when ready |
 | `F8` | Open Disk Drive for read-only +3 `.dsk` and +D `.mgt` images |
 | `F9` | Load a `.sna`, `.z80`, or `.szx` snapshot, or play an `.rzx` recording |
-| `F10` | Open the paused eight-slot Quick State Manager |
+| `F10` | Open Quick State Manager |
+| `Ctrl+F10` | Quick Save (Windows) |
+| `Ctrl+Shift+F10` | Quick Load (Windows) |
 | `F11` | Open the paused debugger and disassembler |
 | `F12` | Save a machine diagnostic dump and briefly show an on-screen badge |
 | `Shift+F12` | Open Debug Dumps to open saved reports or locate them in File Explorer |
@@ -482,6 +484,16 @@ Disk writes and a second drive are not supported.
 
 ## Chapter 7 - Quick State
 
+On Windows, press **Ctrl+F10** to save without opening a window. **Ctrl+Shift+F10**
+immediately restores that save, discarding any progress since then. Both shortcuts
+apply in the emulator window, not the debugger. Quick Save survives a restart,
+but each successful Quick Save replaces the previous one.
+
+To keep a copy, press **F10**, choose **Keep in Slot…** and select **Keep Here**.
+**Replace…** asks before overwriting an occupied slot. **Esc** cancels the
+selection. Copying preserves the original capture time and leaves both your
+current game and Quick Save untouched.
+
 Press `F10` to open the paused Quick State Manager. It provides eight persistent
 slots in a compact two-column window. It scrolls only when the full layout
 does not fit the monitor's work area. On Windows, +3 and +D slots preserve the
@@ -490,7 +502,11 @@ drive and controller state whether the drive is empty or has a read-only
 
 ![Fixed Quick State Manager showing all eight persistent slots](images/quick-state-manager.png)
 
-*Figure 7.1. All eight slots remain visible without scrolling; empty slots cannot be loaded.*
+*Figure 7.1. Quick Save sits above the eight numbered slots.*
+
+![Quick Save destination selection](images/keep-quick-save.png)
+
+*Keep Here copies to an empty slot. Replace… asks for confirmation first.*
 
 Each slot shows a clean Spectrum-frame thumbnail, the loaded media name, the
 captured machine profile, and the local capture date and time. Empty slots are
@@ -514,7 +530,7 @@ current session untouched. Neither the ROM nor the disk image is embedded.
 4. Choose the small **X** in an occupied card's top-right corner to delete that slot after confirmation.
 5. Choose **Close** or press `Escape` to return without changing machine state.
 
-All eight slots are stored together in
+The eight numbered slots and the Windows Quick Save are stored together in
 `%LocalAppData%\Derby\quick-states.dat`. DERBY compresses the versioned archive
 and replaces it atomically after a successful save, so application updates and
 read-only installation folders do not endanger the slots.

@@ -72,7 +72,13 @@ namespace Derby.Tests
                     foreach (var (key, method) in mediaShortcuts)
                     {
                         Assert.Equal(method, Assert.IsType<Action>(shortcut.Invoke(form, [key])).Method.Name);
-                        Assert.Null(shortcut.Invoke(form, [key | Keys.Control]));
+                        if (key == Keys.F10)
+                        {
+                            Assert.Equal("QuickSave", Assert.IsType<Action>(shortcut.Invoke(form, [key | Keys.Control])).Method.Name);
+                            Assert.Equal("QuickLoad", Assert.IsType<Action>(shortcut.Invoke(form, [key | Keys.Control | Keys.Shift])).Method.Name);
+                        }
+                        else
+                            Assert.Null(shortcut.Invoke(form, [key | Keys.Control]));
                         Assert.Null(shortcut.Invoke(form, [key | Keys.Alt]));
                         if (key is not (Keys.F5 or Keys.F12) && (key & Keys.Shift) == 0)
                             Assert.Null(shortcut.Invoke(form, [key | Keys.Shift]));

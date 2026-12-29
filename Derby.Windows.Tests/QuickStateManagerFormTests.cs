@@ -154,6 +154,76 @@ namespace Derby.Tests
         private static object? Invoke(MainForm form, string name, params object[] arguments) =>
             typeof(MainForm).GetMethod(name, BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(form, arguments);
 
+        [Fact]
+        public void QuickSave_CopySurvivesOverwriteAndRestart()
+        {
+            RunSta(() =>
+            {
+                string path = Path.Combine(Path.GetTempPath(), $"states-{Guid.NewGuid():N}.dat");
+                const Keys save = Keys.Control | Keys.F10;
+                const Keys load = Keys.Control | Keys.Shift | Keys.F10;
+                try
+                {
+                    using (var first = new MainForm(new QuickStateArchiveStore(path)))
+                    {
+                        first.Show();
+                        Application.DoEvents();
+                        using var pause = (IDisposable)Invoke(first, "AcquireEmulationPauseLease")!;
+                        void Press(Keys keys) => Assert.IsType<Action>(Invoke(first, "GetMainShortcutAction", keys))();
+                        Press(load);
+                        for (int frame = 0; frame < 140; frame++)
+                            first.MachineForTesting.ExecuteFrame();
+                        first.MachineForTesting.PokeMemory(0x8123, 42);
+                        Press(save);
+                        first.MachineForTesting.PokeMemory(0x8123, 55);
+                        OpenWithF10(first, dialog =>
+                        {
+                            var keep = Find<Button>(dialog, "KeepQuickSave");
+                            keep.PerformClick();
+                            Assert.False(Find<Button>(dialog, "QuickStateLoad1").Visible);
+                            keep.PerformClick();
+                            keep.PerformClick();
+                            Find<Button>(dialog, "QuickStateSave1").PerformClick();
+                            Assert.True(Find<Button>(dialog, "QuickStateLoad1").Enabled);
+                            dialog.Close();
+                        });
+                        Assert.Equal(55, first.MachineForTesting.PeekMemory(0x8123));
+                        Directory.CreateDirectory(path + ".tmp");
+                        try
+                        {
+                            Press(save);
+                            Press(load);
+                            Assert.Equal(42, first.MachineForTesting.PeekMemory(0x8123));
+                        }
+                        finally
+                        {
+                            Directory.Delete(path + ".tmp");
+                        }
+                        first.MachineForTesting.PokeMemory(0x8123, 55);
+                        Press(save);
+                        first.MachineForTesting.PokeMemory(0x8123, 0);
+                        Press(load);
+                        Assert.Equal(55, first.MachineForTesting.PeekMemory(0x8123));
+                    }
+                    using var restarted = new MainForm(new QuickStateArchiveStore(path));
+                    restarted.Show();
+                    Application.DoEvents();
+                    using var lease = (IDisposable)Invoke(restarted, "AcquireEmulationPauseLease")!;
+                    Assert.IsType<Action>(Invoke(restarted, "GetMainShortcutAction", load))();
+                    Assert.Equal(55, restarted.MachineForTesting.PeekMemory(0x8123));
+                    OpenWithF10(restarted, dialog =>
+                    {
+                        Find<Button>(dialog, "QuickStateLoad1").PerformClick();
+                    });
+                    Assert.Equal(42, restarted.MachineForTesting.PeekMemory(0x8123));
+                }
+                finally
+                {
+                    File.Delete(path);
+                }
+            });
+        }
+
         private static void OpenWithF10(MainForm owner, Action<QuickStateManagerForm> useDialog) =>
             WindowsDialogTest.Run(owner, Assert.IsType<Action>(Invoke(owner, "GetMainShortcutAction", Keys.F10)), useDialog);
 

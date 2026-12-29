@@ -13,13 +13,65 @@ namespace Derby
                 index => quickStateSlots[index],
                 SaveQuickStateSlot,
                 RestoreQuickStateSlot,
-                DeleteQuickStateSlot);
+                DeleteQuickStateSlot,
+                quickSave: quickStateSlots[QuickSaveIndex],
+                keep: KeepQuickSave);
             form.ShowDialog(this);
             PresentCurrentMachineFrame(frameClock.ElapsedTicks, force: true);
             screenBox.Focus();
         }
 
-        private QuickStateSlot SaveQuickStateSlot(int index)
+        private void QuickSave()
+        {
+            using var pause = AcquireEmulationPauseLease();
+            SaveQuickStateSlot(QuickSaveIndex);
+        }
+
+        private void QuickLoad()
+        {
+            if (quickStateSlots[QuickSaveIndex] == null)
+            {
+                ShowQuickStateOverlay("NO QUICK SAVE");
+                return;
+            }
+
+            using var pause = AcquireEmulationPauseLease();
+            if (RestoreQuickStateSlot(QuickSaveIndex))
+                PresentCurrentMachineFrame(frameClock.ElapsedTicks, force: true);
+        }
+
+        private bool KeepQuickSave(int index)
+        {
+            if ((uint)index >= QuickSaveIndex || quickStateSlots[QuickSaveIndex] is not { } source)
+                return false;
+
+            var copy = QuickStateSlot.FromPersistent(source.PersistentState, source.RomSet,
+                source.MediaDisplayName, source.MediaIdentity, (Bitmap)source.Thumbnail.Clone(),
+                source.CapturedAtUtc, source.Disk, source.PlusDFirmware);
+            return StoreCheckpoint(index, copy);
+        }
+
+        private bool StoreCheckpoint(int index, QuickStateSlot candidate)
+        {
+            var pending = (QuickStateSlot?[])quickStateSlots.Clone();
+            pending[index] = candidate;
+            try
+            {
+                quickStateArchiveStore.Save(pending);
+            }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidDataException)
+            {
+                candidate.Dispose();
+                ShowQuickStateOverlay("SAVE FAILED");
+                return false;
+            }
+
+            quickStateSlots[index]?.Dispose();
+            quickStateSlots[index] = candidate;
+            return true;
+        }
+
+        private QuickStateSlot? SaveQuickStateSlot(int index)
         {
             ValidateQuickStateSlotIndex(index);
             SpectrumMachine.QuickState state;
@@ -51,6 +103,12 @@ namespace Derby
                 loadedMediaDisplayName,
                 loadedMediaIdentity,
                 CreateQuickStateThumbnail(presentation), disk, firmware);
+            if (index == QuickSaveIndex)
+            {
+                if (StoreCheckpoint(index, slot))
+                    ShowQuickStateOverlay("QUICK SAVED");
+                return quickStateSlots[index];
+            }
             quickStateSlots[index]?.Dispose();
             quickStateSlots[index] = slot;
             PersistQuickStateArchive();
@@ -167,7 +225,7 @@ namespace Derby
 
             UpdateMachineModelMenuItems();
             ShowMountedTapeTransportFeedback();
-            ShowQuickStateOverlay($"QUICK STATE {index + 1} RESTORED");
+            ShowQuickStateOverlay(index == QuickSaveIndex ? "QUICK LOADED" : $"QUICK STATE {index + 1} RESTORED");
             SuppressSpectrumHostInputForMilliseconds(PostLoadInputSuppressionMilliseconds);
             return true;
         }

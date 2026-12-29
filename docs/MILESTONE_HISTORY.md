@@ -72,8 +72,20 @@ and their SHA-256 files.
 | 43 | Windows F10 Quick States for empty and mounted read-only +3 and +D drives, including in-flight reads after restart |
 | 44 | Windows and Linux SZX import for grey +2, +2A, and +3, with model selection from the snapshot |
 | 45 | Windows Poke Manager import review, prompted values, and personal verification per cheat and game image |
+| 46 | Windows Quick Save, Quick Load and copies to numbered slots |
 
 ## Implementation And Validation Notes
+
+### Milestone 46 - Dedicated Quick Save Slot
+
+On Windows, Ctrl+F10 saves and Ctrl+Shift+F10 restores a dedicated checkpoint.
+F10 opens Quick State Manager. Keep in Slot copies the checkpoint to a numbered
+slot without rewinding play. The copy retains its timestamp and preview even
+after the next Quick Save.
+
+Windows tests cover cancelling destination selection, copying, a failed write,
+overwriting Quick Save and restoring both saves after restarting. See the
+[User Guide](USER_GUIDE.md) for controls and disk requirements.
 
 ### Milestone 45 - Windows Poke Manager Import and Verification
 

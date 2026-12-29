@@ -3,8 +3,12 @@ namespace Derby
     public sealed class QuickStateManagerForm : Form
     {
         private const int SlotCount = 8;
+        private readonly Func<int, bool>? keep;
+        private readonly Button keepButton = new();
+        private readonly Button quickLoad = new();
+        private bool choosing;
         private readonly Func<int, QuickStateSlot?> getSlot;
-        private readonly Func<int, QuickStateSlot> saveSlot;
+        private readonly Func<int, QuickStateSlot?> saveSlot;
         private readonly Func<int, bool> loadSlot;
         private readonly Func<int, bool> deleteSlot;
         private readonly Func<int, bool> confirmReplace;
@@ -15,12 +19,14 @@ namespace Derby
 
         internal QuickStateManagerForm(
             Func<int, QuickStateSlot?> getSlot,
-            Func<int, QuickStateSlot> saveSlot,
+            Func<int, QuickStateSlot?> saveSlot,
             Func<int, bool> loadSlot,
             Func<int, bool> deleteSlot,
             Func<int, bool>? confirmReplace = null,
             Func<int, bool>? confirmDelete = null,
-            Func<Rectangle>? getWorkArea = null)
+            Func<Rectangle>? getWorkArea = null,
+            QuickStateSlot? quickSave = null,
+            Func<int, bool>? keep = null)
         {
             this.getSlot = getSlot ?? throw new ArgumentNullException(nameof(getSlot));
             this.saveSlot = saveSlot ?? throw new ArgumentNullException(nameof(saveSlot));
@@ -41,27 +47,58 @@ namespace Derby
 
             Controls.Add(CreateSlotWorkspace());
             Controls.Add(CreateFooter());
-            Controls.Add(CreateHeader());
+            this.keep = keep;
+            Controls.Add(CreateHeader(quickSave));
             KeyDown += (_, e) =>
             {
                 if (e.KeyCode == Keys.Escape)
-                    Close();
+                {
+                    if (choosing)
+                        ChooseDestination(false);
+                    else
+                        Close();
+                    e.SuppressKeyPress = true;
+                }
             };
         }
 
-        private Control CreateHeader()
+        private Control CreateHeader(QuickStateSlot? slot)
         {
-            var panel = new Panel { Dock = DockStyle.Top, Height = 80, BackColor = EmulatorUiStyle.Paper };
+            var panel = new Panel { Dock = DockStyle.Top, Height = 122, BackColor = EmulatorUiStyle.Paper };
             Label title = EmulatorUiStyle.CreateTitle("QUICK STATE MANAGER");
             title.Location = new Point(22, 14);
             panel.Controls.Add(title);
-            Label subtitle = EmulatorUiStyle.CreateSubtitle(
-                "Eight persistent save slots. Saving again replaces the selected slot.");
-            subtitle.Location = new Point(23, 43);
-            panel.Controls.Add(subtitle);
+            var strip = new Panel { Location = new Point(18, 48), Size = new Size(924, 64),
+                BackColor = Color.White, Padding = new Padding(6) };
+            var preview = new PictureBox { Dock = DockStyle.Left, Width = 70, BackColor = Color.Black,
+                SizeMode = PictureBoxSizeMode.Zoom, Image = slot?.Thumbnail };
+            var heading = EmulatorUiStyle.CreateSubtitle("QUICK SAVE", accent: true);
+            heading.Location = new Point(90, 10);
+            var info = new Label
+            {
+                Location = new Point(90, 31), Size = new Size(565, 24), AutoEllipsis = true,
+                ForeColor = EmulatorUiStyle.Ink,
+                Text = slot == null ? "Ctrl+F10 to save here. Ctrl+Shift+F10 to load." :
+                    $"{slot.Disk?.Name ?? slot.MediaDisplayName ?? "No media loaded"}  |  {slot.RomSet.Name}  |  {slot.CapturedAtUtc.ToLocalTime():g}"
+            };
+            quickLoad.Name = "QuickLoad";
+            quickLoad.Text = "Load";
+            quickLoad.SetBounds(666, 14, 88, 36);
+            quickLoad.Enabled = slot != null;
+            quickLoad.Click += (_, _) => LoadSelectedSlot(SlotCount);
+            keepButton.Name = "KeepQuickSave";
+            keepButton.Text = "Keep in Slot…";
+            keepButton.SetBounds(764, 14, 148, 36);
+            keepButton.Enabled = slot != null && keep != null;
+            keepButton.Click += (_, _) => ChooseDestination(!choosing);
+            EmulatorUiStyle.StyleButton(quickLoad, primary: true);
+            EmulatorUiStyle.StyleButton(keepButton);
+            strip.Controls.AddRange([preview, heading, info, quickLoad, keepButton]);
+            panel.Controls.Add(strip);
             Label paused = EmulatorUiStyle.CreateSubtitle("PAUSED", accent: true);
             paused.AutoSize = false;
-            paused.Dock = DockStyle.Right;
+            paused.Location = new Point(850, 0);
+            paused.Height = 46;
             paused.Width = 110;
             paused.Padding = new Padding(0, 18, 20, 0);
             paused.TextAlign = ContentAlignment.TopRight;
@@ -128,12 +165,36 @@ namespace Derby
             return panel;
         }
 
+        private void ChooseDestination(bool active)
+        {
+            choosing = active;
+            keepButton.Text = active ? "Cancel" : "Keep in Slot…";
+            quickLoad.Enabled = !active;
+            statusLabel.Text = active ? "Choose a slot for a copy of your Quick Save. Esc cancels." :
+                "Choose an empty slot to save, or load an occupied slot.";
+            for (int i = 0; i < SlotCount; i++)
+                RefreshSlot(i);
+        }
+
         private void Save(int index)
         {
             if (getSlot(index) != null && !confirmReplace(index))
                 return;
 
-            saveSlot(index);
+            if (choosing)
+            {
+                if (keep?.Invoke(index) != true)
+                {
+                    statusLabel.Text = "Could not save the copy. The existing slots are unchanged.";
+                    return;
+                }
+                ChooseDestination(false);
+                statusLabel.Text = $"Quick Save copied to slot {index + 1}.";
+                return;
+            }
+
+            if (saveSlot(index) == null)
+                return;
             RefreshSlot(index);
             statusLabel.ForeColor = EmulatorUiStyle.Accent;
             statusLabel.Text = $"Saved the current machine state to slot {index + 1}.";
@@ -158,7 +219,7 @@ namespace Derby
             statusLabel.Text = $"Deleted Quick State slot {index + 1}.";
         }
 
-        private void RefreshSlot(int index) => cards[index].Update(getSlot(index));
+        private void RefreshSlot(int index) => cards[index].Update(getSlot(index), choosing);
 
         private bool ConfirmReplace(int index) =>
             MessageBox.Show(
@@ -258,9 +319,9 @@ namespace Derby
                     Margin = Padding.Empty,
                     Padding = Padding.Empty
                 };
-                details.RowStyles.Add(new RowStyle(SizeType.Absolute, 28));
-                details.RowStyles.Add(new RowStyle(SizeType.Absolute, 22));
-                details.RowStyles.Add(new RowStyle(SizeType.Absolute, 22));
+                details.RowStyles.Add(new RowStyle(SizeType.Absolute, 21));
+                details.RowStyles.Add(new RowStyle(SizeType.Absolute, 18));
+                details.RowStyles.Add(new RowStyle(SizeType.Absolute, 18));
                 details.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
                 ConfigureLabel(media, 9F, FontStyle.Bold, EmulatorUiStyle.Ink);
                 ConfigureLabel(machine, 8.5F, FontStyle.Regular, EmulatorUiStyle.Muted);
@@ -309,7 +370,7 @@ namespace Derby
 
             public GroupBox Group { get; }
 
-            public void Update(QuickStateSlot? slot)
+            public void Update(QuickStateSlot? slot, bool choosing)
             {
                 bool occupied = slot != null;
                 thumbnail.Image = slot?.Thumbnail;
@@ -321,11 +382,13 @@ namespace Derby
                 captured.Text = occupied
                     ? slot!.CapturedAtUtc.ToLocalTime().ToString("g")
                     : "Available for a new Quick State";
-                save.Text = occupied ? "Replace" : "Save";
+                save.Text = choosing ? (occupied ? "Replace…" : "Keep Here") : occupied ? "Replace" : "Save";
+                load.Visible = !choosing;
+                ((TableLayoutPanel)save.Parent!).SetColumnSpan(save, choosing ? 2 : 1);
                 EmulatorUiStyle.StyleButton(save, primary: !occupied);
                 EmulatorUiStyle.StyleButton(load, primary: occupied);
                 load.Enabled = occupied;
-                delete.Visible = occupied;
+                delete.Visible = occupied && !choosing;
                 if (occupied)
                     delete.BringToFront();
             }
