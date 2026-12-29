@@ -54,6 +54,15 @@ TURBO_RUNS = (
 )
 
 
+def mixed_image(high, compensate=False):
+    # Same partial bytes as MixedRecords_NoPause. Only the WAV input halves the pilot.
+    return (TZX + block(0x11, "6HBH", 997, 311, 447, 683, 937, 3 if compensate else 6, 3, 0)
+            + bytes((1, 0, 0, 0xbf))
+            + block(0x14, "HHBH", 509, 769, 2, 0) + bytes((1, 0, 0, 0x7f))
+            + block(0x15, "HHB", 251, 0, 7) + bytes((1, 0, 0, 0xc7 if high else 0x39))
+            + block(0x13, "B3H", 3, 419, 577, 751))
+
+
 def fixtures():
     header = b"\x00\x03WAVEFORM  " + struct.pack("<HHH", 1, 0x8000, 0)
     data = b"\xff\xa5"
@@ -84,6 +93,8 @@ def fixtures():
         + block(0x13, "B4H", 4, 419, 577, 751, 863) + block(0x12, "HH", 911, 4)
     )
     yield "consecutive-turbo.tzx", turbo_image()
+    yield "mixed-low.tzx", mixed_image(False)
+    yield "mixed-high.tzx", mixed_image(True)
 
 
 def wav_edges(path):
@@ -234,9 +245,12 @@ def main():
     fixture_group = parser.add_mutually_exclusive_group()
     fixture_group.add_argument("--multi-block-only", action="store_true")
     fixture_group.add_argument("--consecutive-turbo-only", action="store_true")
+    fixture_group.add_argument("--mixed-only", action="store_true")
     args = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix="derby-waveforms-") as directory:
         for name, contents in fixtures():
+            if args.mixed_only and not name.startswith("mixed-"):
+                continue
             if args.multi_block_only and name != "multi-block.tzx":
                 continue
             if args.consecutive_turbo_only and name != "consecutive-turbo.tzx":
@@ -250,13 +264,22 @@ def main():
                 reference_image = image.with_suffix(".tzx")
                 reference_image.write_bytes(TZX + b"\x10" + struct.pack("<H", 1000) + contents)
             rate, length, reference = render_reference(reference_image, audio, args.rate)
-            if name == "consecutive-turbo.tzx":
+            if name.startswith("mixed-"):
+                adjusted = image.with_stem("mixed-reference")
+                adjusted.write_bytes(mixed_image(name == "mixed-high.tzx", compensate=True))
+                _, adjusted_length, adjusted_reference = render_reference(
+                    adjusted, adjusted.with_suffix(".wav"), args.rate)
+            elif name == "consecutive-turbo.tzx":
                 adjusted = image.with_stem("consecutive-turbo-tzxplay-reference")
                 adjusted.write_bytes(turbo_image(reference_workaround=True))
                 _, adjusted_length, adjusted_reference = render_reference(
                     adjusted, adjusted.with_suffix(".wav"), args.rate)
             for model in ("48", "128"):
                 clock, derby = derby_edges(args.harness.resolve(), image, model, rate, length)
+                if name.startswith("mixed-"):
+                    print(f"{name} {model}K: {compare(rate, length, reference, clock, derby)}")
+                    print(f"  reference-only pilot compensation: {compare(rate, adjusted_length, adjusted_reference, clock, derby)}")
+                    continue
                 if name == "multi-block.tzx":
                     print(f"{name:23} {model + 'K':4} ({rate} Hz WAV):")
                     compare_multiblock(rate, length, reference, clock, derby)

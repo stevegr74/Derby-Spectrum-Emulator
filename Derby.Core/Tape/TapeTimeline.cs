@@ -156,15 +156,38 @@ public sealed partial class MountedTape
         return true;
     }
 
-    private bool? FindBoundaryEarLevel(int blockIndex)
+    private bool FindBoundaryEarLevel(int blockIndex)
     {
-        // Metadata has no signal; a preceding waveform or stop is a different boundary.
-        int preceding = blockIndex - 1;
-        while (preceding >= 0 && blocks[preceding].Kind == TapeBlockKind.Metadata)
-            preceding--;
-        return preceding >= 0 && blocks[preceding].Kind == TapeBlockKind.SetSignalLevel
-            ? blocks[preceding].SignalLevel
-            : null;
+        // Walk back to an absolute level, counting only unpaired toggles.
+        // A sync pair and each data bit contribute two pulses each.
+        bool invert = false;
+        int start = GetEarPlaybackStartBlockIndex(initialBlockIndex);
+        for (int i = blockIndex - 1; i >= start; i--)
+        {
+            var block = blocks[i];
+            if (block.PauseAfterBlockMs > 0 || block.Kind == TapeBlockKind.Pause)
+                return invert; // Silence settles low.
+            switch (block.Kind)
+            {
+                case TapeBlockKind.StopTape:
+                    return initialEarLevelHigh ^ invert;
+                case TapeBlockKind.SetSignalLevel:
+                    return (block.SignalLevel ?? true) ^ invert;
+                case TapeBlockKind.DirectRecording:
+                    // Bits are MSB first. The last valid sample drives the following pulse.
+                    return ((block.DirectRecordingSamples![^1] & (0x100 >> block.UsedBitsInLastByte)) != 0) ^ invert;
+                case TapeBlockKind.Data:
+                    invert ^= (block.PilotPulseCount & 1) != 0;
+                    break;
+                case TapeBlockKind.PureTone:
+                    invert ^= (block.PureTonePulseCount & 1) != 0;
+                    break;
+                case TapeBlockKind.PulseSequence:
+                    invert ^= (block.PulseSequence!.Length & 1) != 0;
+                    break;
+            }
+        }
+        return initialEarLevelHigh ^ invert;
     }
 
     private bool IsSeekableBlock(int index) =>
