@@ -13,22 +13,35 @@ name the setting does not establish that both settings were tested.
 
 | Status | Title / release | Format | Verified checkpoint and notes |
 | :---: | --- | --- | --- |
+| 🟢 | 3D Pool (Kixx) | `.tzx` | Stock 48K reaches the quarter-finals draw. Space advances to match setup and starts Player One's cue-ball placement. (`3D Pool (Kixx).tzx`) |
+| 🔴 | 3D Pool (TAP) | `.tap` | Returns to Sinclair BASIC instead of the draw in stock 48K and original 128K with both Instant settings. The Kixx TZX reaches the table. (`3D Pool.tap`) |
 | 🟢 | 3D Starstrike (Realtime original) | `.tzx` | The tape stops at the control-selection handoff. Selecting keyboard and Easy starts cockpit combat in stock 48K and original 128K |
 | 🟢 | 720 Degrees (Kixx) | `.tzx` | Loading completes and ends the tape cleanly at the stable control-selection screen |
+| 🟢 | A Harvesting Moon (8th Day original) | `.tzx` | Stock 48K opens in the illustrated courtyard. Space advances the text to What Next? Typing `LOOK` produces a parser response and another prompt. (`A Harvesting Moon (8th Day, OR).tzx`) |
+| 🟠 | A Nightmare on Robinson Street | `.tap` | Stock 48K and original 128K display the title and Joe Blade 3 advert. Space and Enter did not advance to play. (`A Nightmare on Robinson Street.tap`) |
+| 🟢 | Ace of Aces (Kixx, sides 1 and 2) | `.tzx` | In stock 48K select Kempston with `3` and use Fire to choose Practice and Dog-Fight. At Start Tape, change to Side 2 without resetting and press Play. The cockpit opens with working instruments. (`Ace Of Aces (Kixx) s1.tzx`, `Ace Of Aces (Kixx) s2.tzx`) |
+| 🟠 | Ace of Aces (US Gold original) | `.tzx` | Stock 48K accepts Kempston and the Dog-Fight practice selection. The Start Tape prompt was still visible at tape end; the Kixx side swap reached the cockpit. (`Ace Of Aces (US Gold, OR).tzx`) |
+| 🟢 | Action Biker (Mastertronic original) | `.tzx` | Stock 48K reaches control selection. Press `1` then `0` to enter the street with the rider, score, fuel and sleep displays, matching the snapshot. (`Action Biker (Mastertronic, OR).tzx`) |
+| 🟢 | Ad Astra (Gargoyle original) | `.tzx` | Stock 48K reaches the title. Space opens Game Options and `8` starts the first round with the ship and score panel visible. (`Ad Astra (Gargoyle, OR).tzx`) |
+| 🟠 | Ad Astra (Rebound) | `.tzx` | Stock 48K reaches the title and Game Options. One start attempt returned to BASIC. A sustained round remains unconfirmed. (`Ad Astra (Rebound).tzx`) |
+| 🟠 | After Shock (Interceptor original) | `.tzx` | The stock 48K tape ends at the illustrated computer desk. Further input did not establish play beyond this screen. (`After Shock (Interceptor, OR).tzx`) |
 | 🟢 | Agent X (Mastertronic original) | `.tzx` | Protected loading completes, ends the tape cleanly, and reaches the illustrated title prompt |
 | 🟢 | Airwolf (Elite and Encore) | `.tzx` | Both releases complete loading, end the tape cleanly, and reach the illustrated title screen |
 | 🟢 | Airwolf 2 (Encore) | `.tzx` | Protected loading completes, ends the tape cleanly, and reaches the stable options/high-score screen |
 | 🟢 | Alien (Mind Games) | `.tzx` | Loading completes, ends the tape cleanly, and reaches the illustrated title screen |
 | 🟢 | Aliens: Neoplasma (SaNchez Crew, English) | `.tap` | Standard loading ends cleanly on original 128K. Selecting Play Game reaches the opening playable area. Stock 48K displays the expected `128K ONLY` screen |
+| 🟠 | Alien Syndrome (ACE) | `.tzx` | Stock 48K and original 128K reach character selection after Enter and Play at the stop marker. In stock 48K, confirming a character starts Round 1 with a running timer and moving enemies. Sustained control was not confirmed. (`Alien Syndrome (ACE).tzx`) |
 | 🟢 | Amaurote (MAD) | `.tzx` | Loading completes, ends the tape cleanly, and reaches the stable title screen |
 | 🟢 | Andy Capp (Alternative) | `.tzx` | Loading completes, ends the tape cleanly, and reaches the control-selection menu |
 | 🟢 | Ant Attack (Quicksilva original) | `.tap`, `.tzx` | Both editions complete loading and reach the gender-selection prompt; the TAP safely defers its `LOAD CODE : RUN` control flow to the real ROM path |
 | 🟢 | APB (Hit Squad) | `.tzx` | ROM-driven protected loading reaches the ownership prompt and advances to the complete APB title screen |
+| 🟢 | Archon | `.tap` | Stock 48K reaches the keyboard and joystick selector. Starting the default game opens the board and advances the computer's turn. (`ARCHON.TAP`) |
 | 🟢 | Army Moves (Imagine, 48K and 128K) | `.tzx` | Part 2 reaches playable Phase 5 jungle with responsive keyboard movement in stock 48K and original 128K. In 48K, the tape stops at its recorded marker after Part 1 loads. Select `4 - LOAD`, enter `27351`, then press Play once to load Part 2; the tape reaches end and stays there in gameplay. In 128K, the initial load ends the tape; select `4 - PLAY 2ND` and enter the same code to switch parts without resuming playback. Select `3` to start Part 2 from its menu |
 | 🟢 | Arkanoid (Imagine) | `.tzx` | Protected loading completes and gameplay runs without the previously observed ship flicker; sound behavior and timing compare closely with JSspeccy, although JSspeccy has a slightly warmer timbre |
 | 🟢 | Arkanoid (Hit Squad) | `.tzx` | LOAD capability gating falls back to the real-ROM protected path; loading reaches gameplay and beam-aware rendering eliminates the previously observed ship flicker |
 | 🟢 | Arkanoid II (Speedlock 4, 48K and 128K) | `.tzx` | Each edition completes protected loading in its matching model (stock 48K or original 128K). The tape ends automatically and stays ended through the high-score screen and into Round 1, where the paddle responds to keyboard input |
 | 🟢 | Athena (Imagine, 48K and 128K) | `.tzx` | Both protected editions complete pulse loading, stop at their final markers, and reach the stable title screen; loader synchronization holds remain internal rather than appearing as transport pauses |
+| 🟠 | Artura (Gremlin) | `.tzx` | The tape ends in stock 48K with Instant On and Off and in original 128K with Instant Off. The screen stayed black after the tested start inputs; no playable room was seen. (`Artura (Gremlin).tzx`) |
 | 🟢 | Automania (Mikro-Gen) | `.tzx` | Stock 48K reaches tape end with Instant On and Off. The opening assembly floor was verified with Instant On (`Automania.tzx`) |
 | 🟢 | Back to Skool (Alternative and Microsphere original) | `.tzx` | Both releases complete native ROM loading, end the tape cleanly, and reach their active demonstration screens |
 | 🟢 | Basket Master (Imagine) | `.tzx` | Stock 48K stops at the recorded marker. Player selection starts a timed one-player basketball match; the CPU scores and the clock advances (`Basket Master (Imagine).tzx`) |
@@ -52,6 +65,9 @@ name the setting does not establish that both settings were tested.
 | 🟠 | The Boggit (CRL, sides 1 and 2) | `.tzx` | Both sides reach the illustrated title and stop at a recorded marker in stock 48K. The continuation and saved-position handoff remain unverified (`The Boggit - Side 1.tzx`, `The Boggit - Side 2.tzx`) |
 | 🟢 | Bomb Jack (Encore and Elite) | `.tzx` | Both tapes end in stock 48K. One-player start reaches the first bomb-collection stage with the pyramid backdrop (`Bomb Jack (Encore).tzx`, `Bomb Jack.tzx`) |
 | 🟢 | Bomb Jack II (Encore) | `.tzx` | Stock 48K reaches tape end and starts the first playable platform screen in one-player mode (`Bomb Jack 2 (Encore).tzx`) |
+| 🟢 | The Bard's Tale (TAP) | `.tap` | In stock 48K, press `E` in the Guild of Adventurers to enter Skara Brae. Turning right changes the view from north to east. (`Bard's Tale.tap`) |
+| 🟠 | The Bard's Tale (Tape 1 and Tape 2) | `.tzx` | Stock 48K stops at the first marker on Tape 1 Side 1. Press `E` to leave the Guild for Skara Brae. The other three sides reach recorded stops when mounted separately. Their in-game handoffs remain untested. (`The Bard's Tale - Tape 1 - Side 1.tzx`, `The Bard's Tale - Tape 1 - Side 2.tzx`, `The Bard's Tale - Tape 2 - Side 1.tzx`, `The Bard's Tale - Tape 2 - Side 2.tzx`) |
+| 🟠 | The Never Ending Story (TAP) | `.tap` | Tested in stock 48K and original 128K. The 128K run reaches tape end; progression into the adventure remains unconfirmed. (`NESTORY2.TAP`) |
 | 🟢 | Bored of the Rings (Silversoft, Side A) | `.tzx` | In stock 48K and original 128K, Part 1 stops on the loading artwork at the first recorded marker. Press Enter to continue without resuming the tape. The opening text matches the Part 1 snapshot, and commands advance Fordo from the party tent to the road with Part 2 still unread. Part 2 was not tested (`Bored Of The Rings (Silversoft) Side A.tzx`) |
 | 🟠 | Bored of the Rings (Silversoft, Side B) | `.tzx` | Normal Load Tape leaves the tape mounted and stopped at the stock 48K BASIC screen. Part 3 loading and the password handoff from Side A remain unverified (`Bored Of The Rings (Silversoft) Side B.tzx`) |
 | 🟢 | Booze Up | `.tzx` | Interactive BASIC loading remains under real-ROM control, reaches the loaded program, and detects the terminal tape state correctly |
@@ -92,6 +108,8 @@ name the setting does not establish that both settings were tested.
 | 🟢 | Codename Mat II (original) | `.tzx` | The unmodified tape ends at the control menu in stock 48K and original 128K. Selecting keyboard and starting enters the cockpit; throttle input changes the speed readout in both modes (`Codename Mat II (orig. release).tzx`). |
 | 🟢 | Coliseum (Topo Soft original, Spanish) | `.tzx` | The tape ends and the keyboard option starts the opening arena in stock 48K and original 128K. The player and opponents render in the arena (`Coliseum (Topo Soft, OR, Spanish).tzx`). |
 | 🟢 | Colosseum (Kixx, English) | `.tzx` | The tape ends and the keyboard option starts the opening arena in stock 48K and original 128K (`Colosseum (Kixx, English).tzx`). |
+| 🟠 | The Colour of Magic (Alternative) | `.tzx` | In stock 48K resume after the loading screen and again at the following stop. The opening narrative reaches More. An adventure command has not yet been confirmed. (`The Colour Of Magic (Alternative).tzx`) |
+| 🟢 | The Comet Game (original) | `.tzx` | Stock 48K stops at the recorded marker and accepts Space to advance from the title to the keyboard and joystick choices. (`Comet Game (orig. release).tzx`) |
 | 🟢 | Contact Sam Cruise (original release) | `.tzx` | Tape ends cleanly and keyboard input moves Sam from the opening street into a building in stock 48K and original 128K (`Contact Sam Cruise (orig. release).tzx`) |
 | 🟢 | Count Duckula (Alternative original) | `.tzx` | The tape ends in stock 48K and original 128K. Advance through the credits and select keyboard with `A` to enter the first timed pyramid room. |
 | 🟢 | Crack Down (Kixx, sides 1 and 2) | `.tzx` | In stock 48K and original 128K, Side 1 reaches the Side 2 request after control selection. Inserting Side 2 without resetting, playing it, and pressing Space at the stop prompt starts the first mission. Player Two moves and fires, spending ammunition and scoring a hit. |
@@ -133,6 +151,7 @@ name the setting does not establish that both settings were tested.
 | 🟢 | Express Raider (original) | `.tzx` | Stock 48K and original 128K stop at the recorded marker. Choose a controller, resume the tape once, then confirm the controller in the game. The tape ends and the opening Gold City fight accepts input. Original 128K uses 48 BASIC for the loader without changing the hardware model. |
 | 🟢 | Fairlight (48K Release 1 and original 128K Alkatraz) | `.tzx` | The 48K Release 1 tape in stock 48K and the original 128K tape in original 128K both finish loading and reach tape end. In both versions, Isvar moves through the opening courtyard and crosses the doorway into the stairwell. |
 | 🟢 | Fairlight (ABC Soft 48K and 48K Release 2) | `.tzx` | Both tapes reach end in stock 48K. Isvar crosses the opening courtyard and enters the stairwell. |
+| 🟢 | The Empire Fights Back (original) | `.tzx` | Stock 48K reaches tape end and advances from the publisher screen to the animated cockpit and score display. (`The Empire Fights Back (orig. release).tzx`) |
 | 🟢 | Fairlight (128K and 48K TAP copies) | `.tap` | Both tapes reach end on their named models. Isvar crosses the opening courtyard and enters the stairwell. |
 | 🟢 | Fairlight II (original 128K Alkatraz) | `.tzx` | Original 128K finishes loading and reaches tape end. Starting from the title, Isvar moves through the opening area and into the next forest room. |
 | 🟠 | Fairlight II (original 48K Alkatraz) | `.tzx` | Stock 48K loads Part 1, and Isvar moves from the opening area into the next forest room. Continuous playback reaches tape end but runs past Part 2 before the game requests it. Stop the tape in the gap after Part 1 to leave Part 2 unread, as the [original instructions](https://www.esp32rainbow.com/games/11261) advise. Playing through the later Part 2 handoff is unverified. |
@@ -153,6 +172,7 @@ name the setting does not establish that both settings were tested.
 | 🟢 | Frost Byte (Mikro-Gen original) | `.tzx` | Tape reaches end in stock 48K and original 128K. Kempston starts play and responds to movement and jumping in the opening caverns. |
 | 🟢 | Game Over (Dinamic original, side 1) | `.tzx` | Native ROM loading preserves the headerless records. Selecting Play enters the opening area in stock 48K and original 128K |
 | 🟢 | Game Over (Dinamic original, side 2) | `.tzx` | Boots independently and accepts the World 2 access code. Selecting Play enters the forest in stock 48K and original 128K |
+| 🟠 | The Fourth Protocol (sides 1 and 2) | `.tzx` | Stock 48K loads the icon desktop on Side 1. Side 2 independently stops at the office selection, matching the Part 2 snapshot. Loading all three parts in sequence was not tested. (`The Fourth Protocol - Side 1.tzx`, `The Fourth Protocol - Side 2.tzx`) |
 | 🟢 | Game Over (Imagine, sides 1 and 2) | `.tzx` | Both sides boot independently and enter gameplay by selecting Play on original 128K. Side 1 stops at a tape marker; side 2 reaches tape end |
 | 🟢 | Game Over (Summit, sides 1 and 2) | `.tzx` | Side 1 enters the opening area; side 2 enters the forest after accepting the access code. Both checkpoints reproduced on stock 48K and original 128K |
 | 🟢 | Garfield (original Alcatraz-protected release) | `.tzx` | Protected loading completes, ends the tape cleanly, and reaches the illustrated control-selection menu |
@@ -168,6 +188,7 @@ name the setting does not establish that both settings were tested.
 | 🟢 | Gutz | `.tzx` | Tape reaches end in stock 48K and original 128K. Starting from the menu enters the first cavern, where keyboard input moves the player and scrolls the playfield. |
 | 🟢 | Gryzor (128K tape) | `.tzx` | Original 128K loads the unmodified tape to the same control menu as Fuse with tape traps off. With Instant tape loading On and Off, Derby plays the opening jungle stage with transport stopped at the final marker; pressing Play again reaches tape end without interrupting gameplay (`Gryzor - 128k.tzx`) |
 | 🟢 | Gryzor (48K tape) | `.tzx` | In stock 48K with Instant tape loading On and Off, the tape stops at the first marker. Dismiss `STOP THE TAPE / PRESS ANY KEY`, select keyboard and start. The opening jungle stage plays without advancing the tape; later records were not tested (`Gryzor - 48k.tzx`) |
+| 🟢 | The Happiest Days of Your Life | `.tzx` | In stock 48K press a key at the title, select keyboard with `1` and start with `4`. The opening school gates and status panel match the snapshot. (`The Happiest Days Of Your Life.tzx`) |
 | 🟢 | Head Over Heels | `.tap` | Loading reaches the complete illustrated title screen and remains stable |
 | 🟢 | Glider Rider (Bug-Byte and Quicksilva original) | `.tzx` | The Bug-Byte release reaches its complete title screen in 48K mode; the Quicksilva 128K release completes native ROM pulse loading, reaches its control menu, accepts Kempston selection, and enters gameplay |
 | 🟢 | Harrier Attack | `.tzx` | Standard loading completes and reaches the illustrated skill-selection screen |
@@ -233,6 +254,9 @@ name the setting does not establish that both settings were tested.
 | 🟢 | Nifty Lifty (Currys) | `.tzx` | In both 48K and 128K, the native ROM starts at the next BASIC line after the saved autorun line number. Selecting a speed starts Level 1 |
 | 🟢 | The Fall Guy (Elite original, sides 1 and 2) | `.tzx` | Both sides load the same game independently in stock 48K with Instant tape loading On and Off. No side swap is needed. Each reaches tape end and enters the opening train stunt, where running and jumping work. Side 2 uses a faster recorded loader; Side 1 needs the native ROM load even when Instant tape loading is enabled (`Fall Guy (orig.) Side 1.tzx`, `Fall Guy (orig.) Side 2.tzx`) |
 | 🟢 | The Muncher (Gremlin) | `.tzx` | This [128K release](https://explorer.specnext.dev/zxdb/releases/3323/0) reaches tape end and playable seashore movement in original 128K with Instant tape loading On and Off. Cycle the controls to Keyboard, then press Space to select it. `H` pauses and Space resumes play. Stock 48K reaches tape end but stays on the Chewits loading artwork (`The Muncher.tzx`) |
+| 🟢 | The Never Ending Story (Ocean, 128K) | `.tzx` | Original 128K reaches tape end. Press Space at the title and `N` at the restore question. Advance the introduction with Space to reach the illustrated forest clearing and command prompt. (`The Never Ending Story 128K (Ocean).tzx`) |
+| 🟢 | The Never Ending Story (Ocean, 48K, Tape 1) | `.tzx` | Stock 48K: press Space at the title and `N` at the restore prompt. Insert Tape 1 Side 2 without resetting at the Part One request, press Space and play. Space at the text pause opens the clearing in the Forest of Fantasy. (`The Never Ending Story 48K (Ocean) t1s1.tzx`, `The Never Ending Story 48K (Ocean) t1s2.tzx`) |
+| 🟠 | The Never Ending Story (Ocean, 48K, Tape 2) | `.tzx` | Both sides reach tape end when mounted separately in stock 48K. A live change from Part One into the later parts remains unverified. (`The Never Ending Story 48K (Ocean) t2s1.tzx`, `The Never Ending Story 48K (Ocean) t2s2.tzx`) |
 | 🟢 | The Incredible Shrinking Fireman (Mastertronic) | `.tzx` | Stock 48K and original 128K reach the control menu. Choose keyboard with `2`, then press `S` to start; input changes the player position in the opening room. |
 | 🟢 | The Ninja Warriors (Dro Soft, side A) | `.tzx` | Cold-boots at normal tape speed and enters gameplay in both 48K and original 128K. In 128K, side A ends automatically |
 | 🟢 | The Ninja Warriors (Dro Soft, side B) | `.tzx` | On original 128K, complete Mission 1 from side A, then insert side B and press Play at `PRESS PLAY ON TAPE`. Mission 2 loads as part of the same session without `DATA ERROR`. Manually stop at `PRESS FIRE TO PLAY` to leave the next data record unread, then press Fire to continue. Verified with keyboard input only, without restoring a snapshot or skipping a mission |
@@ -333,6 +357,7 @@ name the setting does not establish that both settings were tested.
 | 🟢 | The Goonies | `.tzx` | Loading reaches active gameplay and remains stable |
 | 🟢 | The Great Escape (Ocean original) | `.tap`, `.tzx` | Both tape formats reach the control-selection menu and remain stable |
 | 🟢 | The Growing Pains of Adrian Mole (Ricochet) | `.tzx` | Loading reaches the illustrated opening story screen and remains stable |
+| 🟢 | The Secret Diary of Adrian Mole (Mosaic original, sides 1 and 2) | `.tzx` | Both sides start independently in stock 48K. Side 1 presents the January decision; Side 2 advances through the July diary. Both match the corresponding snapshots. (`The Secret Diary Of Adrian Mole (Mosaic, OR) s1.tzx`, `The Secret Diary Of Adrian Mole (Mosaic, OR) s2.tzx`) |
 | 🟢 | The New Zealand Story (Hit Squad) | `.tzx` | On the original 128K, native ROM loading reaches the menu. Starting the game automatically resumes the tape and loads the first group of levels. The 1-1 to 1-2 transition plays from RAM with the tape cursor unchanged. The next actual tape request resumes automatically and loads the next group. At both stops the following record's pilot is still unread. Level transitions were exercised with the game's built-in level skip |
 | 🟢 | The Oracle's Cave (Doric Computer) | `.tzx` | ROM-driven multi-stage loading completes; maze generation and level selection lead into the playable cave |
 | 🟢 | Terrormolinos (Melbourne House original) | `.tzx` | Ends in both modes. A key advances past the introduction to the hallway, where the adventure accepts command input (`Terrormolinos (Melbourne House, OR).tzx`) |
@@ -368,6 +393,10 @@ name the setting does not establish that both settings were tested.
 | 🟢 | Turbo Out Run | `.tap` | In 128K, native ROM loading reaches the start screen and stops automatically. A timer-assisted gameplay run advances from New York to Washington: the tape resumes automatically, then stops again during Washington gameplay without consuming the following Pittsburgh record |
 | 🟠 | Turrican 2 (Kixx) | `.tzx` | Original 128K, Instant On and Off: press Space at the title, keep keyboard selected and **wait for the status panel** before pressing F5. Playing at the first Start Tape prompt can miss the level header. The tape stops before the next record. Verified movement (`O`/`P`), jumping (`Q`) and firing (Space) in Level 1. Stock 48K resets before reading the level with either setting, even with the tape stopped. Fuse with traps off reproduces the reset: the loader tries to page in RAM bank 6 and jumps to `F010` (`Turrican 2 (Kixx).tzx`) |
 | 🟢 | Turrican (Kixx) | `.tzx` | Stock 48K and original 128K, Instant On and Off: press Space at the title, then Space again at **Press Fire to Start**. At **Loading Level 1 / Press Fire**, press Space and resume with F5. Level 1 loads and the tape stops before the next record. Verified movement with `O` and `P` and firing with Space (`Turrican (Kixx).tzx`) |
+| 🟠 | The Untouchables (Hit Squad) | `.tzx` | Stock 48K stops at the newspaper. Press a key and resume through the credits and options. Selecting keyboard and Play Game reaches Scene 1, The Warehouse Raid. Play beyond the scene introduction remains unconfirmed. (`The Untouchables (Hit Squad).tzx`) |
+| 🟢 | The Untouchables (Ocean original, Side 1) | `.tzx` | Stock 48K reaches Stop Tape, Then Press Any Key. Advancing through the introduction opens the warehouse with the countdown running. (`The Untouchables (Ocean, OR) s1.tzx`) |
+| 🟠 | The Untouchables (Ocean original, Side 2) | `.tzx` | Stock 48K reads the side to tape end in isolation. The live change from the warehouse to a later stage was not verified. (`The Untouchables (Ocean, OR) s2.tzx`) |
+| 🟢 | The Young Ones (Orpheus original) | `.tzx` | Stock 48K: select Mike with `1`, keyboard with `5` and start with `0`. The room opens with the Action, Talk and Walk commands and the characters move around the room. (`The Young Ones (Orpheus, OR).tzx`) |
 | 🟢 | Universal Hero (Mastertronic original) | `.tzx` | Loads, stops tape playback automatically, and enters gameplay in both 48K and 128K. Raw loads that require real ROM behavior run through the tape signal |
 | 🟢 | Uridium and Uridium Plus (Hewson original) | `.tzx` | Both releases preserve their intentionally malformed BASIC headers under native ROM loading and reach the animated title sequence from 48K and 128K startup; Uridium auto-stops at its completed handoff and Uridium Plus ends cleanly |
 | 🟢 | V (Ocean original) | `.tzx` | Native ROM loading completes, ends the tape cleanly, and reaches the control-selection menu |
@@ -403,8 +432,15 @@ name the setting does not establish that both settings were tested.
 | :---: | --- | --- | --- |
 | 🟢 | 1942 | `.z80` | The one-player start enters the first flight and runs through a player loss. The separate keyboard option opens key definition (`1942.z80`) |
 | 🟢 | 1943: The Battle of Midway | `.z80` | Starts a one-player game and reaches the scrolling aerial combat stage (`1943 - The Battle of Midway.z80`) |
+| 🟢 | Action Biker | `.sna` | In stock 48K select keyboard with `1` then press `0`. The rider enters the street with the fuel gauge and score panel visible. (`Action Biker.sna`) |
+| 🟢 | Ad Astra | `.sna` | Both stock 48K snapshots restore the title and open the game options. Space then `8` reaches Round 1 with the ship and score panel. (`Ad Astra-2.sna`, `Ad Astra.sna`) |
+| 🟢 | After the War (Dinamic, Spanish, Parts 1 and 2) | `.sna` | Both stock 48K snapshots restore the Spanish controls menu. Press `1` to enter the street fight in Part 1 or the corridor in Part 2. (`aft_war-1 (Dinamic, Spanish).sna`, `aft_war-2 (Dinamic, Spanish).sna`) |
+| 🟢 | Archon | `.sna` | Stock 48K restores the interface selector. Press `0` to open the board and watch the computer make its first move. (`archon1.sna`) |
+| 🟠 | Archon II: Adept | `.sna` | Stock 48K restores the Adept options. The selection screen remained visible after pressing `0`; entry to the battle was not confirmed. (`archon2.sna`) |
 | 🟢 | 3D Starstrike | `.sna`, `.z80` | Both snapshots enter the animated cockpit sequence and progress into the enemy-base attack (`3D Starstrike.sna`, `3D Starstrike.z80`) |
 | 🟢 | 720 Degrees | `.sna` | Snapshot reaches the control-selection screen and remains stable for 2,000 frames (`720°.sna`) |
+| 🟢 | The Bard's Tale: Tales of the Unknown | `.z80` | In stock 48K the six-character party starts in the Guild of Adventurers. Press `E` to leave for Skara Brae, then `R` to turn east, matching the tape. (`Bard's Tale Vol.1 - The Tales of the Unknown.z80`) |
+| 🟢 | The Bard's Tale: Party Merger | `.z80` | Stock 48K restores the Party Merger menu. Pressing `C` opens the character menu with six empty slots. (`Bard's Tale - Party Merger.z80`) |
 | 🟢 | Airwolf | `.sna` | Snapshot reaches the illustrated title screen and remains stable for 2,000 frames (`airwolf.sna`) |
 | 🟢 | Alien | `.z80` | Snapshot reaches the illustrated title screen and remains stable for 2,000 frames with sustained audio output (`alien.z80`) |
 | 🟢 | Amaurote | `.z80` | Both snapshots reach the title screen and remain stable for 2,000 frames; the 128K image produces sustained AY audio (`Amaurote.z80`, `Amaurote 128.z80`) |
@@ -412,6 +448,7 @@ name the setting does not establish that both settings were tested.
 | 🟢 | Ant Attack | `.sna` | Snapshot reaches the gender-selection prompt and remains stable for 2,000 frames (`Ant Attack.sna`) |
 | 🟢 | Batman: The Caped Crusader: A Fete Worse Than Death | `.sna` | Restores the control menu. Selecting keyboard enters the opening cave (`Batman - A Fete Worse than Death!.sna`). |
 | 🟢 | Batman: The Caped Crusader: Idiots Play to Win (demo) | `.z80` | Restores the titled control menu and starts gameplay in the Batcave. This is a cut-down variant of A Bird in the Hand, not a separate retail game (`Batman - Idiots Play to Win (_).z80`). |
+| 🟢 | The Dam Busters | `.sna` | Both stock 48K snapshots restore the US Gold presentation. The second also reaches the Hall of Fame. The first was checked through the credits only. (`dam.sna`, `dambust.sna`) |
 | 🟢 | Castle Master | `.sna` | Restores the character selector. Choosing the Prince and pressing Enter reaches the exterior with responsive movement and turning. |
 | 🟢 | Castle Master II: The Crypt | `.sna` | Restores the game options. Keyboard selection and Enter start in the crypt, with a responsive 3D view. |
 | 🟢 | Cesta Bojovnika (Slovak) | `.sna` | Restores the menu in stock 48K. Keyboard selection and start reach the opening forest scene, where the player responds to movement (`Cestaboj (Slovak).sna`). |
@@ -486,6 +523,8 @@ name the setting does not establish that both settings were tested.
 | 🟢 | Driller | `.sna` | The snapshot restores at control selection; keyboard input starts the timed Amethyst mission and changes the viewpoint (`driller.sna`) |
 | 🟢 | Dynamite Dan | `.sna` | Snapshot reaches the control-selection menu and remains stable for 2,000 frames (`dynamite-dan.sna`) |
 | 🟢 | Dynamite Dan II | `.sna` | Snapshot reaches the title screen and remains stable for 2,000 frames (`dynamite dan 2.sna`) |
+| 🟢 | The Fourth Protocol (Parts 1–3) | `.z80` | Stock 48K restores the first two parts to the icon desktop and the office menu respectively, matching the tapes. Part 3 asks for the warehouse number from the previous section. (`fourthp1.z80`, `fourthp2.z80`, `fourthp3.z80`) |
+| 🟢 | The Fourth Protocol (code prompt) | `.sna` | Stock 48K restores the code-length question and the Firebird, Phoenix or Cricket hint. The code was not entered. (`protocol.sna`) |
 | 🟢 | Elite | `.sna`, `.z80` | Both snapshots reach the commander prompt and remain stable (`Elite.sna`, `Elite128.z80`) |
 | 🟢 | Exolon | `.sna`, `.szx`, `.z80` | All three snapshot forms load and reach the title/control screen; the SNA and Z80 run with 128K audio |
 | 🟢 | Feud | `.z80` | Snapshot reaches the control menu and remains stable |
@@ -503,6 +542,7 @@ name the setting does not establish that both settings were tested.
 | 🟢 | Gods | `.sna`, `.z80` | Both snapshots reach the complete title screen and remain stable |
 | 🟢 | Gryzor | `.sna` | Stock 48K restores to the control menu, starts the opening jungle stage and reaches a player loss and respawn (`gryzor.sna`) |
 | 🟢 | Green Beret | `.sna`, `.z80` | Both snapshots reach the control-selection screen and remain stable |
+| 🟢 | The Happiest Days of Your Life | `.sna` | Stock 48K restores the title. Press a key, select keyboard with `1` and start with `4`. The character appears at the school gates with the school tie and three lives. (`happy.sna`) |
 | 🟢 | Harrier Attack | `.sna` | Snapshot reaches the illustrated skill-selection screen and remains stable for 2,000 frames |
 | 🟢 | Halls of the Things | `.sna` | Restores to the maze and control-selection menu (`Halls Of The Things.sna`) |
 | 🟢 | Heavy on the Magick | `.sna`, `.z80` | Both snapshots reach the introductory advice screen (`Heavy On The Magick.sna`, `Heavy On The Magick.z80`) |
@@ -585,6 +625,7 @@ name the setting does not establish that both settings were tested.
 | 🟢 | Silent Service | `.z80` | The 48K snapshot enters torpedo practice. Engine orders change the indicated speed as on the tape (`sservice.z80`) |
 | 🟢 | Silk Worm | `.sna` | The 48K snapshot accepts Kempston selection, movement and fire in Wave 1 (`silkworm.sna`) |
 | 🟢 | Sirwood (intro) | `.z80` | Restores the animated 128K introduction. The title sequence repeats; this is not a playable chapter (`sirwood0.z80`) |
+| 🟢 | The Secret Diary of Adrian Mole (Parts 1 and 2) | `.sna` | The two stock 48K snapshots open the illustrated January and July diary sequences respectively. Both reach numbered choices. (`a_mole1.sna`, `a_mole2.sna`) |
 | 🟢 | Sirwood (Parts I–III) | `.z80` | Each 128K snapshot enters its own playable area without enabling the trainer: forest, cavern and castle respectively. Checked movement in all three (`sirwood1.z80`, `sirwood2.z80`, `sirwood3.z80`) |
 | 🟢 | Skool Daze | `.sna`, `.z80` | Both snapshots reach the active demonstration screen and remain stable for 2,000 frames |
 | 🟢 | Space Harrier | `.sna`, `.z80` | Both snapshots reach the title screen and remain stable |
@@ -653,6 +694,8 @@ name the setting does not establish that both settings were tested.
 
 | Status | Title / release | Format | Verified checkpoint and notes |
 | :---: | --- | --- | --- |
+| 🟢 | After the War (English) | `.dsk` | The +3 Loader boots the two-part selector. Choose `1` for Part I and `1` again at the English menu to start the opening street fight. (`After The War (English).dsk`) |
+| 🟠 | The Bard's Tale (Sides A and B) | `.dsk` | In the +3 Loader, Side A opens the Guild of Adventurers with its party and Side B opens Party Merger. Both boot independently; a party transfer was not tested. (`The Bard's Tale - Side A.dsk`, `The Bard's Tale - Side B.dsk`) |
 | 🟢 | Captain Blood (Exxos) | `.dsk` | Loads through the +3 Loader from read-only drive A: and enters gameplay |
 | 🟢 | Carrier Command (original) | `.dsk` | Boots through the +3 Loader. The manual-word challenge accepts the correct answer and the Action Game starts at Taksaven. |
 | 🟢 | Castle Master (original) | `.dsk` | The +3 Loader reaches the character selector. Choosing the Prince and pressing Enter starts the exterior with responsive movement and turning. |
@@ -664,6 +707,7 @@ name the setting does not establish that both settings were tested.
 | 🟢 | Driller (original release) | `.dsk` | Boots through the +3 Loader from read-only drive A:. The original manual-word challenge accepts the correct answer; the Amethyst mission starts and responds to movement (`Driller (OR).dsk`) |
 | 🟢 | Firefly | `.dsk` | Boots on +3, passes the music and control screens, and enters combat from the sector map. Ship movement, scrolling, and firing work as on tape; a hit registers on the score. |
 | 🟢 | Football Manager | `.dsk` | Boots through the +3 Loader, accepts manager setup, and reaches animated league match highlights |
+| 🟠 | The Guild of Thieves (Sides A and B) | `.dsk` | The +3 Loader boots Side A to In the Boat and the command prompt. Side B alone requests a tape in the ROM loader. Its role in a running Side A session was not confirmed. (`Guild Of Thieves - Side A.dsk`, `Guild Of Thieves - Side B.dsk`) |
 | 🟢 | Garfield | `.dsk` | Loads through the +3 Loader from read-only drive A: and enters gameplay |
 | 🟢 | Gauntlet | `.dsk` | Boots through the +3 Loader from read-only drive A:. Character selection and movement in the opening dungeon were verified |
 | 🟢 | Golden Axe (Virgin original, disks 1 and 2) | `.dsk` | Disk 1 boots through the +3 Loader. Finish control and character setup. At `INSERT SIDE B OF GOLDEN AXE DISC`, replace it with Disk 2 in drive A: without resetting, then press a key. Starting one player reaches Stage 1, where movement, attacks, and magic work. Both images were used unmodified in the same session (`Golden Axe (Virgin, OR) s1.dsk`, `Golden Axe (Virgin, OR) s2.dsk`). |
