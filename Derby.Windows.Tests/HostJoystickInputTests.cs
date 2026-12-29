@@ -295,6 +295,63 @@ namespace Derby.Tests
         }
 
         [Fact]
+        public void ConfigurationForm_FullerOnEitherChannelRoundTripsAndDrivesThePort()
+        {
+            Exception? failure = null;
+            var thread = new Thread(() =>
+            {
+                string folder = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
+                try
+                {
+                    Directory.CreateDirectory(folder);
+                    var store = new JoystickSettingsStore(Path.Combine(folder, "joystick.json"));
+                    HostJoystickDevice[] devices = [new("pad1", "Controller A", 2, 4, 1), new("pad2", "Controller B", 2, 4, 1)];
+                    var settings = new HostJoystickSettings();
+                    Assert.False(settings.Controller2Settings.Enabled);
+                    var reading = new HostJoystickReading("pad1", [true, false, false, false],
+                        [HostJoystickHatPosition.UpRight], [0.9, 0.1]);
+                    using var form = new JoystickConfigurationForm(settings.Controller1Settings,
+                        settings.Controller2Settings with { Enabled = true }, devices, new MultiJoystickSource(reading));
+                    var selectors = Descendants(form).OfType<System.Windows.Forms.ComboBox>()
+                        .Where(box => box.FindStringExact("Fuller") >= 0)
+                        .OrderBy(box => box.PointToScreen(System.Drawing.Point.Empty).X).ToArray();
+                    Assert.Equal(2, selectors.Length);
+                    Assert.Equal("Kempston", selectors[0].Text);
+                    Assert.StartsWith("Sinclair 2", selectors[1].Text);
+                    selectors[0].SelectedIndex = selectors[0].FindStringExact("Fuller");
+                    Assert.Equal(SpectrumJoystickInterface.Fuller, form.Controller1Settings.EffectiveInterface);
+                    store.Save(settings.WithController1(form.Controller1Settings) with { Controller2 = form.Controller2Settings });
+                    var saved = store.Load();
+                    using var reopened = new JoystickConfigurationForm(saved.Controller1Settings, saved.Controller2Settings, devices);
+                    var channel = reopened.Controller1Settings;
+                    Assert.Equal(SpectrumJoystickInterface.Fuller, channel.EffectiveInterface);
+                    Assert.Equal(SpectrumJoystickInterface.SinclairKeys6To0, reopened.Controller2Settings.EffectiveInterface);
+                    var machine = new SpectrumMachine(Path.Combine(AppContext.BaseDirectory, "ROMs"));
+                    machine.SetJoystickState(channel.EffectiveInterface, HostJoystickMapper.Map(reading, channel.EffectiveMapping));
+                    Assert.Equal(0x76, machine.DebugReadPort(0x007F));
+                    Assert.Equal(0, machine.DebugReadPort(0x001F));
+                    selectors[0].SelectedIndex = 0;
+                    selectors[1].SelectedIndex = selectors[1].FindStringExact("Fuller");
+                    Assert.Equal(SpectrumJoystickInterface.Fuller, form.Controller2Settings.EffectiveInterface);
+                }
+                catch (Exception error)
+                {
+                    failure = error;
+                }
+                finally
+                {
+                    if (Directory.Exists(folder))
+                        Directory.Delete(folder, true);
+                }
+            });
+            thread.SetApartmentState(ApartmentState.STA);
+            thread.Start();
+            Assert.True(thread.Join(TimeSpan.FromSeconds(15)));
+            if (failure != null)
+                throw new Xunit.Sdk.XunitException(failure.ToString());
+        }
+
+        [Fact]
         public void SettingsWrittenBeforeInterfaceSelection_DefaultToKempston()
         {
             string folder = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));

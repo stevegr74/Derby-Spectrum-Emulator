@@ -5,6 +5,7 @@ using Derby.Z80;
 
 namespace Derby
 {
+    using Derby.Input;
     public sealed partial class SpectrumMachine
     {
         public sealed class QuickState
@@ -90,9 +91,9 @@ namespace Derby
                 KeyboardRowScanCounts = (ulong[])keyboardRowScanCounts.Clone(),
                 Model = MachineModel,
                 AyHardwareEnabled = ayHardwareEnabled,
-                MouseState = kempstonMouse,
+                MouseState = mouseInterfaces.Kempston,
                 MouseType = MouseType,
-                AmxState = amxMouse.Capture(),
+                AmxState = mouseInterfaces.CaptureAmx(),
                 PagedRamBank = PagedRamBank,
                 CurrentRomBank = CurrentRomBank,
                 PagingLocked = PagingLocked,
@@ -166,9 +167,7 @@ namespace Derby
 
             MachineModel = state.Model;
             ayHardwareEnabled = state.AyHardwareEnabled;
-            kempstonMouse = state.MouseState;
-            amxMouse.Restore(state.AmxState);
-            RestoreMouseType(state.MouseType);
+            mouseInterfaces.Restore(state.MouseType, state.MouseState, state.AmxState, cpu);
             PagedRamBank = state.PagedRamBank;
             CurrentRomBank = state.CurrentRomBank;
             PagingLocked = state.PagingLocked;

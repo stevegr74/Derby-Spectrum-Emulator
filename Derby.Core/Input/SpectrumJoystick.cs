@@ -8,7 +8,8 @@ namespace Derby.Input
         Kempston,
         Cursor,
         SinclairKeys6To0 = 3,
-        SinclairKeys1To5 = 4
+        SinclairKeys1To5 = 4,
+        Fuller = 5
     }
 
     [Flags]

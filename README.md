@@ -63,7 +63,8 @@ These features and shortcuts describe the Windows frontend.
   named sections, bookmarks, saved side pairing, stopped scrubbing with audio
   preview, and [optional instant loading](docs/USER_GUIDE.md#instant-tape-loading)
   for eligible standard tapes.
-- On-screen 48K and 128K keyboards, up to two USB joysticks, and optional
+- On-screen 48K and 128K keyboards, up to two USB joysticks on Windows
+  (Kempston, Cursor, Sinclair 1, Sinclair 2 or Fuller), and optional
   Kempston or AMX mouse emulation.
 - Quick State Manager (`F10`) with eight numbered slots, Windows Quick Save (`Ctrl+F10`) and Quick Load (`Ctrl+Shift+F10`), a bank-aware debugger with stepping
   and breakpoints (`F11`), and a [Poke Manager](docs/USER_GUIDE.md#chapter-9---poke-manager)
@@ -147,7 +148,6 @@ Sinclair mappings. See the [Web Player guide](docs/WEB_PLAYER.md#touch-joystick)
 | 40 | [Tape waveform and EAR timing validation](docs/ROADMAP.md#milestone-40---tape-waveform-and-ear-validation) |
 | 41 | [AY and beeper validation](docs/ROADMAP.md#milestone-41---ay-and-beeper-validation) |
 | 42 | [Read-only disk controller validation](docs/ROADMAP.md#milestone-42---read-only-disk-controller-validation) |
-| 47 | [Expansion interfaces](docs/ROADMAP.md#milestone-47---expansion-interfaces) |
 
 Other planned work includes broader +D compatibility, more game and demo
 validation, PAL TV calibration across the full colour range, and an optional

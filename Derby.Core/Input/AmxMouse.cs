@@ -1,4 +1,4 @@
-namespace Derby;
+namespace Derby.Input;
 
 internal sealed class AmxMouse
 {

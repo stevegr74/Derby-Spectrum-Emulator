@@ -5,6 +5,7 @@ using Derby.Z80;
 
 namespace Derby
 {
+    using Derby.Input;
     public sealed partial class SpectrumMachine
     {
         private const int PersistentStateVersionWithoutDisk = 4;

@@ -5,6 +5,97 @@ namespace Derby.Tests;
 
 public sealed class AmxMouseTests
 {
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void RestoreMidInterrupt_PreservesPriorityAndMotionUntilReti(bool persistent)
+    {
+        var machine = CreateMachine();
+        machine.SetJoystickState(SpectrumJoystickInterface.Kempston, SpectrumJoystickState.Fire);
+        machine.SetMouseType(SpectrumMouseType.Amx);
+        ConfigureAxis(machine, 0x5F, 0x40);
+        ConfigureAxis(machine, 0x7F, 0x42);
+        machine.UpdateMouse(-2, 1, SpectrumMouseButtons.Left | SpectrumMouseButtons.Right);
+        var cpu = machine.Cpu;
+        Assert.Equal((byte)0x40, cpu.AcknowledgePeripheralInterrupt!.Invoke());
+        Assert.Equal(1, machine.DebugReadPort(0xAB1F));
+        var saved = machine.CaptureQuickState();
+        byte[] archive = machine.CapturePersistentState();
+
+        machine.SetMouseType(SpectrumMouseType.Off);
+        Assert.Null(cpu.HasPeripheralInterrupt);
+        Assert.Null(cpu.AcknowledgePeripheralInterrupt);
+        Assert.Null(cpu.ReturnPeripheralInterrupt);
+        Assert.Equal(0x10, machine.DebugReadPort(0xAB1F));
+        if (persistent)
+            machine.RestorePersistentState(archive);
+        else
+            machine.RestoreQuickState(saved);
+
+        Assert.Equal(1, machine.DebugReadPort(0xAB1F));
+        Assert.Equal(persistent ? 0xFF : 0x5F, machine.DebugReadPort(0xFEDF));
+        Assert.False(cpu.HasPeripheralInterrupt!.Invoke());
+        Assert.Null(cpu.AcknowledgePeripheralInterrupt!.Invoke());
+        cpu.ReturnPeripheralInterrupt!.Invoke();
+        Assert.Equal((byte)0x40, cpu.AcknowledgePeripheralInterrupt());
+        cpu.ReturnPeripheralInterrupt();
+        Assert.Equal((byte)0x42, cpu.AcknowledgePeripheralInterrupt());
+        Assert.Equal(0, machine.DebugReadPort(0x003F));
+        cpu.ReturnPeripheralInterrupt();
+        Assert.False(cpu.HasPeripheralInterrupt());
+        machine.SetMouseType(SpectrumMouseType.Kempston);
+        Assert.Equal(0x10, machine.DebugReadPort(0xAB1F));
+    }
+
+    [Fact]
+    public void AmxButtons_AreActiveLowAndIndependentOfMovement()
+    {
+        var machine = CreateMachine();
+        machine.SetMouseType(SpectrumMouseType.Amx);
+        ConfigureAxis(machine, 0x5F, 0x40);
+        machine.UpdateMouse(-1, 0, SpectrumMouseButtons.Right);
+        Assert.Equal(0xDF, machine.DebugReadPort(0x00DF));
+        machine.UpdateMouse(0, 0, SpectrumMouseButtons.Middle);
+        Assert.Equal(0xBF, machine.DebugReadPort(0xFFDF));
+        machine.UpdateMouse(0, 0, SpectrumMouseButtons.Left);
+        Assert.Equal(0x7F, machine.DebugReadPort(0xFBDF));
+        Assert.Equal((byte)0x40, machine.Cpu.AcknowledgePeripheralInterrupt!.Invoke());
+        machine.ReleaseMouseInput();
+        Assert.Equal(0xFF, machine.DebugReadPort(0x00DF));
+        Assert.Equal(1, machine.DebugReadPort(0x001F));
+    }
+
+    [Fact]
+    public void TimedRead_ResetKeepsAmxSelectedButSwitchingOffReturnsJoystickPort()
+    {
+        var machine = CreateMachine();
+        machine.SetMouseType(SpectrumMouseType.Amx);
+        machine.SetJoystickState(SpectrumJoystickInterface.Kempston, SpectrumJoystickState.Fire);
+        ConfigureAxis(machine, 0x5F, 0x40);
+        machine.UpdateMouse(-2, 0, SpectrumMouseButtons.Left);
+        Assert.Equal((byte)0x40, machine.Cpu.AcknowledgePeripheralInterrupt!.Invoke());
+
+        byte ReadSharedPort()
+        {
+            machine.PokeMemory(0x8000, 0xED);
+            machine.PokeMemory(0x8001, 0x78); // IN A,(C)
+            machine.Cpu.Regs.PC = 0x8000;
+            machine.Cpu.Regs.BC = 0xAB1F;
+            machine.Cpu.Step();
+            return machine.Cpu.Regs.A;
+        }
+
+        Assert.Equal(1, ReadSharedPort());
+        machine.Reset(SpectrumMachineModel.Spectrum128K);
+        Assert.Equal(SpectrumMouseType.Amx, machine.MouseType);
+        Assert.Equal(0, ReadSharedPort());
+        Assert.Equal(0xFF, machine.DebugReadPort(0x00DF));
+        machine.UpdateMouse(1, 0, SpectrumMouseButtons.None);
+        Assert.False(machine.Cpu.HasPeripheralInterrupt!.Invoke());
+        machine.SetMouseType(SpectrumMouseType.Off);
+        Assert.Equal(0x10, ReadSharedPort());
+    }
+
     [Fact]
     public void AmxTakesTheJoystickPortOnlyWhileSelected()
     {
