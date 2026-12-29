@@ -358,6 +358,108 @@ public class TapeWaveformTests
             AssertNextEdge(tape, ref tick, ref level, duration);
     }
 
+    [Theory]
+    [InlineData(3_500_000, false)]
+    [InlineData(3_500_000, true)]
+    [InlineData(3_546_900, false)]
+    [InlineData(3_546_900, true)]
+    public void MixedRecords_NoPause_KeepEdgesAcrossSeekAndQuickState(int clock, bool startHigh)
+    {
+        // 101, 01 and 0011100 (or 1100011). All unused low bits are set.
+        byte[] blocks = [
+            0x11, 0xe5, 0x03, 0x37, 0x01, 0xbf, 0x01, 0xab, 0x02, 0xa9, 0x03,
+            6, 0, 3, 0, 0, 1, 0, 0, 0xbf,
+            0x14, 0xfd, 0x01, 0x01, 0x03, 2, 0, 0, 1, 0, 0, 0x7f,
+            0x15, 251, 0, 0, 0, 7, 1, 0, 0, (byte)(startHigh ? 0xc7 : 0x39),
+            0x13, 3, 0xa3, 0x01, 0x41, 0x02, 0xef, 0x02];
+        MountedTape Create()
+        {
+            var tape = Tzx(blocks);
+            tape.ConfigurePlaybackClock(clock);
+            tape.Reset();
+            return tape;
+        }
+
+        int[] widths = [997, 997, 997, 997, 997, 997, 311, 447, 937, 937, 683, 683, 937, 937,
+            509, 509, 769, 769, 502, 753, 502, 419, 577, 751];
+        var live = Create();
+        var edges = new List<ulong>();
+        ulong source = 0;
+        for (int i = 0; i < widths.Length; i++)
+        {
+            // A direct recording sets its first level rather than toggling the previous one.
+            // The following pulse starts at the last recorded level (TZX 1.20).
+            if (i != 0 && (i != 18 || !startHigh) && i != 21)
+                edges.Add(ToMachineTick(source, clock));
+            source += (ulong)widths[i];
+        }
+        ulong end = ToMachineTick(source, clock);
+        bool high = false;
+        int next = 0;
+        for (ulong tick = 0; tick < end; tick++)
+        {
+            if (next < edges.Count && tick == edges[next])
+            {
+                high = !high;
+                next++;
+            }
+            if (high != live.ReadEarBit(tick))
+                Assert.Fail($"Unexpected EAR at {tick}, expected {high}: {live.DebugPlaybackState}");
+        }
+        Assert.Equal(!startHigh, live.ReadEarBit(end));
+        Assert.True(live.HasCompletedPlayback);
+
+        ulong At(int count) => ToMachineTick((ulong)widths.Take(count).Sum(), clock);
+        foreach ((int index, int first, int limit) in new[] { (1, 14, 18), (2, 18, 21), (3, 21, 24) })
+        {
+            ulong boundary = At(first);
+            var seek = Create();
+            Assert.True(seek.SeekToBlock(index));
+            Assert.True(seek.ResumePlayback(boundary));
+            ulong midpoint = boundary + (At(limit) - boundary) / 2;
+            var scrub = Create();
+            Assert.True(scrub.Scrub(index + 0.5));
+            Assert.True(scrub.ResumePlayback(midpoint));
+            var original = Create();
+            original.ReadEarBit(0);
+            original.ReadEarBit(boundary - 1);
+            var restored = Create();
+            string json = JsonSerializer.Serialize(original.CaptureQuickState());
+            restored.RestoreQuickState(JsonSerializer.Deserialize<MountedTape.QuickState>(json)!);
+            for (ulong tick = boundary; tick <= end; tick++)
+            {
+                bool expected = original.ReadEarBit(tick);
+                Assert.Equal(expected, restored.ReadEarBit(tick));
+                Assert.Equal(expected, seek.ReadEarBit(tick));
+                if (tick >= midpoint)
+                    Assert.Equal(expected, scrub.ReadEarBit(tick));
+            }
+            Assert.True(restored.HasCompletedPlayback);
+            Assert.True(seek.HasCompletedPlayback);
+            Assert.True(scrub.HasCompletedPlayback);
+        }
+    }
+
+    [Fact]
+    public void Seek_AccumulatesOddPulsesButStopsAtSilenceAndAbsoluteLevels()
+    {
+        var tape = Tzx([
+            0x12, 0xe5, 0x03, 3, 0,
+            0x13, 1, 0x37, 0x01,
+            0x12, 0xe5, 0x03, 1, 0,
+            0x20, 5, 0,
+            0x12, 0xe5, 0x03, 2, 0,
+            0x2b, 1, 0, 0, 0, 1,
+            0x12, 0xe5, 0x03, 1, 0,
+            0x13, 1, 0x37, 0x01]);
+        foreach ((int index, bool expected) in new[] { (1, true), (2, false), (4, false), (6, true), (7, false) })
+        {
+            Assert.True(tape.SeekToBlock(index));
+            Assert.True(tape.ResumePlayback(0));
+            Assert.Equal(expected, tape.ReadEarBit(0));
+        }
+    }
+
     private static MountedTape StandardTzx(byte flag)
         => Tzx([0x10, 0xe8, 0x03, 3, 0, flag, 0xa5, (byte)(flag ^ 0xa5)]);
 

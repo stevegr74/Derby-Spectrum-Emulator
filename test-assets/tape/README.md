@@ -92,6 +92,35 @@ widths, partial final bytes, the uninterrupted boundary, and tape end.
 | 5 ms pause | 50,683 T | 51,363 T | 2,780 / 639 |
 | 7 ms pause | 88,051 T | 89,231 T | 4,830 / 1,109 |
 
+## Mixed Records Without Pauses
+
+Run `python test-assets/tape/compare_waveforms.py --mixed-only` at the default
+192 kHz and again with `--rate 44100`. Both fixtures play turbo data (six pilot
+pulses, sync pair, 101), pure data (01), seven direct samples (0011100 or
+1100011) and a three-pulse sequence with no intervening pause. Only the WAV
+comparison input halves the encoded pilot count to account for tzxplay 1.9.5
+rendering pairs. Derby always gets the original bytes.
+
+With pilot compensation, the low-start fixture agrees through the first
+active WAV segment (18/18 points on both machines at both rates). The high
+start gives 18/19: the reference inserts silence at the change of block.
+Neither result verifies the whole recording. Repeated sample levels can
+also produce WAV silence, which is not an EAR level.
+
+The exact test uses 3,500,000 Hz (stock 48K) and 3,546,900 Hz (original 128K).
+It rounds cumulative source ticks, not individual widths. The three joins
+are at 11,854, 14,410 and 16,167 source T-states. Low and high starts exercise
+both a change and a held level. A direct recording leaves its last valid
+sample on the line; ignore padding bits. The following pulse starts at that
+level and changes it only after 419 more source T-states.
+
+Before the fix, seeking straight to that pulse after a high sample incorrectly
+started low. Seeking now reconstructs the level from preceding signal blocks
+without replaying every sample. The tests compare all remaining ticks through
+tape end after a boundary seek, a midpoint scrub, and a serialised Quick State
+restored one tick before each join. This is software waveform evidence only;
+original 128K CPU sampling of EAR on hardware remains unverified.
+
 ## Original 128K Pulse Rounding
 
 At 3,546,900 Hz, rounding each 2,168-source-T-state pulse separately used to

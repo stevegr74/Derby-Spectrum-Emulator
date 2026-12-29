@@ -47,7 +47,11 @@ disk work need not wait if hardware access delays the EAR comparison.
   cover sync, payload boundaries, and both timed resumes in 48K and original
   128K. The reference comparison separates tzxplay's doubled turbo pilot
   count from the waveform timing checks. No playback change was required.
-  Extend coverage to other waveform blocks where the reference supports them.
+- [Mixed records without pauses](../test-assets/tape/README.md#mixed-records-without-pauses)
+  cover turbo, pure data, direct recording and a pulse sequence on both clocks.
+  Block seeks now recover the preceding EAR level. Exact tests also check
+  mid-block scrubbing and serialised Quick State restore through tape end.
+  The WAV reference cannot establish absolute EAR polarity across silence.
 - Once hardware verification resumes, extend the
   [128K EAR poller](../test-assets/ula/README.md#128k-ear-sync-probe):
   feed the same known edge schedule to Derby and an original 128K with traps off,
