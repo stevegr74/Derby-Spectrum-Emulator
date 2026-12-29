@@ -27,7 +27,8 @@ namespace Derby
         private const string ApplicationTitle = "DERBY";
         private const int MaximumMediaTitleLength = 48;
         private const int MaximumTapeTitleLength = 32;
-        private const int QuickStateSlotCount = 8;
+        private const int QuickSaveIndex = 8;
+        private const int QuickStateSlotCount = QuickSaveIndex + 1;
 
         private int framesRenderedThisSecond;
         private int displayedFps;

@@ -173,7 +173,7 @@ All styled buttons use `EmulatorUiStyle.StyleButton`. Do not locally recreate th
 
 ![Quick State Manager showing persistent slot cards](images/quick-state-manager.png)
 
-*Figure 5. The Quick State Manager uses repeated cards for equivalent saved objects: preview first, concise metadata second, and explicit secondary/primary actions last. Empty states remain visible but inactive.*
+*Figure 5. Quick Save sits above the eight equal numbered cards. During destination selection, one action replaces each pair of buttons. Keep the thumbnail and timestamp visible so users can identify occupied slots.*
 
 - Use a fixed no-scroll grid when the complete bounded collection fits at the minimum supported window size.
 - If a fixed dialog does not fit the current monitor work area, keep its controls at their scaled size and allow scrolling rather than cutting off actions.

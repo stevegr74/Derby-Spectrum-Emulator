@@ -4,8 +4,9 @@ Milestones 39, 40, 41, and 42 are in progress.
 Physical hardware verification remains open and is parked.
 [Milestone 37](../README.md#roadmap) remains in progress.
 [Milestone 43](MILESTONE_HISTORY.md#milestone-43---quick-states-for-read-only-disk-machines),
-[milestone 44](MILESTONE_HISTORY.md#milestone-44---szx-support-for-more-models), and
-[milestone 45 for Windows](MILESTONE_HISTORY.md#milestone-45---windows-poke-manager-import-and-verification)
+[milestone 44](MILESTONE_HISTORY.md#milestone-44---szx-support-for-more-models),
+[milestone 45 for Windows](MILESTONE_HISTORY.md#milestone-45---windows-poke-manager-import-and-verification), and
+[milestone 46](MILESTONE_HISTORY.md#milestone-46---dedicated-quick-save-slot)
 are complete. Linux Poke Manager remains planned under milestone 37.
 [Milestone 38](MILESTONE_HISTORY.md#completed-milestones)
 closed the documentation audit. Milestones 7, 16, and 17 stay closed: they
@@ -89,16 +90,21 @@ disk work need not wait if hardware access delays the EAR comparison.
 - Done when each supported read-only path has reproducible expected results and
   the remaining controller or hardware gaps are documented.
 
-## Milestone 46 - Dedicated Quick Save Slot
+## Milestone 47 - Expansion Interfaces
 
-Planned for Windows. Keep F10 and the eight numbered Quick State Manager slots
-unchanged. Ctrl+F10 saves directly to a separate persistent slot without opening
-the manager. Show a brief confirmation and make the latest save available to
-load from the manager. Keep Shift+F10 for the context menu.
+Keep the Joystick and Mouse menus, saved device profiles and automatic selection.
+Host code maps physical input to directions, buttons and movement. The core
+models the interface that Spectrum software sees, independently of the host.
 
-Reuse Quick State capture, media checks and restore. Replace the previous quick
-save only after a successful write. Test repeated saves, restart persistence,
-older eight-slot files, failed writes and restores with missing media.
+1. Cover port decoding, keyboard matrix input, simultaneous devices, reset,
+   interrupts and Quick State restore with regression tests.
+2. Move Kempston joystick, Sinclair and Cursor mappings, Kempston mouse and AMX
+   behaviour out of the machine one at a time. Share port dispatch and define
+   how overlapping ports behave. Only devices that need interrupts or keyboard
+   lines should participate in those paths.
+3. Validate the design with one additional interface. Check existing settings
+   and saved states still load. Avoid a plug-in system or a new setup screen
+   unless a device requires one.
 
 ## Evidence and Regression Tests
 

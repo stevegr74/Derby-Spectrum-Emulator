@@ -7,7 +7,8 @@ namespace Derby
         protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
         {
             // Bit 30 indicates that Windows is repeating a held key.
-            if (keyData == Keys.F3 && (msg.LParam.ToInt64() & (1L << 30)) != 0)
+            if ((keyData is Keys.F3 or (Keys.Control | Keys.F10) or (Keys.Control | Keys.Shift | Keys.F10)) &&
+                (msg.LParam.ToInt64() & (1L << 30)) != 0)
                 return true;
 
             if (keyData is Keys.Apps or (Keys.Shift | Keys.F10) &&
@@ -137,6 +138,8 @@ namespace Derby
             Keys.F8 => OpenDiskDrive,
             Keys.F9 => LoadSnapshotOrRecordingFromDialog,
             Keys.F10 => OpenQuickStateManager,
+            (Keys.Control | Keys.F10) => QuickSave,
+            (Keys.Control | Keys.Shift | Keys.F10) => QuickLoad,
             Keys.F11 => ToggleDisassemblerWindow,
             Keys.F12 => DumpMachineDebugState,
             (Keys.Shift | Keys.F12) => OpenDebugDumps,
