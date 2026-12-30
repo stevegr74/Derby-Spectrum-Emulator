@@ -86,6 +86,12 @@ namespace Derby.Tape
                     TapeLoadPlanReason.LetUsrRequiresRom,
                     "BASIC assigns a USR result; preserve the ROM calculator and return context.");
 
+            if (canStartNativeRom && TapLoader.LeadingBasicUsesUsrInStatement(blocks, "RANDOMIZE", requireVal: true))
+                return new TapeLoadPlan(
+                    TapeLoadStrategy.RomBootstrapMounted,
+                    TapeLoadPlanReason.UsrValRequiresRom,
+                    "USR depends on VAL evaluating BASIC text in the live ROM workspace.");
+
             if (TapLoader.CanLoadAllStandardTapeBlocks(blocks))
             {
                 if (canStartNativeRom && TapLoader.LeadingBasicUsesUsrInStatement(blocks, "?"))

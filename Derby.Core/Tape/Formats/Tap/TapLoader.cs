@@ -358,7 +358,7 @@ namespace Derby.Tape
             return false;
         }
 
-        internal static bool LeadingBasicUsesUsrInStatement(IReadOnlyList<TapeBlock> blocks, string keyword)
+        internal static bool LeadingBasicUsesUsrInStatement(IReadOnlyList<TapeBlock> blocks, string keyword, bool requireVal = false)
         {
             int index = 0;
             while (index < blocks.Count && blocks[index].Kind == TapeBlockKind.Metadata)
@@ -369,7 +369,7 @@ namespace Derby.Tape
 
             TapHeaderInfo header = ParseHeaderInfo(blocks[index]);
             return header.Type == ProgramType && header.AutoStartLine < 32768 &&
-                   BasicBootstrapExecutor.HasUsrInStatement(program, header.ProgramLength, header.AutoStartLine, keyword);
+                   BasicBootstrapExecutor.HasUsrInStatement(program, header.ProgramLength, header.AutoStartLine, keyword, requireVal);
         }
 
         internal static bool LeadingBasicContinuesAfterUsr(IReadOnlyList<TapeBlock> blocks)
