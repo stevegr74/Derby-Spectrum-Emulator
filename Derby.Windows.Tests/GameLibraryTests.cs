@@ -147,8 +147,11 @@ public sealed class GameLibraryTests
             Assert.Equal((byte)0x5A, form.MachineForTesting.PeekMemory(0x4000));
             Assert.Equal(snapshot, Assert.Single(library.Recent).Path);
 
+            Assert.Equal(SpectrumMachineModel.Spectrum48K, form.MachineForTesting.MachineModel);
+            Assert.Equal(SpectrumMachineModel.Spectrum128K, form.MachineForTesting.RomSet.Model);
             string tape = Write(root, "Game.tzx", [.. "ZXTape!"u8, 0x1A, 1, 20, 0x12, 0x78, 0x08, 0x20, 0]);
             form.OpenLibraryMedia(new(tape));
+            Assert.Equal(SpectrumMachineModel.Spectrum128K, form.MachineForTesting.MachineModel);
             Assert.Equal("Game.tzx", form.MachineForTesting.MountedTapeName);
             Assert.Equal(tape, library.Recent[0].Path);
             string recording = Write(root, "Recording.rzx", BuildRecording(sna));

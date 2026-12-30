@@ -121,7 +121,9 @@ namespace Derby
         {
             lock (machineLock)
             {
-                SpectrumMachine newMachine = CreateConfiguredMachine();
+                // A snapshot may have temporarily selected 48K timing on a 128K ROM set.
+                // A new tape boots the machine selected in F3, not the previous session.
+                SpectrumMachine newMachine = CreateConfiguredMachineForRomSet(selectedRomSet, selectedRomSet.Model);
                 if (Path.GetExtension(path).Equals(".tzx", StringComparison.OrdinalIgnoreCase))
                     Tape.TzxLoader.LoadWithPolicy(newMachine, path, instantTapeLoading);
                 else
