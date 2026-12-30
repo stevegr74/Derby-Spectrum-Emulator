@@ -1209,6 +1209,45 @@ namespace Derby.Tests
             Assert.Equal((byte)0x5A, machine.PeekMemory(0x9002));
         }
 
+        [Fact]
+        public void UsrVal_IgnoresValInFollowingStatement()
+        {
+            byte[] program = BuildBasicLine(10, Token(249), Token(192), Ascii("30000"), NumberMarker(30000),
+                Ascii(":"), Token(234), Token(176), Ascii("\"123\""));
+            Assert.False(BasicBootstrapExecutor.HasUsrInStatement(
+                program, (ushort)program.Length, 10, "RANDOMIZE", requireVal: true));
+        }
+
+        [Theory]
+        [InlineData(SpectrumMachineModel.Spectrum48K)]
+        [InlineData(SpectrumMachineModel.Spectrum128K)]
+        public void UsrVal_RomEvaluatesLiveProgramAddress(SpectrumMachineModel model)
+        {
+            string roms = Path.Combine(AppContext.BaseDirectory, "ROMs");
+            var machine = new SpectrumMachine(model == SpectrumMachineModel.Spectrum48K
+                ? SpectrumRomSet.Bundled48K(roms)
+                : SpectrumRomSet.Bundled128K(roms));
+            machine.Reset(model);
+
+            // Compute the entry point from PROG in the ROM, not from a cached numeric literal.
+            byte[] Line(int addressOffset, byte[] code) => BuildBasicLine(10, Token(249), Token(192), Token(176),
+                Ascii("\""), Token(190), Ascii("23635+256*"), Token(190), Ascii($"23636+{addressOffset:D2}\":"),
+                Token(234), code);
+            byte[] loader = [0x3E, 0xA5, 0x32, 0x00, 0x90, 0x18, 0xFE];
+            byte[] program = Line(Line(0, []).Length - 1, loader);
+            var blocks = TapLoader.ParseBlocks(BuildTap(
+                BuildHeaderBlock(0, "BOOT", (ushort)program.Length, 10, (ushort)program.Length),
+                BuildDataBlock(program), BuildDataBlock([0x42])));
+
+            var plan = TapeLoadPlanner.Create(machine, blocks);
+            Assert.Equal(TapeLoadPlanReason.UsrValRequiresRom, plan.ReasonCode);
+            TapLoader.ExecutePlan(machine, "boot.tap", blocks, plan);
+            for (int i = 0; i < 1400 && machine.PeekMemory(0x9000) != 0xA5; i++)
+                machine.ExecuteFrame();
+            Assert.Equal(0xA5, machine.PeekMemory(0x9000));
+            Assert.Equal(model, machine.MachineModel);
+        }
+
         [Theory]
         [InlineData(SpectrumMachineModel.Spectrum48K, false)]
         [InlineData(SpectrumMachineModel.Spectrum48K, true)]

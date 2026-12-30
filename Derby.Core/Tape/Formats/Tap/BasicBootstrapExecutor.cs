@@ -1827,7 +1827,7 @@ namespace Derby.Tape
                 return TouchesProtectedInterpreterHandoff(parsedLines, startLineIndex);
             }
 
-            internal static bool HasUsrInStatement(byte[] program, ushort programLength, ushort autoStartLine, string keyword)
+            internal static bool HasUsrInStatement(byte[] program, ushort programLength, ushort autoStartLine, string keyword, bool requireVal = false)
             {
                 foreach (BasicLine line in ParseLinesFromData(program, programLength))
                 {
@@ -1836,10 +1836,26 @@ namespace Derby.Tape
 
                     foreach (List<TokenSpan> statement in line.StatementTokenSpans)
                     {
-                        if (statement.Count != 0 && NormalizeStatementKeyword(statement[0].Text) == keyword &&
-                            statement.Exists(token => token.Text == "USR" &&
-                                program[line.DataAddress - BasicProgramStart + token.ByteOffset] == 192))
-                            return true;
+                        if (statement.Count == 0 || NormalizeStatementKeyword(statement[0].Text) != keyword)
+                            continue;
+
+                        int start = line.DataAddress - BasicProgramStart;
+                        foreach (TokenSpan token in statement)
+                        {
+                            int offset = start + token.ByteOffset;
+                            if (token.Text != "USR" || program[offset] != 192)
+                                continue;
+                            if (!requireVal)
+                                return true;
+
+                            // VAL is not part of the bootstrap expression language.
+                            // Inspect the operand in the BASIC stream, not text inside a string.
+                            int operand = offset + 1;
+                            while (operand < programLength && program[operand] == ' ')
+                                operand++;
+                            if (operand < programLength && program[operand] == 176)
+                                return true;
+                        }
                     }
                 }
 
