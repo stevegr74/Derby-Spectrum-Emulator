@@ -14,8 +14,8 @@ name the setting does not establish that both settings were tested.
 | Status | Title / release | Format | Verified checkpoint and notes |
 | :---: | --- | --- | --- |
 | 🟠 | 128 - 4 Pack (both sides) | `.tzx` | Original 128K: Side A reaches the first title and a stop marker; Side B reaches the control selector after the instructions. Later compilation entries not exercised. (`128 - 4 Pack - Side A.tzx`, `128 - 4 Pack - Side B.tzx`) |
-| 🟢 | 3D Pool (Kixx) | `.tzx` | Stock 48K reaches the quarter-finals draw. Space advances to match setup and starts Player One's cue-ball placement. (`3D Pool (Kixx).tzx`) |
-| 🔴 | 3D Pool (TAP) | `.tap` | Returns to Sinclair BASIC instead of the draw in stock 48K and original 128K with both Instant settings. The Kixx TZX reaches the table. (`3D Pool.tap`) |
+| 🟢 | 3D Pool (Kixx) | `.tzx` | Stock 48K and original 128K, Instant Load On and Off: Space advances from the quarter-finals draw through match setup to Player One’s cue-ball placement. The tape reaches the end. (`3D Pool (Kixx).tzx`) |
+| 🔴 | 3D Pool (TAP) | `.tap` | Stock 48K and original 128K: Derby returns to BASIC with Instant Load On and Off. Fuse with traps and acceleration disabled misses the same pilot on both models. Both read `ED E2 ED` from the next record instead of `18 04 01`, fail the checksum and reset. All six TAP records pass checksum checks individually. A longer pause in a diagnostic copy allows cue-ball placement on both models. (`3D Pool.tap`) |
 | 🟢 | 3D Starstrike (Realtime original) | `.tzx` | The tape stops at the control-selection handoff. Selecting keyboard and Easy starts cockpit combat in stock 48K and original 128K |
 | 🟢 | 720 Degrees (Kixx) | `.tzx` | Loading completes and ends the tape cleanly at the stable control-selection screen |
 | 🟢 | A Christmas Carol (demo, page 1) | `.tap` | On original 128K with Instant Load On and Off, the tape ends at the illustrated title. Press Space for instructions and Enter to reach Scrooge's counting house. `I` lists the purse and keys; `N` advances the narrative. (`acc-demo-128.tap`) |
