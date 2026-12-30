@@ -171,7 +171,7 @@ All styled buttons use `EmulatorUiStyle.StyleButton`. Do not locally recreate th
 
 ### 5.5 Persistent slot cards
 
-![Quick State Manager showing persistent slot cards](images/quick-state-manager.png)
+![Quick State Manager showing persistent slot cards](images/quick-state-slots.png)
 
 *Figure 5. Quick Save sits above the eight equal numbered cards. During destination selection, one action replaces each pair of buttons. Keep the thumbnail and timestamp visible so users can identify occupied slots.*
 

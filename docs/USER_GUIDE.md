@@ -500,11 +500,11 @@ does not fit the monitor's work area. On Windows, +3 and +D slots preserve the
 drive and controller state whether the drive is empty or has a read-only
 `.dsk` or `.mgt` mounted. A +D slot also preserves the interface's paging and RAM.
 
-![Fixed Quick State Manager showing all eight persistent slots](images/quick-state-manager.png)
+![Quick State Manager with Batman in Quick Save and Chuckie Egg in Slot 2](images/quick-state-slots.png)
 
-*Figure 7.1. Quick Save sits above the eight numbered slots.*
+*Figure 7.1. Batman is in Quick Save. Slot 2 holds Chuckie Egg.*
 
-![Quick Save destination selection](images/keep-quick-save.png)
+![Move here on empty slots and Replace… on Slot 2](images/quick-state-destination.png)
 
 *Choose Move here for an empty slot or Replace… for an occupied one.*
 

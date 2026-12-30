@@ -79,7 +79,7 @@ reached on tested releases, including games, raster demos, and audio demos.
 
 ![Paused Z80 debugger showing the paging map, CPU state, and disassembly](docs/images/debugger-bank-aware.jpg)
 
-![Windows Quick Save and eight numbered slots](docs/images/quick-state-manager.png)
+![Windows Quick State Manager with Move to slot… and eight numbered slots](docs/images/quick-state-slots.png)
 
 ## Current Limitations
 
