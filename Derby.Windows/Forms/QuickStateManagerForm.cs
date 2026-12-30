@@ -4,6 +4,7 @@ namespace Derby
     {
         private const int SlotCount = 8;
         private readonly Func<int, bool>? keep;
+        private const string MoveToSlotText = "Move to slot…";
         private readonly Button keepButton = new();
         private readonly Button quickLoad = new();
         private bool choosing;
@@ -87,7 +88,7 @@ namespace Derby
             quickLoad.Enabled = slot != null;
             quickLoad.Click += (_, _) => LoadSelectedSlot(SlotCount);
             keepButton.Name = "KeepQuickSave";
-            keepButton.Text = "Keep in Slot…";
+            keepButton.Text = MoveToSlotText;
             keepButton.SetBounds(764, 14, 148, 36);
             keepButton.Enabled = slot != null && keep != null;
             keepButton.Click += (_, _) => ChooseDestination(!choosing);
@@ -168,9 +169,9 @@ namespace Derby
         private void ChooseDestination(bool active)
         {
             choosing = active;
-            keepButton.Text = active ? "Cancel" : "Keep in Slot…";
+            keepButton.Text = active ? "Cancel" : MoveToSlotText;
             quickLoad.Enabled = !active;
-            statusLabel.Text = active ? "Choose a slot for a copy of your Quick Save. Esc cancels." :
+            statusLabel.Text = active ? "Choose a slot. Quick Save stays available. Esc cancels." :
                 "Choose an empty slot to save, or load an occupied slot.";
             for (int i = 0; i < SlotCount; i++)
                 RefreshSlot(i);
@@ -382,7 +383,7 @@ namespace Derby
                 captured.Text = occupied
                     ? slot!.CapturedAtUtc.ToLocalTime().ToString("g")
                     : "Available for a new Quick State";
-                save.Text = choosing ? (occupied ? "Replace…" : "Keep Here") : occupied ? "Replace" : "Save";
+                save.Text = choosing ? (occupied ? "Replace…" : "Move here") : occupied ? "Replace" : "Save";
                 load.Visible = !choosing;
                 ((TableLayoutPanel)save.Parent!).SetColumnSpan(save, choosing ? 2 : 1);
                 EmulatorUiStyle.StyleButton(save, primary: !occupied);

@@ -179,9 +179,13 @@ namespace Derby.Tests
                         OpenWithF10(first, dialog =>
                         {
                             var keep = Find<Button>(dialog, "KeepQuickSave");
+                            Assert.Equal("Move to slot…", keep.Text);
                             keep.PerformClick();
+                            Assert.Equal("Cancel", keep.Text);
+                            Assert.Equal("Move here", Find<Button>(dialog, "QuickStateSave1").Text);
                             Assert.False(Find<Button>(dialog, "QuickStateLoad1").Visible);
                             keep.PerformClick();
+                            Assert.Equal("Move to slot…", keep.Text);
                             keep.PerformClick();
                             Find<Button>(dialog, "QuickStateSave1").PerformClick();
                             Assert.True(Find<Button>(dialog, "QuickStateLoad1").Enabled);

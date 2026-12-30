@@ -489,10 +489,10 @@ immediately restores that save, discarding any progress since then. Both shortcu
 apply in the emulator window, not the debugger. Quick Save survives a restart,
 but each successful Quick Save replaces the previous one.
 
-To keep a copy, press **F10**, choose **Keep in Slot…** and select **Keep Here**.
-**Replace…** asks before overwriting an occupied slot. **Esc** cancels the
-selection. Copying preserves the original capture time and leaves both your
-current game and Quick Save untouched.
+Press **F10** and choose **Move to slot…**. Select **Move here** for an empty
+slot or **Replace…** to confirm overwriting an occupied slot. **Esc** cancels.
+The numbered slot keeps the original capture time. Quick Load still works,
+and your next Quick Save won’t overwrite the numbered slot.
 
 Press `F10` to open the paused Quick State Manager. It provides eight persistent
 slots in a compact two-column window. It scrolls only when the full layout
@@ -506,7 +506,7 @@ drive and controller state whether the drive is empty or has a read-only
 
 ![Quick Save destination selection](images/keep-quick-save.png)
 
-*Keep Here copies to an empty slot. Replace… asks for confirmation first.*
+*Choose Move here for an empty slot or Replace… for an occupied one.*
 
 Each slot shows a clean Spectrum-frame thumbnail, the loaded media name, the
 captured machine profile, and the local capture date and time. Empty slots are

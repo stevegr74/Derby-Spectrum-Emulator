@@ -92,7 +92,7 @@ the resulting Spectrum port with simulated input.
 ### Milestone 46 - Dedicated Quick Save Slot
 
 On Windows, Ctrl+F10 saves and Ctrl+Shift+F10 restores a dedicated checkpoint.
-F10 opens Quick State Manager. Keep in Slot copies the checkpoint to a numbered
+F10 opens Quick State Manager. **Move to slot…** copies the checkpoint to a numbered
 slot without rewinding play. The copy retains its timestamp and preview even
 after the next Quick Save.
 
