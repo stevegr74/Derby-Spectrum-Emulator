@@ -58,7 +58,7 @@ namespace Derby.Tests
             Assert.NotNull(output.LastSamples);
             Assert.Equal(881, output.LastSamples!.Length);
             Assert.Equal(1761, output.TotalSamplesWritten);
-            Assert.All(output.LastSamples, sample => Assert.Equal((short)-6000, sample));
+            Assert.All(output.LastSamples, sample => Assert.Equal((short)0, sample));
         }
 
         [Fact]
@@ -77,8 +77,13 @@ namespace Derby.Tests
             pipeline.SubmitFrame(frame);
 
             Assert.NotNull(output.LastSamples);
-            Assert.Contains((short)-6000, output.LastSamples!);
-            Assert.Contains((short)6000, output.LastSamples!);
+            Assert.Equal(0, output.LastSamples![0]);
+            Assert.Contains((short)12000, output.LastSamples!);
+            short last = output.LastSamples![^1];
+            pipeline.SubmitFrame(new AudioFrame(SpectrumMachine.FrameTStates48, SpectrumMachine.CpuClockHz48,
+                true, true, Array.Empty<BeeperEvent>()));
+            Assert.InRange(output.LastSamples![0], last - 10, last);
+            Assert.InRange(output.LastSamples![^1], 1, last - 1);
         }
 
         [Fact]
