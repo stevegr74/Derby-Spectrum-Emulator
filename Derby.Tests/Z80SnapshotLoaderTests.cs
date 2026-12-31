@@ -459,6 +459,52 @@ namespace Derby.Tests
             Assert.Equal((byte)(a + 3), machine.PeekMemory(0));
         }
 
+        [Theory]
+        [InlineData(54, false)]
+        [InlineData(55, true)]
+        public void LoadV3_128KWithMgtPagedOut_RestoresAllBanksAndPaging(int headerLength, bool compressed)
+        {
+            var machine = new SpectrumMachine(Path.Combine(AppContext.BaseDirectory, "ROMs"));
+            var pages = Enumerable.Range(3, 8).Select(page => (page, CreateFilledBank((byte)page))).ToArray();
+            byte[] data = BuildExtendedSnapshot(headerLength, 6, 0x1E, compressed, pages);
+
+            Z80SnapshotLoader.Load(machine, data);
+
+            Assert.Equal(SpectrumMachineModel.Spectrum128K, machine.MachineModel);
+            Assert.Equal(0x3456, machine.Cpu.Regs.PC);
+            Assert.Equal(6, machine.PagedRamBank);
+            Assert.Equal(7, machine.ScreenBank);
+            Assert.Equal(1, machine.CurrentRomBank);
+            for (int bank = 0; bank < 8; bank++)
+                Assert.Equal((byte)(bank + 3), machine.GetRamBankCopy(bank)[0]);
+        }
+
+        [Theory]
+        [InlineData(23)]
+        [InlineData(31)]
+        public void LoadEarlierExtendedSnapshot_DoesNotTreatMode6As128K(int headerLength)
+        {
+            var machine = new SpectrumMachine(Path.Combine(AppContext.BaseDirectory, "ROMs"));
+            var pages = Enumerable.Range(3, 8).Select(page => (page, CreateFilledBank((byte)page))).ToArray();
+            byte[] data = BuildExtendedSnapshot(headerLength, 6, 0, false, pages);
+
+            Assert.Throws<InvalidOperationException>(() => Z80SnapshotLoader.Load(machine, data));
+        }
+
+        [Theory]
+        [InlineData(54, 3)]
+        [InlineData(55, 6)]
+        public void LoadV3_PagedMgtRom_RejectsBeforeReset(int headerLength, byte mode)
+        {
+            var machine = new SpectrumMachine(Path.Combine(AppContext.BaseDirectory, "ROMs"));
+            machine.Cpu.Regs.PC = 0x8123;
+            byte[] data = BuildExtendedSnapshot(headerLength, mode, 0, false);
+            data[59] = 0xFF;
+
+            Assert.Throws<NotSupportedException>(() => Z80SnapshotLoader.Load(machine, data));
+            Assert.Equal(0x8123, machine.Cpu.Regs.PC);
+        }
+
         [Fact]
         public void LoadExtendedZ80_Plus3_RejectsIncompatibleRomsBeforeChangingState()
         {

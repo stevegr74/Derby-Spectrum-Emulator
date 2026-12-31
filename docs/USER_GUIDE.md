@@ -290,6 +290,11 @@ that profile stays active; otherwise the snapshot selects the profile. These
 snapshots do not restore a mounted disk or its controller state. The Web player
 still supports only 48K and 128K.
 
+Z80 v3 snapshots marked 48K or 128K with an MGT interface (modes 3 and 6)
+load as the base Spectrum when the interface ROM is paged out. DERBY does
+not restore the interface or its disk state. If the interface ROM is paged
+in, the snapshot is rejected before the machine resets.
+
 A 48K-layout snapshot keeps 48K memory and timing.
 Selecting 128K mode provides compatible AY audio, while model-less extended
 snapshots follow their Melodik metadata. Fuller AY port routing is rejected.

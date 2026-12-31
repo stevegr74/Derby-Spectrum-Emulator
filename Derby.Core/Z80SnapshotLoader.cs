@@ -131,6 +131,11 @@ namespace Derby
 
             ushort programCounter = ReadWord(data, additionalHeaderOffset);
             byte hardwareMode = data[additionalHeaderOffset + 2];
+            // V3 modes 3 and 6 describe an attached MGT interface. Only a
+            // paged-in interface ROM changes the visible memory at 0000-3FFF.
+            if (additionalHeaderLength is 54 or 55 && hardwareMode is 3 or 6 && data[59] != 0)
+                throw new NotSupportedException("This .z80 snapshot requires a paged-in MGT interface ROM.");
+
             byte last7ffd = additionalHeaderLength >= 4 ? data[additionalHeaderOffset + 3] : (byte)0;
             byte hardwareFlags = additionalHeaderLength >= 6 ? data[additionalHeaderOffset + 5] : (byte)0;
             byte flags = NormalizeFlagsByte(data[12]);
@@ -357,7 +362,7 @@ namespace Derby
             if (additionalHeaderLength == 31)
                 return hardwareMode == 3 || hardwareMode == 4;
             if (additionalHeaderLength == 54 || additionalHeaderLength == 55)
-                return hardwareMode == 4 || hardwareMode == 5 || hardwareMode == 12;
+                return hardwareMode is 4 or 5 or 6 or 12;
             return false;
         }
 
