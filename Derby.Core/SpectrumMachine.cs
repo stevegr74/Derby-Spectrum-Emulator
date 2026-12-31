@@ -1098,7 +1098,7 @@ namespace Derby
                 return false;
 
             if (ReferenceEquals(mountedTape, activeTape))
-                tapeActivity.ObserveLoaderActivity();
+                tapeActivity.ObserveLoaderActivity((z80.Regs.F & 1) != 0);
             return true;
         }
 

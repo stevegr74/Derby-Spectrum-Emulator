@@ -915,6 +915,39 @@ namespace Derby.Tests
         }
 
         [Theory]
+        [InlineData(0x8FFF, true)]
+        [InlineData(0x9000, true)]
+        [InlineData(0x9003, true)]
+        [InlineData(0x9004, false)]
+        [InlineData(0x8FFE, false)]
+        public void TrailingCodeStages_KeepSharedBuffersOnTapeButAllowAdjacentRecords(int address, bool overlap)
+        {
+            string romFolder = CreateTempRoms();
+            try
+            {
+                byte[] program = BuildBasicProgram(BuildBasicLine(10,
+                    Token(239), QuoteQuote(), Token(175), Colon(),
+                    Token(249), Token(192), Ascii("32768"), NumberMarker(32768)));
+                var blocks = TapLoader.ParseBlocks(BuildTap(
+                    BuildHeaderBlock(0, "START", (ushort)program.Length, 10, (ushort)program.Length),
+                    BuildDataBlock(program),
+                    BuildHeaderBlock(3, "BOOT", 1, 0x8000, 0), BuildDataBlock([0xC9]),
+                    BuildHeaderBlock(3, "FIRST", 4, 0x9000, 0), BuildDataBlock([1, 2, 3, 4]),
+                    BuildHeaderBlock(3, "OTHER", 1, 0xA000, 0), BuildDataBlock([5]),
+                    BuildHeaderBlock(3, "LAST", 2, (ushort)address, 0), BuildDataBlock([6, 7])));
+
+                var plan = TapeLoadPlanner.Create(new SpectrumMachine(romFolder), blocks);
+                Assert.Equal(overlap ? TapeLoadStrategy.RomBootstrapMounted : TapeLoadStrategy.FullFakeLoad, plan.Strategy);
+                Assert.Equal(overlap ? TapeLoadPlanReason.OverlappingCodeStagesRequireNativeLoad
+                    : TapeLoadPlanReason.StandardTapeFullyAccelerated, plan.ReasonCode);
+            }
+            finally
+            {
+                Directory.Delete(romFolder, true);
+            }
+        }
+
+        [Theory]
         [InlineData(0x8000, TapeLoadStrategy.RomBootstrapMounted, TapeLoadPlanReason.TrailingCodeOverlapsBootstrapEntry)]
         [InlineData(0x8001, TapeLoadStrategy.RomBootstrapMounted, TapeLoadPlanReason.TrailingCodeOverlapsBootstrapEntry)]
         [InlineData(0x8002, TapeLoadStrategy.FullFakeLoad, TapeLoadPlanReason.StandardTapeFullyAccelerated)]

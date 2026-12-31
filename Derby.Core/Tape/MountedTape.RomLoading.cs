@@ -242,8 +242,12 @@ namespace Derby.Tape
                         }
                         else
                         {
+                            // Inside LD-BYTES the ROM has pushed its cleanup address above the caller.
+                            ushort loadCaller = callerReturnAddress == machine.RomProfile.TapeReturnAddress
+                                ? PeekWord(machine, (ushort)(cpu.Regs.SP + 2))
+                                : callerReturnAddress;
                             RelocateActiveStackIfLoadWouldOverlap(
-                                machine, cpu, destination, (ushort)block.Payload.Length, callerReturnAddress >= 0x4000);
+                                machine, cpu, destination, (ushort)block.Payload.Length, loadCaller >= 0x4000);
                             for (int i = 0; i < block.Payload.Length; i++)
                                 machine.PokeMemory((ushort)(destination + i), block.Payload[i]);
                         }
@@ -323,11 +327,11 @@ namespace Derby.Tape
                 return;
 
             ushort stackStart = cpu.Regs.SP;
-            int stackWindowSize = GetActiveStackWindowSize(machine, stackStart);
-            // Don't infer that a RAM caller's fixed stack extends into a
-            // switchable bank. Still account for a straddling return word.
-            if (machineCodeCaller && !machine.PagingLocked && stackStart < 0xC000)
-                stackWindowSize = Math.Max(2, Math.Min(stackWindowSize, 0xC000 - stackStart));
+            // BASIC owns its workspace up to RAMTOP. Machine code can repurpose
+            // that space; preserve the return word and any ROM cleanup word.
+            int stackWindowSize = machineCodeCaller
+                ? (PeekWord(machine, stackStart) == machine.RomProfile.TapeReturnAddress ? 4 : 2)
+                : GetActiveStackWindowSize(machine, stackStart);
             uint loadStart = loadAddress;
             uint loadEndExclusive = (uint)loadAddress + loadLength;
             uint stackEndExclusive = (uint)stackStart + (uint)stackWindowSize;
@@ -354,8 +358,7 @@ namespace Derby.Tape
             if (ramTop >= stackStart && ramTop >= 0x4000)
                 return (ramTop - stackStart) + 1;
 
-            // Machine-code loaders may maintain a private stack without BASIC's
-            // RAMTOP boundary. Retain the conservative fallback for those cases.
+            // The ROM may be loading before BASIC has initialized RAMTOP.
             return 0x100;
         }
 

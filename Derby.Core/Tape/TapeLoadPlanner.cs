@@ -179,12 +179,14 @@ namespace Derby.Tape
                         "Preloading CODE crosses the bootstrap stack; let the native ROM run BASIC setup first.");
                 }
 
-                if (TapLoader.HasTrailingCodeOverlappingBootstrapEntry(machine, blocks, use128kMode))
+                if (TapLoader.GetTrailingCodeConflict(machine, blocks, use128kMode) is { } conflict)
                 {
                     return new TapeLoadPlan(
                         TapeLoadStrategy.RomBootstrapMounted,
-                        TapeLoadPlanReason.TrailingCodeOverlapsBootstrapEntry,
-                        "Preloading trailing CODE records would overwrite the entry point or its containing CODE block.");
+                        conflict,
+                        conflict == TapeLoadPlanReason.TrailingCodeOverlapsBootstrapEntry
+                            ? "Preloading trailing CODE records would overwrite the entry point or its containing CODE block."
+                            : "Later CODE records share a destination. Keep them on tape for the machine-code loader.");
                 }
 
                 return new TapeLoadPlan(

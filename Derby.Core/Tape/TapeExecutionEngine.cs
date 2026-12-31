@@ -69,6 +69,7 @@ namespace Derby.Tape
                             TapeLoadPlanReason.PrintUsrRequiresRom or
                             TapeLoadPlanReason.LetUsrRequiresRom or
                             TapeLoadPlanReason.UsrValRequiresRom or
+                            TapeLoadPlanReason.OverlappingCodeStagesRequireNativeLoad or
                             TapeLoadPlanReason.ProtectedMachineCodeHandoffRequiresNativeLoad or
                             TapeLoadPlanReason.HeaderlessContinuationRequiresNativeLoad or
                             TapeLoadPlanReason.LineZeroContinuationRequiresNativeLoad;
@@ -157,7 +158,8 @@ namespace Derby.Tape
         internal static bool CanInstantLoadNativeTape(TapeLoadPlanReason reason, IReadOnlyList<TapeBlock> blocks)
         {
             // Opt in when native startup is needed, not when the plan requires a live handoff later.
-            if (reason is not (TapeLoadPlanReason.NonCanonicalBasicProgram or TapeLoadPlanReason.LeadingCodeRequiresNativeLoad))
+            if (reason is not (TapeLoadPlanReason.NonCanonicalBasicProgram or TapeLoadPlanReason.LeadingCodeRequiresNativeLoad or
+                TapeLoadPlanReason.OverlappingCodeStagesRequireNativeLoad))
                 return false;
 
             // An incomplete BASIC line needs the ROM's live load behavior.
