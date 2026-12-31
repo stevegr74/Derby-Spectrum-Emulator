@@ -95,7 +95,8 @@ namespace Derby.Tape
         BasicRomSwapOverwriteRequires48Basic,
         CodeLoadReplaces128RomSwap,
         LetUsrRequiresRom,
-        UsrValRequiresRom
+        UsrValRequiresRom,
+        OverlappingCodeStagesRequireNativeLoad
     }
 
     public sealed class TapeLoadPlan

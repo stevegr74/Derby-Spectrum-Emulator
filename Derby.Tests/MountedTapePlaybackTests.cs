@@ -437,6 +437,46 @@ namespace Derby.Tests
             }
         }
 
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public void RomTrap_MachineCodeLoadAtRamTop_KeepsReturnStackBelowBuffer(bool syncLoop)
+        {
+            string tempFolder = CreateTempRoms();
+            try
+            {
+                var machine = new SpectrumMachine(tempFolder);
+                machine.ConfigureFor128kTapeLoad(borderColor: 0);
+                machine.MountTape(new MountedTape("buffer", new[]
+                {
+                    TapeBlock.CreateData(BuildDataBlock([0xAB, 0xCD]),
+                        2168, 3223, 667, 735, 855, 1710, 8, 1000)
+                }));
+                machine.PokeMemory(23730, 0);
+                machine.PokeMemory(23731, 0x70);
+                var regs = machine.Cpu.Regs;
+                regs.PC = syncLoop ? machine.RomProfile.LoadBytesSyncLoopAddress : machine.RomProfile.LoadBytesTrapAddress;
+                regs.SP = 0x6FF6;
+                machine.PokeMemory(0x6FF6, (byte)machine.RomProfile.TapeReturnAddress);
+                machine.PokeMemory(0x6FF7, (byte)(machine.RomProfile.TapeReturnAddress >> 8));
+                machine.PokeMemory(0x6FF8, 0x12);
+                machine.PokeMemory(0x6FF9, 0x81);
+                regs.IX = 0x7000;
+                regs.DE = 2;
+                regs.A_ = 0xFF;
+                regs.F_ = 1;
+
+                Assert.True(machine.TryServiceTapeTrap());
+                Assert.Equal(0x6FF8, regs.SP);
+                Assert.Equal(0x8112, ReadWord(machine, regs.SP));
+                Assert.Equal(0xCDAB, ReadWord(machine, 0x7000));
+            }
+            finally
+            {
+                Directory.Delete(tempFolder, true);
+            }
+        }
+
         [Fact]
         public void RomTrap_LoadIntoPagedRam_PreservesMachineCodeStackInFixedRam()
         {

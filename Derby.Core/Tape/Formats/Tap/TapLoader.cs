@@ -386,7 +386,7 @@ namespace Derby.Tape
                    BasicBootstrapExecutor.HasBasicContinuationAfterUsr(program, header.ProgramLength, header.AutoStartLine);
         }
 
-        internal static bool HasTrailingCodeOverlappingBootstrapEntry(
+        internal static TapeLoadPlanReason? GetTrailingCodeConflict(
             SpectrumMachine machine, IReadOnlyList<TapeBlock> blocks, bool use128kMode)
         {
             int index = 0;
@@ -394,11 +394,11 @@ namespace Derby.Tape
                 index++;
 
             if (index + 1 >= blocks.Count || !IsStandardHeaderBlock(blocks[index]))
-                return false;
+                return null;
 
             TapHeaderInfo header = ParseHeaderInfo(blocks[index]);
             if (header.Type != ProgramType || header.AutoStartLine >= 32768 || blocks[index + 1].Payload == null)
-                return false;
+                return null;
 
             int loadCount;
             try
@@ -410,12 +410,12 @@ namespace Derby.Tape
             }
             catch (InvalidOperationException)
             {
-                return false;
+                return null;
             }
 
             ushort entryPoint = machine.Cpu.Regs.PC;
             if (loadCount == 0 || entryPoint < 0x4000)
-                return false;
+                return null;
 
             index += 2;
             int remainder = SkipSatisfiedStandardLoads(blocks, index, loadCount);
@@ -431,6 +431,7 @@ namespace Derby.Tape
                     entryCodeRange = (loaded.StartAddress, loaded.StartAddress + length);
             }
 
+            var destinations = new List<(int Start, int End)>();
             for (index = remainder; index + 1 < blocks.Count; index++)
             {
                 if (!IsStandardHeaderBlock(blocks[index]))
@@ -438,14 +439,27 @@ namespace Derby.Tape
 
                 TapHeaderInfo code = ParseHeaderInfo(blocks[index]);
                 int length = blocks[++index].Payload?.Length ?? 0;
-                if (code.Type == CodeType && length > 0 &&
-                    ((ushort)(entryPoint - code.StartAddress) < length ||
-                     (entryCodeRange is { } range && code.StartAddress < range.End &&
-                      code.StartAddress + length > range.Start)))
-                    return true;
+                if (code.Type != CodeType || length == 0)
+                    continue;
+
+                int end = code.StartAddress + length;
+                if ((ushort)(entryPoint - code.StartAddress) < length ||
+                    (entryCodeRange is { } range && code.StartAddress < range.End && end > range.Start))
+                    return TapeLoadPlanReason.TrailingCodeOverlapsBootstrapEntry;
+
+                destinations.Add((code.StartAddress, end));
             }
 
-            return false;
+            // A loader can copy data from a shared buffer before the next LOAD.
+            // Preloading both stages would discard the first one.
+            destinations.Sort();
+            for (int i = 1; i < destinations.Count; i++)
+            {
+                if (destinations[i].Start < destinations[i - 1].End)
+                    return TapeLoadPlanReason.OverlappingCodeStagesRequireNativeLoad;
+            }
+
+            return null;
         }
 
         internal static bool CanBootstrapBasicProgramAndMountRemaining(IReadOnlyList<TapeBlock> blocks)

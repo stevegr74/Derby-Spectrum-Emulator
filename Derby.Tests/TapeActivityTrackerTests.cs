@@ -114,6 +114,23 @@ namespace Derby.Tests
         }
 
         [Fact]
+        public void AutomaticResume_FailedRomReadAllowsRamRetryWithoutRewindingNextPilot()
+        {
+            var tracker = new TapeActivityTracker { AwaitingPostResumeHandoff = true };
+            MountedTape tape = CreateDrivingTape();
+            tracker.ObserveLoaderActivity(succeeded: false);
+
+            for (int frame = 0; frame < 6; frame++)
+                Assert.False(RecordIdleFrame(tracker, tape));
+            Assert.False(tape.IsPlaybackPaused);
+
+            // A genuine input wait must still be able to stop the tape.
+            Assert.False(RecordKeyboardWaitFrame(tracker, tape));
+            Assert.False(RecordKeyboardWaitFrame(tracker, tape));
+            Assert.True(RecordKeyboardWaitFrame(tracker, tape));
+        }
+
+        [Fact]
         public void AutomaticResume_StopsAgainAfterStableRamHandoff()
         {
             var tracker = new TapeActivityTracker();

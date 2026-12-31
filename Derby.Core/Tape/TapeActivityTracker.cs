@@ -39,9 +39,13 @@ namespace Derby.Tape
             }
         }
 
-        public void ObserveLoaderActivity()
+        public void ObserveLoaderActivity(bool succeeded = true)
         {
             LoaderActivityObserved = true;
+            // A failed ROM read can return to RAM to retry the next record.
+            // Do not rewind the pilot on every retry after automatic resume.
+            if (!succeeded)
+                AwaitingPostResumeHandoff = false;
         }
 
         public bool TryAutomaticallyResume(
