@@ -91,7 +91,8 @@ namespace Derby.Tape
             bool hasPendingContinuation,
             ulong currentTStates,
             int activityReadsPerFrame,
-            int requiredHandoffFrames)
+            int requiredHandoffFrames,
+            bool processingBasicStage = false)
         {
             ulong readsThisFrame = PortReadCount - PortReadCountAtFrameStart;
             PortReadCountAtFrameStart = PortReadCount;
@@ -162,9 +163,12 @@ namespace Derby.Tape
                 keyboardOnlyReadsThisFrame != 0 &&
                 earSensitiveReadsThisFrame == 0 &&
                 programCounter >= 0x4000;
+            // An autorun BASIC stage can spend longer than a pilot preparing its
+            // next LOAD. Cue the header until the ROM starts reading again.
+            bool basicProcessing = processingBasicStage && earSensitiveReadsThisFrame == 0;
             bool loaderHasRelinquishedTape =
                 ((LoaderActivityObserved &&
-                  (basicInkeyWait ||
+                  (basicInkeyWait || basicProcessing ||
                    ((sustainedKeyboardOnlyWait || lowRateHaltLoop) &&
                     (programCounter >= 0x4000 || isRecognizedRomWait)))) ||
                  postResumeRamHandoff) &&
@@ -185,7 +189,7 @@ namespace Derby.Tape
             if (HandoffFrames < effectiveRequiredFrames)
                 return false;
 
-            bool rewindUnclaimedRecord = isRecognizedRomWait || basicInkeyWait || AwaitingPostResumeHandoff;
+            bool rewindUnclaimedRecord = isRecognizedRomWait || basicInkeyWait || basicProcessing || AwaitingPostResumeHandoff;
             bool stopped = rewindUnclaimedRecord
                 ? tape.PausePlaybackAtCurrentBlockStart(currentTStates)
                 : tape.PausePlayback(currentTStates);
