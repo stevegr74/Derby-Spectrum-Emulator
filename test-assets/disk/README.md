@@ -68,6 +68,19 @@ or unit separate in the capture. Wrong Cylinder remains open separately.
 No controller behaviour changed for those cases. +D and the parked handoffs
 were left alone.
 
+## Extended DSK weak sectors
+
+The +3 cycles through recorded samples of a data CRC error sector. Quick
+States preserve the current transfer and the next sample. A CRC error
+by itself does not imply that successive reads should differ.
+
+Some earlier Speedlock +3 dumps contain only one sample. On a nine-sector
+boot track with the Speedlock +3 disk signature and a single 512-byte
+sector 2 marked with a data CRC error in both status bytes, Derby varies
+one bit on alternate reads. This models the loader's observable difference,
+not the original pattern of unstable bits. The disk bytes and CRC status
+stay intact. Images with multiple recorded samples use those bytes instead.
+
 ## Legacy Extended DSK Oversized Sectors
 
 The [original Extended DSK specification](https://oldwiki.cpcwiki.eu/index.php/Format%3ADSK_disk_image_file_format)

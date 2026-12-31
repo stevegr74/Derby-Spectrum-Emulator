@@ -308,8 +308,9 @@ internal sealed class Plus3DiskController
         if ((sector.St2 & 0x20) == 0 || sector.N > 7)
             return 0;
         int nominalSize = 128 << sector.N;
-        return sector.Data.Length > nominalSize && sector.Data.Length % nominalSize == 0
-            ? sector.Data.Length / nominalSize : 0;
+        int length = sector.WeakSamples?.Length ?? sector.Data.Length;
+        return length > nominalSize && length % nominalSize == 0
+            ? length / nominalSize : 0;
     }
 
     private void ReturnSectorResult(byte st0, byte st1, byte st2, byte c, byte h, byte r, byte n)

@@ -278,6 +278,66 @@ public sealed class Plus3DiskTests
     private static byte[] ReadResult(SpectrumMachine machine) =>
         Enumerable.Range(0, 7).Select(_ => machine.DebugReadPort(0x3FFD)).ToArray();
 
+    [Theory]
+    [InlineData(true, 0x20, 512, 0xA4)]
+    [InlineData(false, 0x20, 512, 0xA5)]
+    [InlineData(true, 0, 512, 0xA5)]
+    [InlineData(true, 0x20, 1024, 0x5A)]
+    public void LegacyWeakSectorPreservesStatusAndPrefersRecordedSamples(
+        bool hasSignature, byte error, int size, byte secondReadLastByte)
+    {
+        int trackSize = 256 + 8 * 512 + size;
+        byte[] data = BuildImage(true);
+        Array.Resize(ref data, 256 + trackSize);
+        data[52] = (byte)(trackSize / 256);
+        data[276] = 2;
+        data[277] = 9;
+        for (int i = 0; i < 9; i++)
+        {
+            int id = 280 + 8 * i;
+            data[id + 2] = (byte)(i + 1);
+            data[id + 3] = 2;
+            data[id + 6] = 0;
+            data[id + 7] = (byte)(i == 1 ? size / 256 : 2);
+        }
+        if (hasSignature)
+            "SPEEDLOCK +3 DISC"u8.CopyTo(data.AsSpan(816));
+        data[292] = data[293] = error;
+        data.AsSpan(1024, 512).Fill(0xA5);
+        if (size == 1024)
+            data.AsSpan(1536, 512).Fill(0x5A);
+
+        var disk = DskImage.Parse(data);
+        var controller = new Plus3DiskController();
+        controller.SetDisk(disk);
+        controller.MotorOn = true;
+
+        void Read(byte last)
+        {
+            foreach (byte value in new byte[] { 0x46, 0, 0, 0, 2, 2, 2, 0x2A, 0xFF })
+                controller.WriteData(value, 0);
+            Assert.Equal(0xF0, controller.Status);
+            for (int i = 0; i < 511; i++)
+                Assert.Equal(last == 0x5A ? 0x5A : 0xA5, controller.ReadData(0));
+            Assert.Equal(last, controller.ReadData(0));
+            Assert.Equal(0xD0, controller.Status);
+            byte[] result = Enumerable.Range(0, 7).Select(_ => controller.ReadData(0)).ToArray();
+            Assert.Equal(error == 0 ? 0x80 : error, result[1]);
+            Assert.Equal(error, result[2]);
+        }
+
+        Read(0xA5);
+        var saved = controller.CaptureCommands();
+        var drive = controller.CaptureMountedDrive()!;
+        Read(secondReadLastByte);
+        Read(0xA5);
+        controller.RestoreCommands(saved);
+        controller.RestoreMountedDrive(drive);
+        Read(secondReadLastByte);
+        Assert.Equal(size, disk.GetTrack(0, 0)[1].Data.Length);
+        Assert.Equal(0xA5, disk.GetTrack(0, 0)[1].Data[511]);
+    }
+
     private static byte[] BuildImage(bool extended)
     {
         byte[] data = new byte[768];

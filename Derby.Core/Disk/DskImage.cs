@@ -11,7 +11,8 @@ public sealed class DskImage
     internal sealed record Sector(int Index, byte C, byte H, byte R, byte N, byte St1, byte St2, byte[] Data)
     {
         internal byte[]? WrappedMfmData { get; init; }
-        internal byte[] TransferData => WrappedMfmData ?? Data;
+        internal byte[]? WeakSamples { get; init; }
+        internal byte[] TransferData => WrappedMfmData ?? WeakSamples ?? Data;
     }
 
     private DskImage(ReadOnlySpan<byte> data) => Sha256 = Convert.ToHexString(SHA256.HashData(data));
@@ -65,18 +66,38 @@ public sealed class DskImage
                 int length = extended ? BinaryPrimitives.ReadUInt16LittleEndian(id[6..]) : 128 << track[20];
                 if (length > size - position)
                     throw new InvalidDataException("Truncated DSK sector data.");
-                var sector = new Sector(image.allSectors.Count, id[0], id[1], id[2], id[3], id[4], id[5],
+                var sector = new Sector(image.allSectors.Count + i, id[0], id[1], id[2], id[3], id[4], id[5],
                     track.Slice(position, length).ToArray());
                 if (extended && count == 1 && track[19] is 0 or 2 && sector.N == 6 &&
                     length == LegacyMfmTrack.StoredBytes && sector.St1 == 0x20 && (sector.St2 & ~0x40) == 0x20)
                     sector = sector with { WrappedMfmData = LegacyMfmTrack.ReconstructRead(sector) };
                 sectors[i] = sector;
-                image.allSectors.Add(sectors[i]);
                 position += length;
             }
+            if (extended && slot == 0)
+                RestoreLegacyWeakSector(sectors);
+            image.allSectors.AddRange(sectors);
             image.tracks.Add((slot / heads, slot % heads), sectors);
         }
         return image;
+    }
+
+    // Early Speedlock +3 dumps only captured one revolution of the weak sector.
+    // A CRC error alone is not evidence of weak data. Require the boot signature
+    // and layout, and always prefer actual samples when the image supplies them.
+    private static void RestoreLegacyWeakSector(Sector[] sectors)
+    {
+        if (sectors.Length != 9 ||
+            sectors[0] is not { C: 0, H: 0, R: 1, N: 2, St1: 0, St2: 0, Data.Length: 512 } boot ||
+            boot.Data.AsSpan().IndexOf("SPEEDLOCK +3 DISC"u8) < 0 ||
+            sectors[1] is not { C: 0, H: 0, R: 2, N: 2, St1: 0x20, St2: 0x20, Data.Length: 512 } sector)
+            return;
+
+        // The dump cannot identify the exact unstable bits. Vary one trailing
+        // bit on alternate reads so the sample cursor remains deterministic.
+        byte[] samples = [.. sector.Data, .. sector.Data];
+        samples[^1] ^= 1;
+        sectors[1] = sector with { WeakSamples = samples };
     }
 
     internal Sector[] GetTrack(int cylinder, int head) =>
