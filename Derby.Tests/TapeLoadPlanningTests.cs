@@ -12,6 +12,38 @@ namespace Derby.Tests
         [Theory]
         [InlineData(SpectrumMachineModel.Spectrum48K)]
         [InlineData(SpectrumMachineModel.Spectrum128K)]
+        public void TimedBasicHeader_LoadsThroughNativeRomWithoutTraps(SpectrumMachineModel model)
+        {
+            string roms = Path.Combine(AppContext.BaseDirectory, "ROMs");
+            var machine = new SpectrumMachine(model == SpectrumMachineModel.Spectrum48K
+                ? SpectrumRomSet.Bundled48K(roms) : SpectrumRomSet.Bundled128K(roms));
+            byte[] program = BuildBasicProgram(BuildBasicLine(10,
+                Token(244), Ascii("36864"), NumberMarker(36864), Ascii(","), Ascii("123"), NumberMarker(123)));
+            byte[] header = BuildHeaderBlock(0, "NATIVE", (ushort)program.Length, 10, (ushort)program.Length);
+            TapeBlock Timed(byte[] bytes, byte bits = 8) =>
+                TapeBlock.CreateTurboByteStreamData(bytes, 2160, 8000, 690, 710, 850, 1700, bits, 1000);
+            var data = TapLoader.ParseBlocks(BuildTap(BuildDataBlock(program)))[0];
+            TapeBlock[] blocks = [Timed(header), data];
+            var plan = TapeLoadPlanner.Create(machine, blocks);
+            Assert.Equal(TapeLoadPlanReason.NonStandardTimingBasicHeader, plan.ReasonCode);
+            Assert.False(TapeExecutionEngine.CanInstantLoadNativeTape(plan.ReasonCode, blocks));
+            Assert.Equal(1, TapeExecutionEngine.GetProtectedLiveTapeTimingDivisor(plan.Strategy, blocks));
+            Assert.Equal(TapeLoadStrategy.MountedRealtime,
+                TapeLoadPlanner.Create(machine, [Timed(header, 7), data]).Strategy);
+            var corrupt = (byte[])header.Clone();
+            corrupt[^1] ^= 1;
+            Assert.Equal(TapeLoadStrategy.MountedRealtime,
+                TapeLoadPlanner.Create(machine, [Timed(corrupt), data]).Strategy);
+
+            TapeExecutionEngine.Execute(machine, "timed.tzx", blocks, plan, instantLoading: true);
+            for (int frame = 0; frame < 900 && machine.PeekMemory(0x9000) != 123; frame++)
+                machine.ExecuteFrame();
+            Assert.Equal(123, machine.PeekMemory(0x9000));
+        }
+
+        [Theory]
+        [InlineData(SpectrumMachineModel.Spectrum48K)]
+        [InlineData(SpectrumMachineModel.Spectrum128K)]
         public void InstantTapeLoading_AcceleratesNativeRomReadsOnlyWhenOptedIn(SpectrumMachineModel model)
         {
             string roms = Path.Combine(AppContext.BaseDirectory, "ROMs");
