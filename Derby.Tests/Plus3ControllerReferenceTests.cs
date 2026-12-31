@@ -24,6 +24,42 @@ public sealed class Plus3ControllerReferenceTests(ITestOutputHelper trace)
     }
 
     [Theory]
+    [InlineData(0)]
+    [InlineData(2)]
+    public void ReadDataStartsAboveEotAndReportsTheSelectedUnit(byte unit)
+    {
+        var machine = CreateMachine();
+        WriteCommand(machine, 0x46, unit, 0, 0, 0xC3, 2, 0xC1, 0x2A, 0xFF);
+        AssertPayload(machine, 0xA5);
+        Assert.Equal(new byte[] { (byte)(0x40 | unit), 4, 0, 0, 0, 0xC4, 2 }, ReadResult(machine));
+    }
+
+    [Theory]
+    [InlineData(0xC3, 1, 0, 0)]
+    [InlineData(0xC3, 2, 0x40, 4)]
+    [InlineData(0xC2, 2, 0x40, 4)]
+    public void ReadTrackCountsPhysicalRecordsEvenWhenIdsDoNotMatch(byte start, byte count, byte st0, byte st1)
+    {
+        var machine = CreateMachine();
+        WriteCommand(machine, 0x4A, 0);
+        Assert.Equal(0xC3, ReadResult(machine)[5]);
+        WriteCommand(machine, 0x42, 0, 0, 0, start, 2, count, 0x2A, 0xFF);
+        AssertPayload(machine, 0xA5);
+        if (count == 2)
+            AssertPayload(machine, 0x5A);
+        Assert.Equal(new byte[] { st0, st1, 0, 0, 0, (byte)(start + count), 2 }, ReadResult(machine));
+    }
+
+    private static void AssertPayload(SpectrumMachine machine, byte marker)
+    {
+        for (int i = 0; i < 512; i++)
+        {
+            Assert.Equal(0xF0, machine.DebugReadPort(StatusPort));
+            Assert.Equal((byte)(marker ^ i), machine.DebugReadPort(DataPort));
+        }
+    }
+
+    [Theory]
     [InlineData(0xC3, 0xC3, 0xA5, 0x80, 0xC3)]
     [InlineData(0xC1, 0xC1, 0x5A, 0x80, 0xC1)]
     [InlineData(0xC1, 0xC3, 0x5A, 0x04, 0xC2)]
@@ -32,11 +68,7 @@ public sealed class Plus3ControllerReferenceTests(ITestOutputHelper trace)
     {
         var machine = CreateMachine();
         WriteCommand(machine, 0x46, 0, 0, 0, first, 2, last, 0x2A, 0xFF);
-        for (int i = 0; i < 512; i++)
-        {
-            Assert.Equal(0xF0, machine.DebugReadPort(StatusPort));
-            Assert.Equal((byte)(marker ^ i), machine.DebugReadPort(DataPort));
-        }
+        AssertPayload(machine, marker);
         Assert.Equal(new byte[] { 0x40, st1, 0, 0, 0, resultId, 2 }, ReadResult(machine));
     }
 
@@ -56,6 +88,7 @@ public sealed class Plus3ControllerReferenceTests(ITestOutputHelper trace)
     [InlineData(false, true, 0)]
     [InlineData(true, false, 0)]
     [InlineData(true, true, 1)]
+    [InlineData(true, true, 3)]
     public void ReadDataWithNoReadyDriveEntersResultWithoutTransferringData(bool mounted, bool motor, byte unit)
     {
         var machine = CreateMachine();

@@ -134,7 +134,7 @@ internal sealed class Plus3DiskController
             {
                 0x03 or 0x0F => 3,
                 0x04 or 0x07 or 0x0A => 2,
-                0x05 or 0x06 or 0x09 or 0x0C => 9,
+                0x02 or 0x05 or 0x06 or 0x09 or 0x0C => 9,
                 0x0D => 6,
                 _ => 1
             };
@@ -150,7 +150,8 @@ internal sealed class Plus3DiskController
     private void Execute(ulong now)
     {
         byte unit = (byte)(command[1] & 7);
-        bool driveA = (unit & 3) == 0;
+        // The +3 decodes US0 only. Keep both select bits in the FDC result.
+        bool driveA = (unit & 1) == 0;
         bool ready = driveA && MotorOn && Image != null;
         switch (command[0] & 0x1F)
         {
@@ -192,6 +193,9 @@ internal sealed class Plus3DiskController
                     ReturnSectorResult(unit, 0, 0, id.C, id.H, id.R, id.N);
                 }
                 return;
+            case 0x02: // Read track.
+                ReadTrack(unit, ready, now);
+                return;
             case 0x06: // Read data.
             case 0x0C: // Read deleted data.
                 ReadSectors(unit, ready, now);
@@ -206,6 +210,39 @@ internal sealed class Plus3DiskController
                 result.Enqueue(0x80);
                 return;
         }
+    }
+
+    private void ReadTrack(byte unit, bool ready, ulong now)
+    {
+        byte c = command[2], h = command[3], r = command[4], n = command[5];
+        var sectors = ready ? Image!.GetTrack(cylinder, unit >> 2) : [];
+        if (!ready || sectors.Length == 0)
+        {
+            ReturnSectorResult((byte)(unit | (ready ? 0x40 : 0x48)), 0x01, 0, c, h, r, n);
+            return;
+        }
+
+        // Start at index and count physical records, regardless of their ID order.
+        LastAccess = now;
+        byte st1 = 0, st2 = 0;
+        int length = n <= 7 ? 128 << n : 0;
+        int count = command[6] == 0 ? 256 : command[6];
+        for (int i = 0; i < count; i++)
+        {
+            var sector = sectors[i % sectors.Length];
+            if (sector.C != c || sector.H != h || sector.R != r || sector.N != n)
+                st1 |= 4;
+            st1 |= sector.St1;
+            st2 |= sector.St2;
+            int available = Math.Min(length, sector.TransferData.Length);
+            if (available == 0)
+                st1 |= 4;
+            else
+                transfer.Enqueue(ReadSectorSample(sector, available));
+            r++;
+        }
+        sectorCursor = count % sectors.Length;
+        ReturnSectorResult((byte)(unit | ((st1 | st2) == 0 ? 0 : 0x40)), st1, st2, c, h, r, n);
     }
 
     private void ReadSectors(byte unit, bool ready, ulong now)
@@ -224,9 +261,9 @@ internal sealed class Plus3DiskController
             length = 128;
         int opcode = command[0] & 0x1F;
         bool skipDeleted = (command[0] & 0x20) != 0;
-        for (int id = r; id <= command[6]; id++)
+        // EOT is a sector ID to match, not an upper bound on the first ID.
+        for (;; r++)
         {
-            r = (byte)id;
             DskImage.Sector? sector = Array.Find(sectors, s => s.C == c && s.H == h && s.R == r && s.N == n);
             if (sector == null || length == 0 ||
                 ((command[0] & 0x40) != 0 ? sector.TransferData.Length : sector.Data.Length) < length)
@@ -238,11 +275,14 @@ internal sealed class Plus3DiskController
             st1 = sector.St1;
             st2 = sector.St2;
             bool wrongMark = ((st2 & 0x40) != 0) != (opcode == 0x0C);
-            if (wrongMark && skipDeleted)
-                continue;
-            st2 = (byte)((st2 & ~0x40) | (wrongMark ? 0x40 : 0));
-            transfer.Enqueue(ReadSectorSample(sector, length));
-            if (st1 != 0 || st2 != 0)
+            if (!wrongMark || !skipDeleted)
+            {
+                st2 = (byte)((st2 & ~0x40) | (wrongMark ? 0x40 : 0));
+                transfer.Enqueue(ReadSectorSample(sector, length));
+                if (st1 != 0 || st2 != 0)
+                    break;
+            }
+            if (r == command[6])
                 break;
         }
         if (st1 == 0 && st2 == 0)
