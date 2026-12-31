@@ -869,7 +869,9 @@ namespace Derby.Tape
             return earPlaybackState switch
             {
                 EarPlaybackState.Data => earPlaybackBlockIndex,
-                EarPlaybackState.Pause => earPlaybackBlockIndex,
+                // The trailing silence still belongs to the previous waveform,
+                // but a completed record must not satisfy the next ROM request.
+                EarPlaybackState.Pause when nextBlockIndex <= earPlaybackBlockIndex => earPlaybackBlockIndex,
                 EarPlaybackState.Idle when earPlaybackStarted || retainedByteStreamTrapAvailable => earPlaybackBlockIndex,
                 _ => -1
             };
