@@ -21,8 +21,8 @@ name the setting does not establish that both settings were tested.
 | 🟢 | A Christmas Carol (demo, page 1) | `.tap` | On original 128K with Instant Load On and Off, the tape ends at the illustrated title. Press Space for instructions and Enter to reach Scrooge's counting house. `I` lists the purse and keys; `N` advances the narrative. (`acc-demo-128.tap`) |
 | 🟢 | A Harvesting Moon (8th Day original) | `.tzx` | Stock 48K opens in the illustrated courtyard. Space advances the text to What Next? Typing `LOOK` produces a parser response and another prompt. (`A Harvesting Moon (8th Day, OR).tzx`) |
 | 🟠 | A Nightmare on Robinson Street | `.tap` | Stock 48K and original 128K display the title and Joe Blade 3 advert. Space and Enter did not advance to play. (`A Nightmare on Robinson Street.tap`) |
-| 🟢 | Ace of Aces (Kixx, sides 1 and 2) | `.tzx` | In stock 48K select Kempston with `3` and use Fire to choose Practice and Dog-Fight. At Start Tape, change to Side 2 without resetting and press Play. The cockpit opens with working instruments. (`Ace Of Aces (Kixx) s1.tzx`, `Ace Of Aces (Kixx) s2.tzx`) |
-| 🟠 | Ace of Aces (US Gold original) | `.tzx` | Stock 48K accepts Kempston and the Dog-Fight practice selection. The Start Tape prompt was still visible at tape end; the Kixx side swap reached the cockpit. (`Ace Of Aces (US Gold, OR).tzx`) |
+| 🟠 | Ace of Aces (Kixx, sides 1 and 2) | `.tzx` | Stock 48K: choose Kempston (`3`), then Practice and Dog-Fight. At `START TAPE`, insert Side 2 with `F7` and press `F5`. The fighter banks and fires. Original 128K resets to BASIC with Instant Load on or off, as in Fuse with traps off. A brief pause in the gap after the BASIC loader lets the same tapes reach flight in 128K. (`Ace Of Aces (Kixx) s1.tzx`, `Ace Of Aces (Kixx) s2.tzx`) |
+| 🟢 | Ace of Aces (US Gold original) | `.tzx` | Stock 48K and original 128K, Instant Load on and off: press `F5` at `STOP THE TAPE`, select Kempston (`3`) and use Fire to choose Practice, then Dog-Fight. Press `F5` at `START TAPE` on the same tape. The fighter banks and fires at enemy aircraft. (`Ace Of Aces (US Gold, OR).tzx`) |
 | 🟢 | Action Biker (Mastertronic original) | `.tzx` | Stock 48K reaches control selection. Press `1` then `0` to enter the street with the rider, score, fuel and sleep displays, matching the snapshot. (`Action Biker (Mastertronic, OR).tzx`) |
 | 🟢 | Ad Astra (Gargoyle original) | `.tzx` | Stock 48K and original 128K, Instant Load On and Off: the tape ends at the title. Space opens Game Options and `8` starts Round 1. Steered left and right and fired through 25 seconds of flight. (`Ad Astra (Gargoyle, OR).tzx`) |
 | 🟢 | Ad Astra (Rebound) | `.tzx` | Stock 48K and original 128K, Instant Load On and Off: the ROM reads the custom-timed BASIC header and the tape reaches the end. Space then `8` starts Round 1. Steering and firing work through 25 seconds of flight. (`Ad Astra (Rebound).tzx`) |
@@ -471,6 +471,31 @@ name the setting does not establish that both settings were tested.
 | 🟠 | Your Sinclair (Issue 54) - Side 2 | `.tzx` | Both models reach the blue Player 1 fire prompt. Enter moves to the next player prompt. Later programmes were not checked. (`Your Sinclair (Issue 54) - Side 2.tzx`) |
 | 🟢 | Zynaps (original, Erbe, Erbe Serie Leyenda, and TAP) | `.tap`, `.tzx` | In 48K, all four copies enter gameplay. The three TZX tapes end cleanly; the TAP automatically stops at the game handoff |
 | 🟢 | Zzoom (Big Box, sides 1 and 2, and TAP) | `.tap`, `.tzx` | In 48K, all four copies complete fast loading and enter gameplay; Side 2 also loads directly without a side swap |
+| 🟠 | The Covenant (original) | `.tzx` | 48K, Instant On: resume at the loading screen to reach the control selection. Flight checked separately on the snapshot. (`The Covenant (orig. release).tzx`) |
+| 🔴 | The Crypt (TAP and original TZX) | `.tap`, `.tzx` | Stock 48K, Instant On and Off: both tapes end at `Still Loading...`. The Z80 snapshot opens the level-code prompt. (`CRYPT.TAP`, `The Crypt (orig. release).tzx`) |
+| 🟢 | The Curse of Sherwood (original) | `.tzx` | 48K, Instant On: choose keyboard with `1` and start with `0`. The first forest screen opens with the sword equipped and three lives. (`The Curse Of Sherwood (orig. release).tzx`) |
+| 🟠 | The Dungeon Master (TAP) | `.tap` | 48K, Instant Off: accepts a character name and asks for a dungeon file. Loading the original TZX's second side from this prompt ends with a BASIC error. (`DUNGEONM.TAP`) |
+| 🟢 | The Dungeon Master (original, sides 1 and 2) | `.tzx` | 48K, Instant On: choose a new character with `N`, enter a name and press Enter for the next dungeon. Insert Side 2 at `START THE TAPE` and play. The novice's status report leads to the choice of taking a hammer. (`The Dungeon Master - orig. release 1 - Side 1.tzx`, `The Dungeon Master - orig. release 1 - Side 2.tzx`) |
+| 🟠 | The Fury (Erbe) | `.tzx` | Original 128K, Instant On: the credits give way to the keyboard and joystick menu. Racing still needs checking. (`The Fury (Erbe).tzx`) |
+| 🟠 | The Fury (Martech original) | `.tzx` | Both filenames contain the same tape data. Stock 48K and original 128K with Instant On reach the control menu. The race start remains unchecked. (`The Fury (Martech, OR) 128k.tzx`, `The Fury (Martech, OR) 48k.tzx`) |
+| ⚪ | Gauntlet: The Deeper Dungeons | `.tzx` | Expansion levels for Gauntlet. The tape contains level data, not a standalone loader. Loading the extra levels from the original game remains untested. (`Gauntlet - The Deeper Dungeons.tzx`) |
+| 🟠 | Gauntlet II (US Gold original, sides 1 and 2) | `.tzx` | 48K, Instant Off: resume at the Side 1 stop. Select both players, then insert Side 2. The first two records stop separately. Playing the next record returns to BASIC. Instant On leaves a magenta screen on Side 1. (`Gauntlet 2 (US Gold, OR) s1.tzx`, `Gauntlet 2 (US Gold, OR) s2.tzx`) |
+| 🟠 | Gauntlet II (Erbe, sides 1 and 2) | `.tzx` | 48K, Instant Off: both players join. Side 2 loads the character data, then returns to BASIC during the level load. Instant On stalls on Side 1. (`Gauntlet II (Erbe) s1.tzx`, `Gauntlet II (Erbe) s2.tzx`) |
+| 🟠 | Gauntlet II (Kixx, sides 1 and 2) | `.tzx` | 48K, Instant Off: the Warrior and Valkyrie join. After the first two Side 2 stops the next load returns to BASIC. Instant On stalls on Side 1. (`Gauntlet II (Kixx) s1.tzx`, `Gauntlet II (Kixx) s2.tzx`) |
+| 🟢 | The Golden Rose | `.tzx` | 48K, Instant On: answer `N` to skip the instructions. The adventure accepts commands and responds to `LOOK`. (`The Golden Rose.tzx`) |
+| 🟠 | Le Survivant (ERE, French) | `.tap` | 48K, Instant On: the controls and high scores appear in French. The first round remains unchecked. (`Le Survivant (ERE, Française).tap`) |
+| 🟠 | The Magic Roundabout | `.tzx` | 48K, Instant On: the loading screen gives way to the House episode with the sugar counter on screen. (`The Magic Roundabout.tzx`) |
+| 🟠 | The Mystery of Arkham Manor (Melbourne House) | `.tzx` | 48K, Instant On: both sides boot independently. Side 1 starts at the station on Monday 23rd. On Side 2 the train leaves the station and the clock advances. Travelling between sides remains unchecked. (`The Mystery Of Arkham Manor (Melbourne House, OR) s1.tzx`, `The Mystery Of Arkham Manor (Melbourne House, OR) s2.tzx`) |
+| 🟢 | The Quest for the Holy Grail (Mastertronic) | `.tzx` | 48K, Instant On: `LOOK` in the blacksmith's forge lists the lamp, picket and spotted key, with an exit to the west. (`The Quest For The Holy Grail (Mastertronic).tzx`) |
+| 🟠 | The Trap Door (Alternative and Piranha original) | `.tzx` | 48K, Instant Off: press `C` for the Learner Berk and Super Berk choices. With Instant On both tapes return to BASIC before the menu. (`The Trap Door (Alternative).tzx`, `The Trap Door (Piranha, OR).tzx`) |
+| 🟠 | X-Out (Kixx and Rainbow Arts original, both sides) | `.tzx` | Original 128K, Instant On: insert Side 2 at the rewind prompt, press Enter and play. At `STOP TAPE`, press Enter, then Fire at the title. Both releases reach the submarine equipment shop. The first dive remains unchecked. (`X-Out (Kixx) s1.tzx`, `X-Out (Kixx) s2.tzx`, `X-Out (Rainbow Arts, OR) s1.tzx`, `X-Out (Rainbow Arts, OR) s2.tzx`) |
+| 🟠 | Xadom (Quicksilva original) | `.tzx` | Original 128K, Instant On: Space clears the stop message. The red figures animate before the main menu offers a new game, help and saved games. (`Xadom (Quicksilva, OR).tzx`) |
+| 🟢 | Xen (Sparklers original) | `.tzx` | Original 128K, Instant On: press `2` for Kempston and `1` to start. Moving and firing brings the ship alongside the first wave of targets. (`Xen (Sparklers, OR).tzx`) |
+| 🟠 | Xybots (Erbe and original, both sides) | `.tzx` | Original 128K, Instant On: choose Kempston for Rocky and keyboard for Ace, confirm with `Y` and press Fire. Rocky moves through the corridors as the map updates. Both second sides were mounted during play; a requested level change remains unchecked. (`Xybots - Side 1 (Erbe).tzx`, `Xybots - Side 2 (Erbe).tzx`, `Xybots - Side A.tzx`, `Xybots - Side B.tzx`) |
+| 🟢 | Xybots (Hit Squad TZX and TAP) | `.tzx`, `.tap` | Original 128K, Instant On: select Kempston with `2`, keyboard with `1`, then confirm with `Y`. Fire starts the game. Rocky moves and shoots in the first maze. (`Xybots (Hit Squad).tzx`, `Xybots.tap`) |
+| 🟠 | Zombie Zombie | `.tzx` | 48K, Instant On: resume at the tape stop. The helicopter and zombies appear in the opening city. Building and combat remain unchecked. (`Zombie Zombie.tzx`) |
+| 🟠 | Zub (MAD original) | `.tzx` | Original 128K, Instant On: reaches the control selector and scrolling instructions. The first platform remains unchecked. (`Zub (MAD, OR).tzx`) |
+| 🟠 | Zzzz (Mastertronic original) | `.tzx` | 48K, Instant On: answer `N` at the saved game prompt. The opening bedroom appears with the message that your eyelids are beginning to fall. (`Zzzz (Mastertronic, OR).tzx`) |
 
 ## Snapshots
 
@@ -488,6 +513,10 @@ name the setting does not establish that both settings were tested.
 | 🟢 | Basil (48K and 128K snapshots) | `.z80` | Both snapshots resume at the start prompt. Enter advances the credits to the first playable room with the inventory panel. (`Basil (128k).z80`, `Basil (48k).z80`) |
 | 🟢 | Batman - The Movie - 128k | `.z80` | Original 128K: select keyboard and start to enter Level 1, Axis Chemical Plant. The player appears in the industrial building with the game HUD. (`Batman - The Movie - 128k.Z80`) |
 | 🟢 | Cosmic Sheriff | `.sna` | The Spanish SNA restores a 48K machine from either starting model. JUGAR opens the same first room as the tape. The crosshair moves in both directions and firing uses ammunition. (`Cosmic Sheriff (Spanish).sna`) |
+| 🟢 | The Covenant | `.sna` | In stock 48K, `S` starts the quest. The ship enters the caves and responds to the flight controls. (`Covenant.sna`) |
+| 🟠 | The Crypt | `.z80` | Stock 48K opens the level-code prompt and accepts text. The first room remains unchecked. (`crypt.z80`) |
+| 🟢 | The Dungeon Master (Editor) | `.sna` | In stock 48K, `C` opens the room-count prompt. The editor also offers inspection, modification and saving. (`Dungeon Master (Editor).sna`) |
+| 🟢 | The Dungeon Master | `.sna` | In stock 48K, decline the character load and enter a name. The quest asks for ten turquoise rings and shows the novice's attributes. (`Dungeon Master.sna`) |
 | 🟠 | Fantastic Voyage | `.sna`, `.tzx` | The snapshot and tape reach keyboard selection and key redefinition in 48K. The first playable scene is unconfirmed. (`fantastic journey.sna`, `Fantastic Voyage (Quicksilva, OR, 1984).tzx`) |
 | 🟢 | The Bard's Tale: Tales of the Unknown | `.z80` | In stock 48K the six-character party starts in the Guild of Adventurers. Press `E` to leave for Skara Brae, then `R` to turn east, matching the tape. (`Bard's Tale Vol.1 - The Tales of the Unknown.z80`) |
 | 🟢 | The Bard's Tale: Party Merger | `.z80` | Stock 48K restores the Party Merger menu. Pressing `C` opens the character menu with six empty slots. (`Bard's Tale - Party Merger.z80`) |
@@ -524,6 +553,7 @@ name the setting does not establish that both settings were tested.
 | 🟢 | Fairlight II (Z80 and two SNA snapshots) | `.z80`, `.sna` | Both title snapshots start play and allow a room transition. The in-game SNA resumes with responsive movement. |
 | 🟢 | Firelord | `.sna` | Restores the selection menu. Keyboard selection and Start lead to responsive movement in the opening woodland area. |
 | 🟢 | Fist II | `.sna` | Restores the player options. Selecting Kempston and Play starts the jungle, where movement and kicks respond. |
+| 🟢 | The Golden Rose | `.z80` | Answer `N` to skip the instructions. The command prompt responds to `LOOK`. (`GOLDEN-R.Z80`) |
 | 🟢 | Gremlins: The Adventure | `.sna` | Restores the bedroom. Entering `GO DOWN` moves to the living room and opens the next command prompt. |
 | 🟢 | Gutz | `.z80` | Restores the title and starts the first cavern. Keyboard movement scrolls the playfield. |
 | 🟠 | Lotus Esprit Turbo Challenge | `.sna` | Restores the title; racing not verified. |
@@ -640,7 +670,9 @@ name the setting does not establish that both settings were tested.
 | 🟢 | Top Cat in Beverly Hills Cats | `.z80` | Stock 48K restores the title. Selecting Kempston and Continue enters the opening room (`Top Cat.z80`) |
 | 🟢 | Top Gun | `.sna` | Stock 48K reaches the cockpit after selecting the players and controls (`topgun.sna`) |
 | 🟢 | Total Eclipse II: The Sphinx Jinx | `.sna` | Select keyboard and press Enter in stock 48K to enter the 3D opening area (`totalec2.sna`) |
+| 🟢 | Transformers | `.sna` | Both snapshots reach play. One opens at the keyboard start prompt; the other resumes with the Mirage status panel and a running timer. (`tformers.sna`, `tranform.sna`) |
 | 🟢 | Trantor | `.sna` | Stock 48K finishes the opening animation and reaches the same menu as the tape. Redefining the keys and selecting Play gives responsive movement and flamethrower combat in the opening stage (`Trantor.sna`) |
+| 🟠 | The Trap Door | `.sna` | Press `C` to choose between Learner Berk and Super Berk. Kitchen play remains unchecked. (`The Trap Door.sna`) |
 | 🟢 | Trashman | `.sna` | Stock 48K matches the tape through all five Montague Road bins and the Pulteney Road briefing (`Trashman.sna`) |
 | 🟢 | WEC Le Mans | `.sna` | Snapshot reaches the control-selection menu and remains stable (`lemans.sna`) |
 | 🟠 | Maria | `.z80` | The display changes during a 608-frame run. Gameplay is unconfirmed. (`Maria (19xx)(-)(128K)[adult].z80`) |
@@ -724,6 +756,9 @@ name the setting does not establish that both settings were tested.
 | 🟢 | Yie Ar Kung-Fu | `.sna` | Stock 48K one-player start reaches the Buchu fight (`yie-ar.sna`) |
 | 🟢 | Yie Ar Kung-Fu II | `.sna` | Stock 48K accepts controller and player selection and reaches the first fight (`yie-ar-2.sna`) |
 | 🟢 | Yogi Bear | `.z80` | Restores to the control selector in stock 48K. Select `3` for Kempston, press Fire for the opening chase and press Fire again during the credits. Verified rightward movement from screen 202 through 201 to 200 and a return to 201. With no directional input Yogi stayed on 202 (`Yogi Bear.z80`) |
+| 🟠 | Zoids | `.z80` | Opens with the Spiderzoid instruments and map. Start-up returns to the input and saved-game menu. (`zoids.z80`) |
+| 🟠 | Zombie Zombie | `.sna` | The high-score screen offers city loading and the demo. Starting play brings up the credits; movement in the city remains unchecked. (`zombie.sna`) |
+| 🟠 | Zub | `.sna` | The scrolling instructions and control selector match the tape. The first platform remains unchecked. (`zub.sna`) |
 
 ## Demos And Music
 
@@ -733,6 +768,7 @@ name the setting does not establish that both settings were tested.
 | 🟢 | [AY 3 Demo (Trash Soft)](https://worldofspectrum.net/item/0007260/) | `.z80` | On original 128K, Space advances from the animated analyzer to the channel display and scroller. `1`–`9` select tunes, Space silences playback, and Spectrum Break + Symbol Shift exits to BASIC. Frame stepping and 1 ms and 8 ms slices produced identical video, timestamped AY writes and unclipped PCM over 18,000 frames covering both screens and all nine tune selections |
 | 🟢 | [AY 3-8910 Demo (John Dalthon)](https://worldofspectrum.net/item/0007259/) | `.z80` | On original 128K, `1`–`9`, `0`, `A` and `B` select different music while the Part Two artwork and scroller stay on screen. Frame stepping and 1 ms and 8 ms slices produced identical video, timestamped AY writes and unclipped PCM over 18,000 unattended frames and 9,000 frames with tune changes |
 | 🟠 | BBC 2 Animation | `.z80` | The display changes during a 608-frame run. A full loop is unverified. (`BBC 2 Animation (19xx)(-).z80`) |
+| 🟢 | The Beatles Mix (CGL) | `.sna` | The 48K snapshot opens the animated CGL title. The logo changes colour during playback. (`the beatles mix (CGL).sna`) |
 | 🟠 | Big Bang (The Lords) | `.z80` | The 128K snapshot restores and the display changes over 608 frames. The ending is unverified. (`Big Bang (19xx)(Lords, The)(128K)(NL)(en)[a].z80`) |
 | 🟢 | [Border Demo (Busy)](https://busy.speccy.cz/tvorba/bordemo.htm) | `.tap` | Normal Load Tape uses the ROM-driven BASIC path in stock 48K. The opening stripes match forced ROM playback pixel for pixel. The moving stripes, shutter, rainbow and paper expansion lead into the technical notes. The ending loops back to the opening screen. From the same startup with equal T-state budgets, frame stepping and 1 ms and 8 ms slices produced identical raster frames and timestamped ULA border writes over 19,565 frames |
 | 🟢 | [Iron Maiden (SSC)](https://worldofspectrum.net/item/0007488/) | `.sna`, `.z80` | `P` opens the silent picture and scroller; `Space` starts the picture sequence with beeper audio. Verified with `ironmaid (SSC).sna` in 48K and the archived `.z80` in original 128K. For each snapshot, frame stepping and 1 ms and 8 ms slices produced identical frames and unclipped PCM |
@@ -746,6 +782,7 @@ name the setting does not establish that both settings were tested.
 | 🔴 | Sonic the Hedgehog 3 Intro | `.z80` | Derby rejects Z80 v3 hardware mode 6 before the first frame. (`Sonic the Hedgehog 3 Intro (1998)(Koutsoudis, Anestis)(128K)(GR)(en).z80`) |
 | 🟢 | [Waiter, Waiter (Coolguys)](https://worldofspectrum.net/item/0007841/) | `.sna` | In stock 48K, the comic stays on screen while the text loops with beeper music. Space pauses and resumes; `0` fast-forwards and `1` reverses. After fast-forwarding to the final lines, the text loops back to the start at normal speed. Frame stepping and 1 ms and 8 ms slices matched pixel for pixel, with identical beeper edge timing and unclipped PCM over 18,000 frames including scroll controls |
 | 🟢 | [Wicked (Cat-Man)](https://worldofspectrum.net/item/0007847/) | `.sna`, `.z80` | In stock 48K, the single ribbon gives way to several animated ribbons after a short beeper passage; the later animation continues silently. `wicked.sna` produced identical raster frames, beeper edge timings and unclipped PCM across frame stepping and 1 ms and 8 ms slices over 18,000 frames. The archived `.z80` matched the visuals and beeper edge count in a 9,000-frame cross-check |
+| 🟢 | The X Files Digi-Slideshow | `.tap` | Original 128K, Instant On: the title gives way to the first monochrome portrait. (`XFILES.TAP`) |
 | 🟢 | [Yazz (Alfa Soft)](https://worldofspectrum.net/item/0007858/) | `.z80` | In stock 48K, sampled beeper music loops under the static title. The demo does not scan the keyboard during playback; testing all 40 matrix keys left the output unchanged. Frame stepping and 1 ms and 8 ms slices produced identical video, beeper edge timing and unclipped PCM over 18,000 frames, with no audio sample-clock drift |
 
 ## Disk Images
@@ -767,6 +804,8 @@ name the setting does not establish that both settings were tested.
 | 🟢 | Driller (original release) | `.dsk` | Boots through the +3 Loader from read-only drive A:. The original manual-word challenge accepts the correct answer; the Amethyst mission starts and responds to movement (`Driller (OR).dsk`) |
 | 🟢 | Firefly | `.dsk` | Boots on +3, passes the music and control screens, and enters combat from the sector map. Ship movement, scrolling, and firing work as on tape; a hit registers on the score. |
 | 🟢 | Football Manager | `.dsk` | Boots through the +3 Loader, accepts manager setup, and reaches animated league match highlights |
+| 🟠 | The Fury (Martech original) | `.dsk` | On the +3, the Loader shows vertical colour bars throughout the test. The control menu seen on tape never appears. (`The Fury (Martech, OR).dsk`) |
+| 🟢 | Gauntlet II | `.dsk` | The +3 loads the character selector. Sinclair Fire (`0` and `5`) joins two players and starts Level 1 with 2,000 health each. (`Gauntlet II.dsk`) |
 | 🟠 | The Guild of Thieves (Sides A and B) | `.dsk` | The +3 Loader boots Side A to In the Boat and the command prompt. Side B alone requests a tape in the ROM loader. Its role in a running Side A session was not confirmed. (`Guild Of Thieves - Side A.dsk`, `Guild Of Thieves - Side B.dsk`) |
 | 🟢 | Garfield | `.dsk` | Loads through the +3 Loader from read-only drive A: and enters gameplay |
 | 🟢 | Gauntlet | `.dsk` | Boots through the +3 Loader from read-only drive A:. Character selection works and the player can move in the opening dungeon |
@@ -778,8 +817,10 @@ name the setting does not establish that both settings were tested.
 | 🟢 | Toobin' (+3) | `.dsk` | Boots through the +3 Loader. Press `0` twice to confirm controls and `Q` to start a single-player river run. Paddling with `Z` and `X` changes player position and score compared with an idle run (`Toobin'.dsk`). |
 | 🟢 | Total Eclipse (Incentive original) | `.dsk` | Boots through the +3 Loader from read-only drive A:. Keyboard selection and Enter start the 3D mission. The separate manual PDF is reference material, not emulator media (`Total Eclipse (Incentive, OR).dsk`) |
 | 🟢 | Umbra (+3) | `.dsk` | Boot from drive A: with the +3 Loader. Space opens the flight display. J starts the hyperspace countdown, followed by arrival at Ishtar and a Kestrel attack. (`umbra-plus3.dsk`) |
+| 🟢 | Xybots | `.dsk` | The +3 boots to control selection. Select Kempston and keyboard, confirm with `Y` and press Fire. Rocky enters the first maze and moves along the corridor. (`Xybots.dsk`) |
 
 ## Replay Images
+| 🟠 | Xybots | `.rzx` | The replay follows Rocky through multiple maze layouts and reaches the continue prompt. Playback was still running at frame 220,000. (`Xybots.rzx`) |
 
 | Status | Title / file | Format | Results and controls |
 | :---: | --- | --- | --- |
