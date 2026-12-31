@@ -119,12 +119,7 @@ namespace Derby.Tape
                 }
 
                 if (TapLoader.LeadingBasicLoadsCodeIntoRomWorkspace(blocks))
-                {
-                    return new TapeLoadPlan(
-                        TapeLoadStrategy.RomBootstrapMounted,
-                        TapeLoadPlanReason.CodeLoadReplacesRomWorkspace,
-                        "BASIC LOAD CODE overwrites live ROM workspace; let the native ROM load it in order.");
-                }
+                    return CreateWorkspaceCodeLoadPlan();
 
                 bool use128kMode = TapLoader.Use128kTapeLoadMode(machine);
                 if (canStartNativeRom && use128kMode && TapLoader.LeadingBasicLoadsCodeInto128RomSwap(blocks))
@@ -299,6 +294,11 @@ namespace Derby.Tape
 
             if (TapLoader.CanBootstrapBasicProgramAndMountRemaining(blocks))
             {
+                // A custom tail does not make the first LOAD safe to simulate.
+                // Even a short CODE record can overwrite the ROM error stack.
+                if (canStartNativeRom && TapLoader.LeadingBasicLoadsCodeIntoRomWorkspace(blocks))
+                    return CreateWorkspaceCodeLoadPlan();
+
                 bool use128kMode = TapLoader.Use128kTapeLoadMode(machine);
                 if (canStartNativeRom && TapLoader.HasHeaderlessStandardDataAfterHeaderedPrefix(blocks) &&
                     blocks.Any(block => block.Kind == TapeBlockKind.StopTape))
@@ -418,6 +418,11 @@ namespace Derby.Tape
             TapeLoadStrategy.RomBootstrapMounted,
             TapeLoadPlanReason.ProtectedMachineCodeHandoffRequiresNativeLoad,
             "The standard CODE loader hands off to a custom signal across recorded silence; preserve the transition with native ROM loading.");
+
+        private static TapeLoadPlan CreateWorkspaceCodeLoadPlan() => new(
+            TapeLoadStrategy.RomBootstrapMounted,
+            TapeLoadPlanReason.CodeLoadReplacesRomWorkspace,
+            "BASIC LOAD CODE overwrites live ROM workspace; let the native ROM load it in order.");
 
         private static TapeLoadPlan CreateRomSwapCodeLoadPlan() => new(
             TapeLoadStrategy.RomBootstrapMounted,

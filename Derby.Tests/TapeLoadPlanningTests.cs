@@ -849,6 +849,30 @@ namespace Derby.Tests
         }
 
         [Theory]
+        [InlineData(0x5C40, TapeLoadPlanReason.CodeLoadReplacesRomWorkspace)]
+        [InlineData(0x8000, TapeLoadPlanReason.BasicBootstrapMounted)]
+        public void MixedTape_FirstCodeLoadUsesHeaderDestinationBeforeCustomRecords(int address, TapeLoadPlanReason expected)
+        {
+            var machine = new SpectrumMachine(Path.Combine(AppContext.BaseDirectory, "ROMs"));
+            byte[] program = BuildBasicProgram(BuildBasicLine(10, Token(239), QuoteQuote(), Token(175)));
+            // The ROM writes the short record before LD-BYTES reports failure.
+            var blocks = TapLoader.ParseBlocks(BuildTap(
+                BuildHeaderBlock(0, "BOOT", (ushort)program.Length, 10, (ushort)program.Length),
+                BuildDataBlock(program),
+                BuildHeaderBlock(3, "STAGE", 1024, (ushort)address, 0),
+                BuildDataBlock(new byte[128]),
+                BuildDataBlock([1, 2, 3, 4], flag: 0x42),
+                BuildDataBlock([5, 6], flag: 0x43))).ToList();
+            blocks.Insert(5, TapeBlock.CreateStopTape());
+
+            TapeLoadPlan plan = TapeLoadPlanner.Create(machine, blocks);
+
+            Assert.Equal(expected, plan.ReasonCode);
+            Assert.Equal(expected == TapeLoadPlanReason.CodeLoadReplacesRomWorkspace
+                ? TapeLoadStrategy.RomBootstrapMounted : TapeLoadStrategy.BootstrapHybrid, plan.Strategy);
+        }
+
+        [Theory]
         [InlineData(SpectrumMachineModel.Spectrum48K, 0x4000, 0x1C01, true)]
         [InlineData(SpectrumMachineModel.Spectrum128K, 0x4000, 0x1C01, true)]
         [InlineData(SpectrumMachineModel.Spectrum48K, 0x4000, 0x1C00, false)]
