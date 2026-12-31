@@ -371,10 +371,47 @@ namespace Derby.Tape
                     "Tape begins with a standard BASIC loader and requires mounted continuation.");
             }
 
+            if (canStartNativeRom && StartsWithTimedBasicPair(blocks))
+                return new TapeLoadPlan(
+                    TapeLoadStrategy.RomBootstrapMounted,
+                    TapeLoadPlanReason.NonStandardTimingBasicHeader,
+                    "The BASIC header uses custom timings. Let the ROM read the recorded pulses.");
+
             return new TapeLoadPlan(
                 TapeLoadStrategy.MountedRealtime,
                 TapeLoadPlanReason.NoSafeAccelerationPath,
                 "Tape does not have a safe fake-load bootstrap path.");
+        }
+
+        private static bool StartsWithTimedBasicPair(IReadOnlyList<TapeBlock> blocks)
+        {
+            int i = 0;
+            while (i < blocks.Count && blocks[i].Kind == TapeBlockKind.Metadata)
+                i++;
+
+            // Recognise the file framing, not its speed. Never make the signal
+            // trap-eligible or discard anything preceding a protected loader.
+            if (i + 1 >= blocks.Count || blocks[i].CanUseRomLoadTrap ||
+                blocks[i].StreamData is not { Length: 19 } header ||
+                header[0] != 0 || header[1] != 0 ||
+                blocks[i + 1].StreamData is not { Length: >= 2 } data ||
+                data[0] != 0xFF || data.Length != 2 + header[12] + (header[13] << 8))
+                return false;
+
+            return IsFramedRecord(blocks[i], header) && IsFramedRecord(blocks[i + 1], data);
+
+            static bool IsFramedRecord(TapeBlock block, byte[] bytes)
+            {
+                if (block.Kind != TapeBlockKind.Data || block.UsedBitsInLastByte != 8 ||
+                    block.PilotPulseCount == 0 || block.PilotPulseLength == 0 ||
+                    block.SyncFirstPulseLength == 0 || block.SyncSecondPulseLength == 0)
+                    return false;
+
+                byte checksum = 0;
+                foreach (byte value in bytes)
+                    checksum ^= value;
+                return checksum == 0;
+            }
         }
 
         private static TapeLoadPlan PlanNativeProtectedCodeHandoff() => new(

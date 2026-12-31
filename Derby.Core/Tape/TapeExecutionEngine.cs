@@ -56,7 +56,8 @@ namespace Derby.Tape
                     }
 
                     bool requiresNativeRomLoader =
-                        plan.ReasonCode is TapeLoadPlanReason.InconsistentStandardBasicPair or
+                        plan.ReasonCode is TapeLoadPlanReason.NonStandardTimingBasicHeader or
+                            TapeLoadPlanReason.InconsistentStandardBasicPair or
                             TapeLoadPlanReason.NonCanonicalBasicProgram or
                             TapeLoadPlanReason.BasicChannelBootstrapRequires48Basic or
                             TapeLoadPlanReason.BasicRomSwapOverwriteRequires48Basic or
