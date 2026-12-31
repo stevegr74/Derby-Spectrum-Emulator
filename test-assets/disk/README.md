@@ -88,6 +88,24 @@ reports a missing sector without transferring data. Generated fixtures
 check both data marks, the wrap and result phases, and Quick State restore
 partway through the wrapped read.
 
+## Drive Selection and Read Track
+
+On the +3, units 0 and 2 select the internal drive. Units 1 and 3 select
+the external drive, which is not mounted in Derby. The controller still
+reports the requested unit in ST0. For Read Data, EOT is an ID to match:
+a request starting at C3 with EOT C1 reads C3 before reporting missing C4.
+Read Track instead begins at index and counts physical sectors. On the
+two-sector fixture, a count of two transfers C3 then C1, even though the
+second ID does not match the expected C4.
+
+For a software comparison, boot the same Batman: The Movie disk in Derby
+and Fuse 1.10.1 with matching +3 ROMs. The first custom Read Data command
+selects unit 2 and transfers 4,096 bytes. The loader then reads deleted
+sectors starting above EOT. After seeking physical cylinder 20, the first
+Read Track command (`42 00 08 00 01 02 09 2A FF`) transfers 4,608 bytes
+and returns `00 00 00 08 00 0A 02` in both emulators. This checks the
+transfer size and result bytes, not rotational timing or physical hardware.
+
 ## Reproduce
 
 Run Derby's port-level vectors:

@@ -744,7 +744,7 @@ name the setting does not establish that both settings were tested.
 | Status | Title / release | Format | Verified checkpoint and notes |
 | :---: | --- | --- | --- |
 | 🟢 | After the War (English) | `.dsk` | The +3 Loader boots the two-part selector. Choose `1` for Part I and `1` again at the English menu to start the opening street fight. (`After The War (English).dsk`) |
-| 🔴 | Batman - The Movie | `.dsk` | The +3 Loader starts reading, shows a red border and returns to the ROM menu on repeated boots. No playable level confirmed. Disk integrity not established. (`Batman - The Movie.dsk`) |
+| 🟢 | Batman - The Movie | `.dsk` | +3 Loader: press 1 for keyboard, then 1 to start. Verified movement and jumping in Level 1, Axis Chemical Plant, using the original disk image. (`Batman - The Movie.dsk`) |
 | 🟠 | Cyberball (orig. release) | `.dsk` | The +3 Loader reaches the control selector. Choosing keyboard opens the key-definition prompts. Match play is unverified. (`Cyberball (orig. release).dsk`) |
 | 🟠 | The Bard's Tale (Sides A and B) | `.dsk` | In the +3 Loader, Side A opens the Guild of Adventurers with its party and Side B opens Party Merger. Both boot independently; a party transfer was not tested. (`The Bard's Tale - Side A.dsk`, `The Bard's Tale - Side B.dsk`) |
 | 🟢 | Captain Blood (Exxos) | `.dsk` | Loads through the +3 Loader from read-only drive A: and enters gameplay |
