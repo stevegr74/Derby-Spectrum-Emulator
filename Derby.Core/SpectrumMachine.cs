@@ -1443,6 +1443,20 @@ namespace Derby
             return PeekMemory(caller) is 0x30 or 0x38 or 0xD2 or 0xDA;
         }
 
+        private bool IsExecutingBasicProgram()
+        {
+            if (!SupportsRomTapeAcceleration || cpu.Regs.PC >= 0x4000 ||
+                (MachineModel != SpectrumMachineModel.Spectrum48K && CurrentRomBank != 1) ||
+                IsPlusDOverlay(cpu.Regs.PC))
+                return false;
+
+            int Word(ushort address) => PeekMemory(address) | (PeekMemory((ushort)(address + 1)) << 8);
+            int program = Word(SpectrumRomWorkspace.ProgAddress);
+            int cursor = Word(SpectrumRomWorkspace.ChAddAddress);
+            return program >= SpectrumRomWorkspace.BasicProgramStart &&
+                program <= cursor && cursor < Word(SpectrumRomWorkspace.VarsAddress);
+        }
+
         private void UpdateAutomaticTapeStopAtFrameBoundary()
         {
             MountedTape? activeTape = mountedTape;
@@ -1454,7 +1468,8 @@ namespace Derby
                 HasPendingMountedLoadUsrContinuation,
                 cpu.TStates,
                 TapeLoaderActivityReadsPerFrame,
-                TapeLoaderHandoffFramesBeforeStop);
+                TapeLoaderHandoffFramesBeforeStop,
+                activeTape?.IsHeaderPilotAfterBasicProgram == true && IsExecutingBasicProgram());
             if (stopped && activeTape != null)
             {
                 bool protectedSynchronizationHold = tapeActivity.AwaitingProtectedLoaderRead;

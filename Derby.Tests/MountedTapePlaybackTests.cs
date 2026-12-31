@@ -9,6 +9,40 @@ namespace Derby.Tests
 {
     public partial class TapLoaderTests
     {
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public void BasicComputationLongerThanNextPilotKeepsHeaderForRomLoad(bool traps)
+        {
+            // FOR i=1 TO 900: NEXT i: LOAD "" CODE
+            byte[] program = BuildBasicProgram(
+                BuildBasicLine(10, Token(0xEB), Ascii("i=1"), NumberMarker(1), Token(0xCC),
+                    Ascii("900"), NumberMarker(900), Colon(), Token(0xF3), Ascii("i"),
+                    Colon(), Token(0xEF), QuoteQuote(), Token(0xAF)));
+            var blocks = TapLoader.ParseBlocks(BuildTap(
+                BuildHeaderBlock(0, "SETUP", (ushort)program.Length, 10, (ushort)program.Length),
+                BuildDataBlock(program),
+                BuildHeaderBlock(3, "PAYLOAD", 3, 0x9000, 0),
+                BuildDataBlock([0x5A, 0x23, 0xB7])));
+            var machine = new SpectrumMachine(SpectrumRomSet.Bundled48K(Path.Combine(AppContext.BaseDirectory, "ROMs")));
+            TapLoader.StartNativeRomTapeLoader(machine, "stages.tap", blocks, 1, 1, true,
+                use48Basic: true, allowRomLoadTraps: traps);
+
+            bool cued = false;
+            for (int i = 0; i < 3500 && machine.TapeTransportState != TapeTransportState.Ended; i++)
+            {
+                machine.ExecuteFrame();
+                cued |= machine.TapeTransportState == TapeTransportState.Stopped;
+            }
+
+            // Traps can consume both records before the pilot starts.
+            if (!traps)
+                Assert.True(cued);
+            Assert.Equal(TapeTransportState.Ended, machine.TapeTransportState);
+            Assert.Equal(0x5A, machine.PeekMemory(0x9000));
+            Assert.Equal(0xB7, machine.PeekMemory(0x9002));
+        }
+
         [Fact]
         public void MountTap_Exposes_Changing_Ear_Bit_On_Port_Fe()
         {

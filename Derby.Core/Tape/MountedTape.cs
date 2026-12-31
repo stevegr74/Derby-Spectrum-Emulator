@@ -227,6 +227,28 @@ namespace Derby.Tape
             completedRomLoadableBlockIndex >= 0 &&
             nextBlockIndex == earPlaybackBlockIndex &&
             IsStreamingRomLoadableStandardData;
+
+        internal bool IsHeaderPilotAfterBasicProgram
+        {
+            get
+            {
+                int index = earPlaybackBlockIndex;
+                // Leave normal inter-record processing alone. Only cue a header
+                // once half the pilot has passed without a new LOAD.
+                if (earPlaybackState != EarPlaybackState.Pilot || index < 2 ||
+                    earPilotPulsesRemaining > blocks[index].PilotPulseCount / 2 ||
+                    nextBlockIndex != index || state != TapeState.ExpectHeader ||
+                    !IsHeaderBlock(blocks[index]) || !IsHeaderBlock(blocks[index - 2]))
+                    return false;
+
+                TapeBlock data = blocks[index - 1];
+                TapHeaderInfo header = TapLoader.ParseHeaderInfo(blocks[index - 2]);
+                return header.Type == 0 && header.AutoStartLine < 32768 &&
+                    data.CanUseRomLoadTrap && data.Flag == DataFlag &&
+                    data.Payload?.Length == header.DataLength;
+            }
+        }
+
         internal bool IsAtUnclaimedRomRecord
         {
             get
