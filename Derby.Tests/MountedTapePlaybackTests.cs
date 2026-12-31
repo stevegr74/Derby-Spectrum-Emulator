@@ -729,6 +729,44 @@ namespace Derby.Tests
         }
 
         [Fact]
+        public void MountedTape_RomTrapDoesNotReplayCompletedStreamDuringTrailingPause()
+        {
+            string tempFolder = CreateTempRoms();
+            try
+            {
+                var machine = new SpectrumMachine(tempFolder);
+                var tape = new MountedTape("sequential-streams",
+                    new TapeBlock[]
+                    {
+                        TapeBlock.CreateByteStreamData(new byte[] { 0, 0x11, 0x11 }, 855, 1710, 8, 20),
+                        TapeBlock.CreateByteStreamData(new byte[] { 0, 0x22, 0x22 }, 855, 1710, 8, 20)
+                    }, initialBlockIndex: 0, skipCustomHeaderForEarPlayback: false);
+                machine.MountTape(tape);
+                _ = machine.DebugReadPort(0x00FE);
+                machine.Cpu.AddTStates(60000);
+                _ = machine.DebugReadPort(0x00FE);
+                Assert.Equal("Pause", GetPrivateField(tape, "earPlaybackState").ToString());
+                Assert.Equal(1, GetPrivateField(tape, "nextBlockIndex"));
+
+                machine.Cpu.Regs.PC = 0x056B;
+                machine.Cpu.Regs.SP = 0x9000;
+                machine.PokeMemory(0x9000, 0x3F);
+                machine.PokeMemory(0x9001, 0x05);
+                machine.Cpu.Regs.IX = 0x8000;
+                machine.Cpu.Regs.DE = 1;
+                machine.Cpu.Regs.A = 0;
+                machine.Cpu.Regs.F = 1;
+                Assert.False(tape.TryHandleRomLoadTrap(machine, machine.Cpu));
+                Assert.Equal(0, machine.PeekMemory(0x8000));
+                Assert.Equal(1, GetPrivateField(tape, "nextBlockIndex"));
+            }
+            finally
+            {
+                Directory.Delete(tempFolder, true);
+            }
+        }
+
+        [Fact]
         public void MountedTape_RomByteStreamTrap_CanConsume_RawByteStreamChunks()
         {
             string tempFolder = CreateTempRoms();
