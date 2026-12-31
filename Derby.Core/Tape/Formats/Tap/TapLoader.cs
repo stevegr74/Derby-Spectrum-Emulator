@@ -488,7 +488,7 @@ namespace Derby.Tape
             return TapeLoadPlanner.Create(machine, blocks);
         }
 
-        internal static bool HasTwoStageBasicPrefixBeforeElectricallyDecodedProtectedStream(
+        internal static bool HasTwoStageBasicPrefixBeforeProtectedStream(
             IReadOnlyList<TapeBlock> blocks,
             out bool chainsFromAutorunToLineZero)
         {
@@ -526,6 +526,14 @@ namespace Derby.Tape
 
             if (programCount != 2)
                 return false;
+
+            // A custom loader can use standard pulses. An in-program USR entry
+            // can depend on the ROM's LOAD registers and stack before it reads
+            // the first unpaired record with a non-ROM flag.
+            if (chainsFromAutorunToLineZero && index < blocks.Count &&
+                blocks[index].Kind == TapeBlockKind.Data && blocks[index].Flag != DataFlag &&
+                !IsStandardHeaderBlock(blocks[index]) && LineZeroContinuationCallsFixedBasicWorkspace(blocks))
+                return true;
 
             for (; index < blocks.Count; index++)
             {

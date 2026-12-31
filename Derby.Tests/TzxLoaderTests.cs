@@ -483,6 +483,32 @@ namespace Derby.Tests
         }
 
         [Theory]
+        [InlineData(0x00, 0x5CD0, true)]
+        [InlineData(0x42, 0x5CD0, true)]
+        [InlineData(0xFF, 0x5CD0, false)]
+        [InlineData(0x42, 0x8000, false)]
+        public void LineZeroContinuation_StandardPulsesCanStillNeedLiveRomState(byte flag, ushort target, bool native)
+        {
+            byte[] bootstrap = BuildBasicProgram(BuildBasicLine(10, Token(239), Ascii("\"\"")));
+            byte[] continuation = BuildBasicProgram(BuildBasicLine(0,
+                Token(249), Token(192), Ascii(target.ToString(System.Globalization.CultureInfo.InvariantCulture)), NumberMarker(target)));
+            byte[] tzx = BuildTzx(
+                BuildStandardSpeedDataBlock(BuildSpectrumHeaderBlock(0, "BOOT", (ushort)bootstrap.Length, 10, (ushort)bootstrap.Length), pauseMs: 1000),
+                BuildStandardSpeedDataBlock(BuildSpectrumDataBlock(bootstrap), pauseMs: 1000),
+                BuildStandardSpeedDataBlock(BuildSpectrumHeaderBlock(0, "NEXT", (ushort)continuation.Length, 0, (ushort)continuation.Length), pauseMs: 1000),
+                BuildStandardSpeedDataBlock(BuildSpectrumDataBlock(continuation), pauseMs: 1000),
+                BuildStandardSpeedDataBlock(BuildSpectrumStream(flag, new byte[32]), pauseMs: 1000));
+
+            var machine = new SpectrumMachine(Path.Combine(AppContext.BaseDirectory, "ROMs"));
+            var blocks = Tape.TzxLoader.ParseBlocks(tzx);
+            var plan = Tape.TapeLoadPlanner.Create(machine, blocks);
+
+            Assert.Equal(native, plan.ReasonCode == Tape.TapeLoadPlanReason.LineZeroContinuationRequiresNativeLoad);
+            if (native)
+                Assert.False(Tape.TapeExecutionEngine.CanInstantLoadNativeTape(plan.ReasonCode, blocks));
+        }
+
+        [Theory]
         [InlineData(23755, true)]
         [InlineData(32768, false)]
         public void LineZeroContinuation_RecognizesAbsoluteCallsIntoItsOwnProgram(ushort target, bool expected)

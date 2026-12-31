@@ -193,7 +193,7 @@ namespace Derby.Tape
             if (canStartNativeRom && TapLoader.LeadingBasicLoadsCodeInto128RomSwap(blocks))
                 return CreateRomSwapCodeLoadPlan();
 
-            if (TapLoader.HasTwoStageBasicPrefixBeforeElectricallyDecodedProtectedStream(
+            if (TapLoader.HasTwoStageBasicPrefixBeforeProtectedStream(
                     blocks, out bool chainsFromAutorunToLineZero))
             {
                 if (canStartNativeRom && chainsFromAutorunToLineZero)
