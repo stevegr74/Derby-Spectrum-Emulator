@@ -1033,12 +1033,14 @@ namespace Derby
 
         private bool HandleBeforeInstruction(Z80Cpu z80)
         {
-            if (interruptPulseEndTStates.HasValue &&
-                z80.InterruptPending &&
-                z80.TStates >= interruptPulseEndTStates.Value)
+            // Acknowledging INT clears the CPU's pending flag, not the ULA's
+            // level. EI can expose the same pulse again before its original end.
+            if (interruptPulseEndTStates is ulong end)
             {
-                z80.InterruptPending = false;
-                interruptPulseEndTStates = null;
+                bool active = z80.TStates < end;
+                z80.InterruptPending = active;
+                if (!active)
+                    interruptPulseEndTStates = null;
             }
 
             if (focusedTraceStopPc.HasValue && z80.Regs.PC == focusedTraceStopPc.Value)
