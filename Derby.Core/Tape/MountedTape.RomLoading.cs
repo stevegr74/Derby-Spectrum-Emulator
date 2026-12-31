@@ -182,7 +182,7 @@ namespace Derby.Tape
                     return false;
                 }
 
-                bool appliedStructuredBasicProgramSideEffects = false;
+                TapHeaderInfo? loadedBasicHeader = null;
                 if ((flagMatches && lengthMatches) || canUseEarlySyncTrap)
                 {
                     success = true;
@@ -200,7 +200,7 @@ namespace Derby.Tape
                             pendingHeaderInfo.Type == 0 &&
                             ShouldApplyStructuredBasicProgramLoadSideEffects(callerReturnAddress))
                         {
-                            appliedStructuredBasicProgramSideEffects = true;
+                            loadedBasicHeader = pendingHeaderInfo;
                             RelocateActiveStackIfLoadWouldOverlap(
                                 machine, cpu, 23755, (ushort)block.Payload!.Length, machineCodeCaller: false);
                             TapLoader.LoadBasicProgram(machine, pendingHeaderInfo, block.Payload!, preserveInterpreterWorkspace: true);
@@ -212,26 +212,33 @@ namespace Derby.Tape
                                 TapLoader.LoadBasicProgram(machine, pendingHeaderInfo, block.Payload!, preserveInterpreterWorkspace: false);
                             }
 
+                            // An autorun can issue another LOAD immediately. Its header follows
+                            // this BASIC record, not the data still being serviced by the trap.
+                            FinishRecord();
+                            ushort trapPc = cpu.Regs.PC;
                             bool executedLoadedProgram = TapLoader.TryExecuteLoadedMountedBasicProgram(
                                 machine,
-                                pendingHeaderInfo.ProgramLength,
+                                loadedBasicHeader.ProgramLength,
                                 (ushort)block.Payload!.Length,
-                                pendingHeaderInfo.AutoStartLine);
+                                loadedBasicHeader.AutoStartLine);
+                            // USR installs its own return stack. Do not pop it as a ROM tape return.
+                            if (executedLoadedProgram && cpu.Regs.PC != trapPc)
+                                return true;
                             if (!executedLoadedProgram &&
                                 !machine.HasPendingMountedLoadUsrContinuation &&
-                                pendingHeaderInfo.AutoStartLine < 32768 &&
+                                loadedBasicHeader.AutoStartLine < 32768 &&
                                 TapLoader.CanStartRomDrivenMountedBasicAutoStart(machine))
                             {
                                 TapLoader.LoadBasicProgram(
                                     machine,
-                                    pendingHeaderInfo,
+                                    loadedBasicHeader,
                                     block.Payload!,
                                     preserveInterpreterWorkspace: false);
-                                romDrivenBasicAutoStartLine = pendingHeaderInfo.AutoStartLine;
+                                romDrivenBasicAutoStartLine = loadedBasicHeader.AutoStartLine;
                             }
 
                             machine.Trace?.Invoke(
-                                $"[RomTrap] BASIC side-effects applied file={pendingHeaderInfo.FileName} pending={(machine.HasPendingMountedLoadUsrContinuation ? 1 : 0)} pc=0x{machine.Cpu.Regs.PC:X4}");
+                                $"[RomTrap] BASIC side-effects applied file={loadedBasicHeader.FileName} pending={(machine.HasPendingMountedLoadUsrContinuation ? 1 : 0)} pc=0x{machine.Cpu.Regs.PC:X4}");
                         }
                         else
                         {
@@ -259,10 +266,16 @@ namespace Derby.Tape
                     }
                 }
 
-                AdvanceBlockState(block);
-                if (completedRomLoadableBlockIndex == consumedBlockIndex)
-                    completedRomLoadableBlockIndex = -1;
-                SyncEarPlaybackToNextBlock(block.PauseAfterBlockMs);
+                if (loadedBasicHeader == null)
+                    FinishRecord();
+
+                void FinishRecord()
+                {
+                    AdvanceBlockState(block);
+                    if (completedRomLoadableBlockIndex == consumedBlockIndex)
+                        completedRomLoadableBlockIndex = -1;
+                    SyncEarPlaybackToNextBlock(block.PauseAfterBlockMs);
+                }
 
                 if (romDrivenBasicAutoStartLine.HasValue)
                 {
@@ -272,17 +285,13 @@ namespace Derby.Tape
                     return true;
                 }
 
-                if (appliedStructuredBasicProgramSideEffects)
+                if (loadedBasicHeader != null)
                 {
-                    ushort loadedProgramLength = pendingHeaderInfo != null && block.Payload != null
-                        ? (ushort)Math.Min(pendingHeaderInfo.ProgramLength, block.Payload.Length)
+                    ushort loadedProgramLength = block.Payload != null
+                        ? (ushort)Math.Min(loadedBasicHeader.ProgramLength, block.Payload.Length)
                         : (ushort)0;
                     bool requiresRomDrivenMountedProgram =
-                        pendingHeaderInfo != null &&
-                        TapLoader.RequiresRomDrivenStructuredMountedProgram(
-                            machine,
-                            pendingHeaderInfo,
-                            loadedProgramLength);
+                        TapLoader.RequiresRomDrivenStructuredMountedProgram(machine, loadedBasicHeader, loadedProgramLength);
                     trapReturnAddress = (machine.HasPendingMountedLoadUsrContinuation || requiresRomDrivenMountedProgram)
                         ? GetRomTrapReturnAddress(
                             machine,

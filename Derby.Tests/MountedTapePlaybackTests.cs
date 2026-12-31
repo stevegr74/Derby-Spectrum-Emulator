@@ -1586,6 +1586,60 @@ namespace Derby.Tests
             }
         }
 
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public void MountedTap_BasicAutorun_LoadsNextCodeRecordAndEntersUsr(bool tracing)
+        {
+            string tempFolder = CreateTempRoms();
+            try
+            {
+                byte[] program = BuildBasicProgram(
+                    BuildBasicLine(10, Token(253), Ascii("32767"), NumberMarker(32767), Colon(),
+                        Token(239), Ascii("\"\""), Token(175), Colon(),
+                        Token(249), Token(192), Ascii("36864"), NumberMarker(36864)));
+                byte[] code = [0x3E, 0x51, 0x32, 0x00, 0xA0, 0x18, 0xFE];
+                string path = Path.Combine(tempFolder, "stages.tap");
+                File.WriteAllBytes(path, BuildTap(
+                    BuildHeaderBlock(0, "STAGE", (ushort)program.Length, 10, (ushort)program.Length),
+                    BuildDataBlock(program),
+                    BuildHeaderBlock(3, "CODE", (ushort)code.Length, 0x9000, 0),
+                    BuildDataBlock(code),
+                    BuildHeaderBlock(3, "NEXT", 1, 0xA001, 0),
+                    BuildDataBlock([0x99])));
+                var machine = new SpectrumMachine(tempFolder);
+                if (tracing)
+                    machine.Trace = _ => { };
+                TapLoader.Mount(machine, path);
+                void Load(byte flag, ushort length, ushort destination)
+                {
+                    machine.PokeMemory(0xF000, 0x3F);
+                    machine.PokeMemory(0xF001, 0x05);
+                    machine.Cpu.Regs.PC = 0x056B;
+                    machine.Cpu.Regs.SP = 0xF000;
+                    machine.Cpu.Regs.IX = destination;
+                    machine.Cpu.Regs.DE = length;
+                    machine.Cpu.Regs.A = flag;
+                    machine.Cpu.Regs.F = 1;
+                    Assert.True(machine.TryServiceTapeTrap());
+                }
+
+                Load(0, 17, 0x8000);
+                Load(0xFF, (ushort)program.Length, 23755);
+                Assert.Equal(0x9000, machine.Cpu.Regs.PC);
+                Assert.Equal(machine.RomProfile.UsrReturnAddress, ReadWord(machine, machine.Cpu.Regs.SP));
+                Assert.Equal(code, Enumerable.Range(0, code.Length).Select(i => machine.PeekMemory((ushort)(0x9000 + i))).ToArray());
+                machine.ExecuteTimeSlice(30);
+                Assert.Equal(0x51, machine.PeekMemory(0xA000));
+                Assert.True(machine.TryConsumeBootstrapTapeLoad().Success);
+                Assert.Equal(0x99, machine.PeekMemory(0xA001));
+            }
+            finally
+            {
+                Directory.Delete(tempFolder, true);
+            }
+        }
+
         [Fact]
         public void MountedTap_RomTrap_Loads_BasicProgram_Data_With_BasicSideEffects()
         {
