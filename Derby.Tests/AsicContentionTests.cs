@@ -137,6 +137,39 @@ public sealed class AsicContentionTests
         Assert.Equal((byte)0x90, machine.PeekMemory(0x9FFF));
     }
 
+    [Theory]
+    [InlineData(false, true)]
+    [InlineData(false, false)]
+    [InlineData(true, true)]
+    [InlineData(true, false)]
+    public void FrameInterrupt_CanRetriggerOnlyWhileTheOriginalPulseIsActive(bool plus3, bool beforeEnd)
+    {
+        SpectrumMachine machine = CreateMachine(plus3);
+        var cpu = machine.Cpu;
+        cpu.Regs.PC = 0x9000;
+        cpu.Regs.SP = 0xA000;
+        cpu.Regs.I = 0x80;
+        cpu.Regs.F = 0; // Carry clear: RET C is not taken.
+        cpu.RestoreInterruptState(iff1: true, iff2: true, interruptMode: 2);
+        machine.PokeMemory(0x80FF, 0x00);
+        machine.PokeMemory(0x8100, 0x88);
+        machine.PokeMemory(0x8800, 0x0C); // INC C (4T, preserves carry)
+        machine.PokeMemory(0x8801, 0xFB); // EI (4T)
+        machine.PokeMemory(0x8802, beforeEnd ? (byte)0x00 : (byte)0xD8); // NOP (4T) or RET C (5T)
+        machine.PokeMemory(0x8803, 0x00);
+
+        machine.ExecuteTimeSlice(19); // First IM 2 acknowledge and vector fetch.
+        Assert.Equal((ushort)0x8800, cpu.Regs.PC);
+        machine.ExecuteTimeSlice(12);
+        Assert.Equal(beforeEnd ? 31UL : 32UL, cpu.TStates);
+        Assert.Equal((ushort)0x8803, cpu.Regs.PC);
+        Assert.True(cpu.IFF1);
+
+        machine.ExecuteTimeSlice(1);
+        Assert.Equal(beforeEnd ? (ushort)0x8800 : (ushort)0x8804, cpu.Regs.PC);
+        Assert.Equal(beforeEnd ? (ushort)0x9FFC : (ushort)0x9FFE, cpu.Regs.SP);
+    }
+
     private static SpectrumMachine CreateMachine(bool plus3)
     {
         string romFolder = Path.Combine(AppContext.BaseDirectory, "ROMs");

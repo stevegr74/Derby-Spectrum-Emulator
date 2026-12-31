@@ -147,12 +147,19 @@ On these models the nominal 32-T-state interrupt pulse ends relative to its
 scheduled frame edge, not when the first CPU instruction boundary is reached.
 The regression crosses that edge with a NOP and checks acceptance at phase 31
 and expiry at phase 32; a HALT regression checks wake-up and the return PC.
+Acknowledging an interrupt does not end the frame pulse. The IM 2 regression
+re-enables interrupts inside the handler and verifies that the same pulse can
+be accepted again at phase 31 but not at phase 32.
+
 Woodmass's [INT Tester](https://github.com/redcode/ZXSpectrum/wiki/INT-Tester)
-still displays 31 on both Derby models, versus the [published real-machine
-reports of 32](https://worldofspectrum.org/forums/discussion/comment/67163/).
-The hardware pulse reports and that guest program's count are not assumed to
-be interchangeable. This difference remains open; no pulse-width adjustment
-was made to force a match.
+now displays 32 on both +2A and +3, matching the [published real-machine
+reports](https://worldofspectrum.org/forums/discussion/comment/67163/).
+The earlier result of 31 was caused by clearing the request on first acceptance.
+The nominal pulse width is unchanged. This is a software result, not a physical
+pulse measurement. Reproduce with the 2005-03-05 TZX (SHA-256
+`57ab4e022ceb6a6df20fd8fa282258fdb778ada3fa9a222e2d6415cbadd73b37`)
+in the manual harness with `model=+2a frames=2200` and `model=+3 frames=2200`,
+using the default native Loader without acceleration.
 
 ## Overscan Machine Detection
 
