@@ -101,9 +101,9 @@ name the setting does not establish that both settings were tested.
 | 🟠 | Cosmic Cruiser (orig. release) | `.tzx`, `.z80` | The tape and Z80 snapshot show the ship and status display and advance to the control selection screen in 48K. A rescue is not yet confirmed. (`Cosmic Cruiser (orig. release).tzx`, `cosmiccr.z80`) |
 | 🟢 | Cosmic Sheriff (orig. release, Spanish) | `.tzx` | Stock 48K and original 128K, Instant Load On and Off: the tape ends at the Spanish menu. Press 1 (JUGAR) to enter FASE 1. P and O move the crosshair right and left, Q aims up and Space fires. Ammunition falls from 99 to 96 and play continues, as in the snapshot. (`Cosmic Sheriff (orig. release, Spanish).tzx`) |
 | 🟠 | Crystal Castles (orig. release) | `.sna`, `.tzx` | The tape and snapshot show the keyboard, Kempston, Sinclair and cursor choices. A playable maze has not been confirmed. (`Crystal Castles (orig. release).tzx`, `crystal.sna`) |
-| 🟠 | Cyberball (Hit Squad) | `.tzx` | Both models reach Player One control selection. Choosing keyboard advances to the key prompts. A match was not confirmed. (`Cyberball (Hit Squad).tzx`) |
-| 🟠 | Cyberball (orig. release) | `.tzx` | Stock 48K shows the loading artwork but no confirmed match. Original 128K returns to BASIC. Compare with the budget tape and +3 disk. (`Cyberball (orig. release).tzx`) |
-| 🟢 | Cyclone (Vortex, OR) | `.sna`, `.tzx` | Stock 48K: 2 selects keyboard and 6 starts the game. The map gives way to the helicopter and instrument panel; flight input changes the view. (`Cyclone (Vortex, OR).tzx`, `Cyclone.sna`) |
+| 🟢 | Cyberball (Hit Squad) | `.tzx` | Original 128K, Instant Load On and Off: selected keyboard, defined QAOP and Space, started a match and played through kick-off. The clock runs from 3:00 to 2:50. This loader needs banked RAM; stock 48K returns to BASIC. (`Cyberball (Hit Squad).tzx`) |
+| 🟢 | Cyberball (orig. release) | `.tzx` | Original 128K, Instant Load On and Off: selected keyboard, defined QAOP and Space, started a match and played through kick-off. The clock runs from 3:00 to 2:50. This loader needs banked RAM; stock 48K returns to BASIC. (`Cyberball (orig. release).tzx`) |
+| 🟢 | Cyclone (Vortex, OR) | `.tzx` | Stock 48K: 2 selects keyboard and 6 starts the game. The map gives way to the helicopter and instrument panel; flight input changes the view. (`Cyclone (Vortex, OR).tzx`) |
 | 🟠 | The Boggit (CRL, sides 1 and 2) | `.tzx` | Both sides reach the illustrated title and stop at a recorded marker in stock 48K. The continuation and saved-position handoff remain unverified (`The Boggit - Side 1.tzx`, `The Boggit - Side 2.tzx`) |
 | 🟢 | Bomb Jack (Encore and Elite) | `.tzx` | Both tapes end in stock 48K. One-player start reaches the first bomb-collection stage with the pyramid backdrop (`Bomb Jack (Encore).tzx`, `Bomb Jack.tzx`) |
 | 🟢 | Bomb Jack II (Encore) | `.tzx` | Stock 48K reaches tape end and starts the first playable platform screen in one-player mode (`Bomb Jack 2 (Encore).tzx`) |
@@ -441,6 +441,7 @@ name the setting does not establish that both settings were tested.
 | 🟠 | The Untouchables (Ocean original, Side 2) | `.tzx` | Stock 48K reads the side to tape end in isolation. The live change from the warehouse to a later stage was not verified. (`The Untouchables (Ocean, OR) s2.tzx`) |
 | 🟢 | The Young Ones (Orpheus original) | `.tzx` | Stock 48K: select Mike with `1`, keyboard with `5` and start with `0`. The room opens with the Action, Talk and Walk commands and the characters move around the room. (`The Young Ones (Orpheus, OR).tzx`) |
 | 🟢 | Universal Hero (Mastertronic original) | `.tzx` | Loads, stops tape playback automatically, and enters gameplay in both 48K and 128K. Raw loads that require real ROM behavior run through the tape signal |
+| 🟢 | Umbra (128K only) | `.tap` | Original 128K, Instant Load On and Off: the tape ends at the title. Space opens the flight display, J jumps to Ishtar and a Kestrel attacks. (`umbra.tap`) |
 | 🟢 | Uridium and Uridium Plus (Hewson original) | `.tzx` | Both releases preserve their intentionally malformed BASIC headers under native ROM loading and reach the animated title sequence from 48K and 128K startup; Uridium auto-stops at its completed handoff and Uridium Plus ends cleanly |
 | 🟢 | V (Ocean original) | `.tzx` | Native ROM loading completes, ends the tape cleanly, and reaches the control-selection menu |
 | 🟢 | Virus (Firebird original) | `.tzx` | Mounted protected loading completes, ends the tape cleanly, and reaches the title/input prompt |
@@ -518,6 +519,7 @@ name the setting does not establish that both settings were tested.
 | 🟢 | Dun Darach | `.sna` | Restores the options menu in stock 48K. Selecting option 1 enters the city, and walking scrolls the street. |
 | 🟢 | Everyone's a Wally | `.sna` | Keyboard selection and start enter the game and show Wally's inventory and endurance display. |
 | 🟢 | Excalibur | `.sna` | Restores at the retry prompt. In stock 48K, answer `Y` and press Enter, then enter `LOOK` to inspect the hut and `NORTH` to reach the grass-bordered track. Both checkpoints were reproduced in Fuse. Answering `N` at the retry prompt exits to the Sinclair start screen (`exalibur.sna`). |
+| 🟠 | FUCK (Conradorre Soft / Hacker Junior) | `.z80` | The display changes during a 608-frame run. Gameplay is unconfirmed. (`FUCK (19xx)(Conradorre Soft - Hacker Junior)(128K)[a][adult].z80`) |
 | 🟢 | Fairlight | `.z80` | Restores the title. Isvar crosses the opening courtyard and enters the stairwell. |
 | 🟢 | Fairlight II (Z80 and two SNA snapshots) | `.z80`, `.sna` | Both title snapshots start play and allow a room transition. The in-game SNA resumes with responsive movement. |
 | 🟢 | Firelord | `.sna` | Restores the selection menu. Keyboard selection and Start lead to responsive movement in the opening woodland area. |
@@ -561,6 +563,7 @@ name the setting does not establish that both settings were tested.
 | 🟢 | Contact Sam Cruise | `.sna` | Snapshot reaches active gameplay and remains stable |
 | 🟢 | Contact Sam Cruise (Z80) | `.z80` | Restores to the street and keyboard movement enters a building (`samcrui.z80`) |
 | 🟢 | Cybernoid: The Fighting Machine | `.sna`, `.z80` | Both snapshots reach the title/control screen; the 128K Z80 remains responsive with good AY audio (`Cybernoid_The_Fighting_Machine_1988_Hewson_Consultants_a_128K.z80`) |
+| 🟢 | Cyclone | `.sna` | Stock 48K: 2 selects keyboard and 6 starts the game. Flight input changes the view from the helicopter cockpit. (`Cyclone.sna`) |
 | 🟢 | Dan Dare | `.sna` | Snapshot reaches the title screen and remains stable for 2,000 frames (`dandare.sna`) |
 | 🟢 | Dan Dare III | `.sna` | Snapshot reaches the controller-selection menu and remains stable for 2,000 frames (`dandare3.sna`) |
 | 🟢 | Danger Mouse in Double Trouble | `.z80` | Fresh stock 48K capture from the verified original tape. Restores the clean control menu, starts the jungle stage, and accepts input through the first scored encounter (`dm.z80`). |
@@ -575,6 +578,7 @@ name the setting does not establish that both settings were tested.
 | 🟢 | The Fourth Protocol (Parts 1–3) | `.z80` | Stock 48K restores the first two parts to the icon desktop and the office menu respectively, matching the tapes. Part 3 asks for the warehouse number from the previous section. (`fourthp1.z80`, `fourthp2.z80`, `fourthp3.z80`) |
 | 🟢 | The Fourth Protocol (code prompt) | `.sna` | Stock 48K restores the code-length question and the Firebird, Phoenix or Cricket hint. The code was not entered. (`protocol.sna`) |
 | 🟢 | Elite | `.sna`, `.z80` | Both snapshots reach the commander prompt and remain stable (`Elite.sna`, `Elite128.z80`) |
+| 🟠 | Erotic Line | `.z80` | Restores, but the screen stays static through 608 frames including a Space press. Gameplay is unconfirmed. (`Erotic Line (1995)(SOFTEC)(RO)[adult].z80`) |
 | 🟢 | Exolon | `.sna`, `.szx`, `.z80` | All three snapshot forms load and reach the title/control screen; the SNA and Z80 run with 128K audio |
 | 🟢 | Feud | `.z80` | Snapshot reaches the control menu and remains stable |
 | 🟢 | Flying Shark | `.sna` | Repaired from the matching original tape image; player selection, active gameplay, repeated fire, life loss, and the high-score screen pass a 1,500-frame acceptance run (`flyshark.sna`) |
@@ -639,6 +643,7 @@ name the setting does not establish that both settings were tested.
 | 🟢 | Trantor | `.sna` | Stock 48K finishes the opening animation and reaches the same menu as the tape. Redefining the keys and selecting Play gives responsive movement and flamethrower combat in the opening stage (`Trantor.sna`) |
 | 🟢 | Trashman | `.sna` | Stock 48K matches the tape through all five Montague Road bins and the Pulteney Road briefing (`Trashman.sna`) |
 | 🟢 | WEC Le Mans | `.sna` | Snapshot reaches the control-selection menu and remains stable (`lemans.sna`) |
+| 🟠 | Maria | `.z80` | The display changes during a 608-frame run. Gameplay is unconfirmed. (`Maria (19xx)(-)(128K)[adult].z80`) |
 | 🟢 | Match Day II | `.sna` | Snapshot reaches the options screen and remains stable for 2,000 frames (`matchda2.sna`) |
 | 🟢 | Mayhem | `.sna` | Snapshot reaches the title screen and remains stable (`MAYHEM.SNA`) |
 | 🟢 | Movie | `.sna` | Keyboard input advances the intro to the opening isometric room with the player and action HUD (`movie.sna`) |
@@ -724,8 +729,11 @@ name the setting does not establish that both settings were tested.
 
 | Status | Title / release | Format | Verified checkpoint and notes |
 | :---: | --- | --- | --- |
+| 🟠 | Always on My Mind (Coolguys) | `.z80` | The display stays static while the beeper produces 20,721 events in 300 frames. Playback to the end is unverified. (`Always on My Mind (19xx)(Coolguys).z80`) |
 | 🟢 | [AY 3 Demo (Trash Soft)](https://worldofspectrum.net/item/0007260/) | `.z80` | On original 128K, Space advances from the animated analyzer to the channel display and scroller. `1`–`9` select tunes, Space silences playback, and Spectrum Break + Symbol Shift exits to BASIC. Frame stepping and 1 ms and 8 ms slices produced identical video, timestamped AY writes and unclipped PCM over 18,000 frames covering both screens and all nine tune selections |
 | 🟢 | [AY 3-8910 Demo (John Dalthon)](https://worldofspectrum.net/item/0007259/) | `.z80` | On original 128K, `1`–`9`, `0`, `A` and `B` select different music while the Part Two artwork and scroller stay on screen. Frame stepping and 1 ms and 8 ms slices produced identical video, timestamped AY writes and unclipped PCM over 18,000 unattended frames and 9,000 frames with tune changes |
+| 🟠 | BBC 2 Animation | `.z80` | The display changes during a 608-frame run. A full loop is unverified. (`BBC 2 Animation (19xx)(-).z80`) |
+| 🟠 | Big Bang (The Lords) | `.z80` | The 128K snapshot restores and the display changes over 608 frames. The ending is unverified. (`Big Bang (19xx)(Lords, The)(128K)(NL)(en)[a].z80`) |
 | 🟢 | [Border Demo (Busy)](https://busy.speccy.cz/tvorba/bordemo.htm) | `.tap` | Normal Load Tape uses the ROM-driven BASIC path in stock 48K. The opening stripes match forced ROM playback pixel for pixel. Verified the later moving stripes, shutter, rainbow and paper expansion, then the technical notes, ending and return to the opener. From the same startup with equal T-state budgets, frame stepping and 1 ms and 8 ms slices produced identical raster frames and timestamped ULA border writes over 19,565 frames |
 | 🟢 | [Iron Maiden (SSC)](https://worldofspectrum.net/item/0007488/) | `.sna`, `.z80` | `P` opens the silent picture and scroller; `Space` starts the picture sequence with beeper audio. Verified with `ironmaid (SSC).sna` in 48K and the archived `.z80` in original 128K. For each snapshot, frame stepping and 1 ms and 8 ms slices produced identical frames and unclipped PCM |
 | 🟢 | Judgement Day 3 (Pentagram) | `.z80` | The snapshot restores as original 128K. Press Space to advance from the animated credits through the chart pages and back to the first chart. The animated title and scrolling commentary render throughout. Frame stepping and 1 ms and 8 ms slices with frame-aligned input produced identical raster frames and unclipped AY audio over 12,650 frames |
@@ -735,6 +743,7 @@ name the setting does not establish that both settings were tested.
 | 🟢 | Spectrum Video Stress (48K and 128K) | `.sna` | Both snapshots restore in their matching stock models. The IRQ and pass counters advance and the pixel pattern changes between captures at 750 and 1,500 frames (`SpectrumVideoStress_48K.sna`, `SpectrumVideoStress_128K.sna`). This checks the diagnostic workload, not Windows presentation FPS. |
 | 🟢 | Strip | `.sna` | In stock 48K, keys `1`–`3` select display settings and `4`/`5` trigger visual effects. Frame stepping and 1 ms and 8 ms slices produced identical video and silent PCM over 9,000 frames including key presses (`strip_d.sna`) |
 | 🟢 | The Beeper Demo (Mister Beep) | `.tap` | All ten parts load in stock 48K, including the digital part and the automatic finale. At each music prompt, stop the tape with `F5`, press `M` to play, then silence the music and press `Q` followed by `F5` to load the next part. Leaving the tape running can skip the next record. From matching checkpoints, about five seconds per part produced identical beeper edges and unclipped PCM with frame stepping and 1 ms and 8 ms slices. The tape ends cleanly |
+| 🔴 | Sonic the Hedgehog 3 Intro | `.z80` | Derby rejects Z80 v3 hardware mode 6 before the first frame. (`Sonic the Hedgehog 3 Intro (1998)(Koutsoudis, Anestis)(128K)(GR)(en).z80`) |
 | 🟢 | [Waiter, Waiter (Coolguys)](https://worldofspectrum.net/item/0007841/) | `.sna` | In stock 48K, the comic stays on screen while the text loops with beeper music. Space pauses and resumes; `0` fast-forwards and `1` reverses. Verified the wrap at normal speed after using fast-forward to reach the final lines. Frame stepping and 1 ms and 8 ms slices matched pixel for pixel, with identical beeper edge timing and unclipped PCM over 18,000 frames including scroll controls |
 | 🟢 | [Wicked (Cat-Man)](https://worldofspectrum.net/item/0007847/) | `.sna`, `.z80` | In stock 48K, the single ribbon gives way to several animated ribbons after a short beeper passage; the later animation continues silently. `wicked.sna` produced identical raster frames, beeper edge timings and unclipped PCM across frame stepping and 1 ms and 8 ms slices over 18,000 frames. The archived `.z80` matched the visuals and beeper edge count in a 9,000-frame cross-check |
 | 🟢 | [Yazz (Alfa Soft)](https://worldofspectrum.net/item/0007858/) | `.z80` | In stock 48K, sampled beeper music loops under the static title. The demo does not scan the keyboard during playback; testing all 40 matrix keys left the output unchanged. Frame stepping and 1 ms and 8 ms slices produced identical video, beeper edge timing and unclipped PCM over 18,000 frames, with no audio sample-clock drift |
@@ -745,7 +754,7 @@ name the setting does not establish that both settings were tested.
 | :---: | --- | --- | --- |
 | 🟢 | After the War (English) | `.dsk` | The +3 Loader boots the two-part selector. Choose `1` for Part I and `1` again at the English menu to start the opening street fight. (`After The War (English).dsk`) |
 | 🟢 | Batman - The Movie | `.dsk` | +3 Loader: press 1 for keyboard, then 1 to start. Verified movement and jumping in Level 1, Axis Chemical Plant, using the original disk image. (`Batman - The Movie.dsk`) |
-| 🟠 | Cyberball (orig. release) | `.dsk` | The +3 Loader reaches the control selector. Choosing keyboard opens the key-definition prompts. Match play is unverified. (`Cyberball (orig. release).dsk`) |
+| 🟢 | Cyberball (orig. release) | `.dsk` | +3 Loader: selected keyboard, defined QAOP and Space and started a match. The kick-off plays and the match clock counts down from 3:00 to 2:50. (`Cyberball (orig. release).dsk`) |
 | 🟠 | The Bard's Tale (Sides A and B) | `.dsk` | In the +3 Loader, Side A opens the Guild of Adventurers with its party and Side B opens Party Merger. Both boot independently; a party transfer was not tested. (`The Bard's Tale - Side A.dsk`, `The Bard's Tale - Side B.dsk`) |
 | 🟢 | Captain Blood (Exxos) | `.dsk` | Loads through the +3 Loader from read-only drive A: and enters gameplay |
 | 🟢 | Carrier Command (original) | `.dsk` | Boots through the +3 Loader. The manual-word challenge accepts the correct answer and the Action Game starts at Taksaven. |
@@ -768,6 +777,7 @@ name the setting does not establish that both settings were tested.
 | 🟠 | The Secret of Monkey Island (discs 1–3) | `.mgt` | On original 128K with +D, Disc 1 boots through `128 BASIC` and G+DOS `RUN` into playable Part One. Guybrush can enter the SCUMM Bar and continue through LeChuck's cutscene into town. Separately, booting Disc 2 prompts for Disc 3; replacing it with F8 and pressing Enter continues to the title without resetting. Disc 3 also boots independently. The gameplay-triggered swap is still unverified; no compatible checkpoint near the prompt was available |
 | 🟢 | Toobin' (+3) | `.dsk` | Boots through the +3 Loader. Press `0` twice to confirm controls and `Q` to start a single-player river run. Paddling with `Z` and `X` changes player position and score compared with an idle run (`Toobin'.dsk`). |
 | 🟢 | Total Eclipse (Incentive original) | `.dsk` | Boots through the +3 Loader from read-only drive A:. Keyboard selection and Enter start the 3D mission. The separate manual PDF is reference material, not emulator media (`Total Eclipse (Incentive, OR).dsk`) |
+| 🟢 | Umbra (+3) | `.dsk` | Boot from drive A: with the +3 Loader. Space opens the flight display. J starts the hyperspace countdown, followed by arrival at Ishtar and a Kestrel attack. (`umbra-plus3.dsk`) |
 
 ## Replay Images
 
