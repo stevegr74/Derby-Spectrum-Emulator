@@ -1862,7 +1862,8 @@ namespace Derby.Tape
                 return false;
             }
 
-            internal static bool HasBasicContinuationAfterUsr(byte[] program, ushort programLength, ushort autoStartLine)
+            internal static bool HasBasicContinuationAfterUsr(byte[] program, ushort programLength, ushort autoStartLine,
+                bool requireLaterLoad = false)
             {
                 bool sawUsr = false;
                 foreach (BasicLine line in ParseLinesFromData(program, programLength))
@@ -1879,7 +1880,11 @@ namespace Derby.Tape
                         if (statement[0] == "DATA")
                             continue;
                         if (sawUsr)
-                            return true;
+                        {
+                            if (!requireLaterLoad || statement[0] == "LOAD")
+                                return true;
+                            continue;
+                        }
 
                         sawUsr = statement.Count >= 3 && statement[0] == "RANDOMIZE" && statement[1] == "USR";
                     }

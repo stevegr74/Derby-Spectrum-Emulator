@@ -87,10 +87,20 @@ namespace Derby.Tape
                     "BASIC assigns a USR result; preserve the ROM calculator and return context.");
 
             if (canStartNativeRom && TapLoader.LeadingBasicUsesUsrInStatement(blocks, "RANDOMIZE", requireVal: true))
+            {
+                // Returning stages can use the 128 BASIC paging stub as scratch
+                // RAM. Keep paging available, but let 48 BASIC handle later LOADs.
+                if (TapLoader.Use128kTapeLoadMode(machine) && TapLoader.LeadingBasicContinuesAfterUsr(blocks, requireLaterLoad: true))
+                    return new TapeLoadPlan(
+                        TapeLoadStrategy.RomBootstrapMounted,
+                        TapeLoadPlanReason.ReturningUsrValRequires48Basic,
+                        "A USR VAL stage returns to BASIC for another LOAD; keep the return stack independent of the 128 BASIC paging stub.");
+
                 return new TapeLoadPlan(
                     TapeLoadStrategy.RomBootstrapMounted,
                     TapeLoadPlanReason.UsrValRequiresRom,
                     "USR depends on VAL evaluating BASIC text in the live ROM workspace.");
+            }
 
             if (TapLoader.CanLoadAllStandardTapeBlocks(blocks))
             {

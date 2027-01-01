@@ -115,13 +115,14 @@ namespace Derby.Tape
                 : 0;
             int basicInkeyReads = basicInkeyReadsThisFrame;
             basicInkeyReadsThisFrame = 0;
-            // A slower animated menu can scan several rows between records.
-            // Require repeated scans of distinct rows and no other possible
-            // EAR reads. Never use this evidence to interrupt an active signal.
+            // An interrupt-driven menu may check each row only once a frame.
+            // Accept that rate only on a new file's pilot, never during data.
+            // In a gap, keep the stronger repeated-scan requirement.
             int rowCount = BitOperations.PopCount(keyRowsThisFrame);
-            bool repeatedKeyScan = rowCount >= 2 && keyBitReadsThisFrame >= 2 * rowCount &&
+            bool repeatedKeyScan = rowCount >= 2 &&
                 earSensitiveReadsThisFrame == (ulong)keyBitReadsThisFrame &&
-                tape?.IsBetweenStandardRecords == true;
+                (tape?.IsNextFilePilot == true ||
+                 (tape?.IsBetweenStandardRecords == true && keyBitReadsThisFrame >= 2 * rowCount));
             keyBitReadsThisFrame = 0;
             keyRowsThisFrame = 0;
 

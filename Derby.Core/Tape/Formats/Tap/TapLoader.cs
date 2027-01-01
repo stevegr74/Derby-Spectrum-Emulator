@@ -372,7 +372,7 @@ namespace Derby.Tape
                    BasicBootstrapExecutor.HasUsrInStatement(program, header.ProgramLength, header.AutoStartLine, keyword, requireVal);
         }
 
-        internal static bool LeadingBasicContinuesAfterUsr(IReadOnlyList<TapeBlock> blocks)
+        internal static bool LeadingBasicContinuesAfterUsr(IReadOnlyList<TapeBlock> blocks, bool requireLaterLoad = false)
         {
             int index = 0;
             while (index < blocks.Count && blocks[index].Kind == TapeBlockKind.Metadata)
@@ -383,7 +383,7 @@ namespace Derby.Tape
 
             TapHeaderInfo header = ParseHeaderInfo(blocks[index]);
             return header.Type == ProgramType && header.AutoStartLine < 32768 &&
-                   BasicBootstrapExecutor.HasBasicContinuationAfterUsr(program, header.ProgramLength, header.AutoStartLine);
+                   BasicBootstrapExecutor.HasBasicContinuationAfterUsr(program, header.ProgramLength, header.AutoStartLine, requireLaterLoad);
         }
 
         internal static TapeLoadPlanReason? GetTrailingCodeConflict(

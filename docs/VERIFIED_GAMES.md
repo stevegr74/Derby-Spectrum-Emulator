@@ -788,7 +788,7 @@ name the setting does not establish that both settings were tested.
 | 🟠 | BBC 2 Animation | `.z80` | The display changes during a 608-frame run. A full loop is unverified. (`BBC 2 Animation (19xx)(-).z80`) |
 | 🟠 | Always on My Mind (Coolguys) | `.sna` | The pagoda scene stays on screen while the beeper produces over 700,000 writes in 11,100 frames. The end of the tune is unconfirmed. (`always demo.sna`) |
 | 🟢 | Candy Girl | `.tap` | Original 128K, Instant On: the tape finishes and the slideshow advances through several different portraits. (`CANDY_GI.TAP`) |
-| 🟢 | Insane | `.tap` | Original 128K, Instant On: the tape finishes, the credits scroll below the logo and the AY channels change pitch. (`INSANE.TAP`) |
+| 🟢 | Insane | `.tap` | Original 128K, Instant Load on and off: the tape stops during the scrolling credits. Press `Space` for the information pages, then `Enter` to start the demo. Both keys restart the tape automatically. The animated title and fractal effects run, and the remaining records load through tape end. (`INSANE.TAP`) |
 | 🟢 | Sgt. Pepper demos 1 to 7, 10 and 11 | `.sna` | All nine snapshots run in stock 48K. At the save prompt, type `0` and press Enter. In Demo 5, repeat this if the input line is still blank. The demos combine moving sprites, graphics and scrolling messages. (`pepper1.sna`, `pepper2.sna`, `pepper3.sna`, `pepper4.sna`, `pepper5.sna`, `pepper6.sna`, `pepper7.sna`, `pepper10.sna`, `pepper11.sna`) |
 | 🟢 | Stranger (GIL) | `.sna` | The opening portrait gives way to the animated face and scrolling text. (`Stranger (GIL).sna`) |
 | 🟢 | Stranger 2 | `.z80` | The greeting scrolls across the top of the blue title screen. (`Stranger 2.z80`) |
