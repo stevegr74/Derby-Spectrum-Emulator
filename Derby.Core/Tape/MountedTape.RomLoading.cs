@@ -384,24 +384,14 @@ namespace Derby.Tape
             bool isSyncLoopTrap,
             bool hasUnstructuredStandardRomLoadContext)
         {
-            if (isSyncLoopTrap)
-                return PeekWord(machine, cpu.Regs.SP);
+            if (!isSyncLoopTrap && hasUnstructuredStandardRomLoadContext &&
+                machine.HasPendingMountedLoadUsrContinuation &&
+                machine.PendingMountedLoadUsrContinuationRequiresUsrReturnAddress)
+                return machine.RomProfile.TapeReturnAddress;
 
-            if (machine.HasPendingMountedLoadUsrContinuation)
-            {
-                if (hasUnstructuredStandardRomLoadContext &&
-                    machine.PendingMountedLoadUsrContinuationRequiresUsrReturnAddress)
-                {
-                    return machine.RomProfile.TapeReturnAddress;
-                }
-
-                return PeekWord(machine, cpu.Regs.SP);
-            }
-
-            if (hasUnstructuredStandardRomLoadContext)
-                return PeekWord(machine, cpu.Regs.SP);
-
-            return machine.RomProfile.TapeReturnAddress;
+            // LD-BYTES normally pushes the ROM cleanup address. A caller
+            // entering after PUSH HL leaves its own return address on top.
+            return PeekWord(machine, cpu.Regs.SP);
         }
 
         public BootstrapTapeLoadResult TryConsumeBootstrapLoad(
