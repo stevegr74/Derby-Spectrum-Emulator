@@ -132,6 +132,10 @@ namespace Derby.Tape
             IsInTrailingSilenceAfterConsumedData &&
             FindNextPlaybackBlockIndex(nextBlockIndex) == blocks.Count;
 
+        internal bool IsBetweenStandardRecords =>
+            earPlaybackState == EarPlaybackState.Pause &&
+            earPlaybackBlockIndex >= 0 && completedRomLoadableBlockIndex == earPlaybackBlockIndex &&
+            earNextBlockIndexAfterPause == nextBlockIndex && IsAtUnclaimedRomRecord;
         private bool IsInTrailingSilenceAfterClaimedRomRecord =>
             IsInTrailingSilenceAfterConsumedData && blocks[earPlaybackBlockIndex].CanUseRomLoadTrap;
 

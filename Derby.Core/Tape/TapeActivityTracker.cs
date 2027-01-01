@@ -1,3 +1,5 @@
+using System.Numerics;
+
 namespace Derby.Tape
 {
     internal sealed class TapeActivityTracker
@@ -13,7 +15,9 @@ namespace Derby.Tape
             bool AwaitingPostResumeHandoff,
             bool AwaitingProtectedLoaderRead,
             int AutomaticResumeReads,
-            int BasicInkeyReadsThisFrame = 0);
+            int BasicInkeyReadsThisFrame = 0,
+            int KeyBitReadsThisFrame = 0,
+            byte KeyRowsThisFrame = 0);
 
         public ulong PortReadCount { get; set; }
         public ulong PortReadCountAtFrameStart { get; set; }
@@ -27,10 +31,17 @@ namespace Derby.Tape
         public int AutomaticResumeReads { get; set; }
 
         private int basicInkeyReadsThisFrame;
+        private int keyBitReadsThisFrame;
+        private byte keyRowsThisFrame;
 
-        public void RecordPortRead(bool keyboardOnly, bool basicInkeyRead = false)
+        public void RecordPortRead(bool keyboardOnly, bool basicInkeyRead = false, byte selectedRow = 0)
         {
             PortReadCount++;
+            if (!keyboardOnly && BitOperations.IsPow2((uint)selectedRow))
+            {
+                keyBitReadsThisFrame++;
+                keyRowsThisFrame |= selectedRow;
+            }
             if (keyboardOnly)
             {
                 KeyboardOnlyPortReadCount++;
@@ -104,6 +115,15 @@ namespace Derby.Tape
                 : 0;
             int basicInkeyReads = basicInkeyReadsThisFrame;
             basicInkeyReadsThisFrame = 0;
+            // A slower animated menu can scan several rows between records.
+            // Require repeated scans of distinct rows and no other possible
+            // EAR reads. Never use this evidence to interrupt an active signal.
+            int rowCount = BitOperations.PopCount(keyRowsThisFrame);
+            bool repeatedKeyScan = rowCount >= 2 && keyBitReadsThisFrame >= 2 * rowCount &&
+                earSensitiveReadsThisFrame == (ulong)keyBitReadsThisFrame &&
+                tape?.IsBetweenStandardRecords == true;
+            keyBitReadsThisFrame = 0;
+            keyRowsThisFrame = 0;
 
             // Let authored stop markers and the silence after the last consumed
             // record finish without inserting another automatic stop.
@@ -138,7 +158,7 @@ namespace Derby.Tape
                 return false;
             }
 
-            bool sustainedKeyboardOnlyWait =
+            bool sustainedKeyboardOnlyWait = repeatedKeyScan ||
                 keyboardOnlyReadsThisFrame > (ulong)activityReadsPerFrame &&
                 earSensitiveReadsThisFrame <= (ulong)activityReadsPerFrame;
             // An ordinary ROM interrupt scan is not evidence of a BASIC wait.
@@ -217,6 +237,8 @@ namespace Derby.Tape
             AwaitingProtectedLoaderRead = false;
             AutomaticResumeReads = 0;
             basicInkeyReadsThisFrame = 0;
+            keyBitReadsThisFrame = 0;
+            keyRowsThisFrame = 0;
         }
 
         public QuickState CaptureQuickState() => new QuickState(
@@ -230,7 +252,9 @@ namespace Derby.Tape
             AwaitingPostResumeHandoff,
             AwaitingProtectedLoaderRead,
             AutomaticResumeReads,
-            basicInkeyReadsThisFrame);
+            basicInkeyReadsThisFrame,
+            keyBitReadsThisFrame,
+            keyRowsThisFrame);
 
         public void RestoreQuickState(QuickState state)
         {
@@ -245,6 +269,8 @@ namespace Derby.Tape
             AwaitingProtectedLoaderRead = state.AwaitingProtectedLoaderRead;
             AutomaticResumeReads = state.AutomaticResumeReads;
             basicInkeyReadsThisFrame = state.BasicInkeyReadsThisFrame;
+            keyBitReadsThisFrame = state.KeyBitReadsThisFrame;
+            keyRowsThisFrame = state.KeyRowsThisFrame;
         }
     }
 }

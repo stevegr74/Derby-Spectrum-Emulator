@@ -211,6 +211,61 @@ namespace Derby.Tests
         }
 
         [Theory]
+        [InlineData(0xFB, 0x57, false, true)]  // Two rows, two different key bits
+        [InlineData(0xDF, 0x47, false, false)] // One row only
+        [InlineData(0xFB, 0x77, false, false)] // BIT 6,A samples EAR
+        [InlineData(0xFB, 0x57, true, false)]  // A separate loader read
+        public void SlowKeyScan_OnlyHoldsTheGapBetweenRecords(
+            byte secondRow, byte bitTest, bool sampleEar, bool shouldStop)
+        {
+            string tempFolder = CreateTempRoms();
+            try
+            {
+                var machine = new SpectrumMachine(tempFolder);
+                TapeBlock first = TapeBlock.CreateData([0x80, 0x80], 100, 200, 10, 10, 10, 20, 8, 1000);
+                TapeBlock second = TapeBlock.CreateData([0x81, 0x81], 100, 60000, 10, 10, 10, 20, 8, 0);
+                var tape = new MountedTape("handoff.tzx", [first, second]);
+                machine.MountTape(tape);
+
+                // Sample the first pilot, then alternate rows with a delay
+                // between scans, below the tight polling threshold.
+                ushort pc = 0x8000;
+                byte[] code = [
+                    0x06, 0x80, 0xDB, 0xFE, 0x10, 0xFC, // 128 reads
+                    0x3E, 0xDF, 0xDB, 0xFE, 0xCB, 0x47, 0xCA, 0x06, 0x80,
+                    0x3E, secondRow, 0xDB, 0xFE, 0xCB, bitTest, 0xC2, 0x18, 0x80,
+                    0x06, 0x00, 0x10, 0xFE, // DJNZ delay
+                    0xC3, 0x06, 0x80
+                ];
+                foreach (byte value in code)
+                    machine.PokeMemory(pc++, value);
+                machine.Cpu.Regs.PC = 0x8000;
+                machine.ExecuteFrame();
+                Assert.True(tape.IsBetweenStandardRecords);
+
+                for (int frame = 0; frame < 3; frame++)
+                {
+                    if (sampleEar)
+                        machine.DebugReadPort(0xFFFE);
+                    machine.ExecuteFrame();
+                }
+
+                Assert.Equal(shouldStop, tape.IsPlaybackPaused);
+                if (shouldStop)
+                {
+                    Assert.Equal(TapeTransportState.Playing, machine.ToggleTapeTransport());
+                    for (int frame = 0; frame < 4; frame++)
+                        machine.ExecuteFrame();
+                    Assert.Equal(TapeTransportState.Playing, machine.TapeTransportState);
+                }
+            }
+            finally
+            {
+                Directory.Delete(tempFolder, true);
+            }
+        }
+
+        [Theory]
         [InlineData(false, 0xC9, true)]
         [InlineData(true, 0xC9, true)]
         [InlineData(true, 0xE6, false)]

@@ -1340,7 +1340,9 @@ namespace Derby
                     RomProfile.IsKeyboardScanPortRead(cpu.Regs.PC) &&
                     RomProfile.IsBasicInkeyKeyboardScanCaller(
                         (ushort)(PeekMemory(cpu.Regs.SP) | (PeekMemory((ushort)(cpu.Regs.SP + 1)) << 8)));
-                tapeActivity.RecordPortRead(keyboardOnlyRead, basicInkeyRead);
+                byte rows = !keyboardOnlyRead && mountedTape.IsBetweenStandardRecords &&
+                    IsConditionalKeyBitTest() ? (byte)~high : (byte)0;
+                tapeActivity.RecordPortRead(keyboardOnlyRead, basicInkeyRead, rows);
                 TryAutomaticallyResumeTapeForRomLoaderRead(
                     sampleTStates,
                     isEarSensitiveRead: !keyboardOnlyRead);
@@ -1375,6 +1377,17 @@ namespace Derby
                 Trace?.Invoke(
                     $"[TapeTransport] Auto-resume frame={FrameCount} pc=0x{cpu.Regs.PC:X4} {activeTape.DebugPlaybackState}");
             }
+        }
+
+        // IN A,(FE) / BIT b,A / JP Z or NZ. BIT preserves A, so this is
+        // evidence of polling, not proof that the loader discarded EAR.
+        private bool IsConditionalKeyBitTest()
+        {
+            ushort pc = cpu.Regs.PC;
+            return PeekMemory((ushort)(pc - 2)) == 0xDB && PeekMemory((ushort)(pc - 1)) == 0xFE &&
+                PeekMemory(pc) == 0xCB &&
+                PeekMemory((ushort)(pc + 1)) is 0x47 or 0x4F or 0x57 or 0x5F or 0x67 &&
+                PeekMemory((ushort)(pc + 2)) is 0xCA or 0xC2;
         }
 
         private bool IsKeyboardOnlyAccumulatorRead()
