@@ -95,6 +95,16 @@ disk work need not wait if hardware access delays the EAR comparison.
 - Done when each supported read-only path has reproducible expected results and
   the remaining controller or hardware gaps are documented.
 
+## Milestone 48 - Quick State Snapshot Export
+
+- Add **Export snapshot…** to the Quick State Manager for occupied slots,
+  including Quick Save. Export the saved position without loading it into the
+  running machine or changing the slot.
+- Offer only snapshot formats that support the saved machine. Explain which
+  tape, disk or peripheral state the chosen format cannot preserve before saving.
+- Verify that the exported file opens after a restart without the original
+  Quick State and resumes at the saved position.
+
 ## Evidence and Regression Tests
 
 Record the diagnostic version, provenance, machine, ROM and timing variant, and
