@@ -70,6 +70,7 @@ namespace Derby.Tape
                             TapeLoadPlanReason.PrintUsrRequiresRom or
                             TapeLoadPlanReason.LetUsrRequiresRom or
                             TapeLoadPlanReason.UsrValRequiresRom or
+                            TapeLoadPlanReason.ReturningUsrValRequires48Basic or
                             TapeLoadPlanReason.OverlappingCodeStagesRequireNativeLoad or
                             TapeLoadPlanReason.ProtectedMachineCodeHandoffRequiresNativeLoad or
                             TapeLoadPlanReason.HeaderlessContinuationRequiresNativeLoad or
@@ -93,7 +94,8 @@ namespace Derby.Tape
                             use48Basic: plan.ReasonCode is TapeLoadPlanReason.CodeLoadReplacesRomWorkspace or
                                 TapeLoadPlanReason.CodeLoadReplaces128RomSwap or
                                 TapeLoadPlanReason.BasicChannelBootstrapRequires48Basic or
-                                TapeLoadPlanReason.BasicRomSwapOverwriteRequires48Basic ||
+                                TapeLoadPlanReason.BasicRomSwapOverwriteRequires48Basic or
+                                TapeLoadPlanReason.ReturningUsrValRequires48Basic ||
                                 (plan.ReasonCode == TapeLoadPlanReason.LineZeroContinuationRequiresNativeLoad &&
                                  TapLoader.LineZeroContinuationCallsFixedBasicWorkspace(blocks)),
                             loadCode: plan.ReasonCode == TapeLoadPlanReason.LeadingCodeRequiresNativeLoad,

@@ -232,6 +232,15 @@ namespace Derby.Tape
             nextBlockIndex == earPlaybackBlockIndex &&
             IsStreamingRomLoadableStandardData;
 
+        // A live ROM read can release the completed-record marker. Use the
+        // physical header/data boundary, not the trap cursor, for menu waits.
+        internal bool IsNextFilePilot =>
+            earPlaybackState == EarPlaybackState.Pilot && earPlaybackBlockIndex >= 2 &&
+            nextBlockIndex == earPlaybackBlockIndex && IsStreamingRomLoadableStandardData &&
+            IsHeaderBlock(blocks[earPlaybackBlockIndex]) &&
+            blocks[earPlaybackBlockIndex - 1].CanUseRomLoadTrap &&
+            IsHeaderBlock(blocks[earPlaybackBlockIndex - 2]);
+
         internal bool IsHeaderPilotAfterBasicProgram
         {
             get

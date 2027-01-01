@@ -109,9 +109,11 @@ focused checks for:
 - idle frames may separate positive evidence but cannot create it, while an
   EAR-sensitive read cancels accumulated evidence;
 - keyboard loops that discard EAR with either `AND` or `OR` are recognized;
-- during the pause between standard records, repeated single-bit key tests
-  across at least two keyboard rows can also indicate a wait. Another possible
-  EAR read cancels that evidence. The tape holds its position in the pause;
+- during a gap between standard records, a menu must scan at least two
+  keyboard rows repeatedly. During the next standard file's header pilot,
+  one scan per row per frame is enough for an animated menu. Both checks
+  require conditional tests of keyboard bits, with no other possible EAR
+  reads. Neither applies during data or a data block's pilot;
 - automatic ROM resume requires a genuine automatic handoff and preserves the
   exact pulse/EAR cursor;
 - protected synchronization holds require a pure-tone/pulse-sequence/custom-data
@@ -127,6 +129,10 @@ focused checks for:
   byte-copy accelerated and remains available to the exact pulse/EAR path;
 - 128K hybrid bootstrap keeps the ROM `BANK_M` mirror aligned with the active
   ROM-1 paging latch before paging-aware loaded code begins execution;
+- on original 128K, a BASIC loader that returns from `RANDOMIZE USR VAL`
+  to another `LOAD` starts in 48 BASIC with 128K paging still available.
+  The returning routine can then use the 128 BASIC bank-switch workspace
+  without breaking the return to the ROM;
 - unsupported mixed BASIC that depends on native 128K workspace initialization
   starts through ROM 0 and the 128 Tape Loader instead of receiving fabricated
   ROM-1-only state;

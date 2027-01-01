@@ -97,7 +97,8 @@ namespace Derby.Tape
         LetUsrRequiresRom,
         UsrValRequiresRom,
         OverlappingCodeStagesRequireNativeLoad,
-        NonStandardTimingBasicHeader
+        NonStandardTimingBasicHeader,
+        ReturningUsrValRequires48Basic
     }
 
     public sealed class TapeLoadPlan

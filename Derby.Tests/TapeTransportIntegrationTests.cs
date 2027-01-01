@@ -211,6 +211,53 @@ namespace Derby.Tests
         }
 
         [Theory]
+        [InlineData(true, 0xFB, 0x4F, false, true)]
+        [InlineData(true, 0xFD, 0x47, false, false)] // One keyboard row
+        [InlineData(true, 0xFB, 0x77, false, false)] // EAR bit
+        [InlineData(true, 0xFB, 0x47, true, false)]  // Independent EAR read
+        [InlineData(false, 0xFB, 0x47, false, false)] // Data pilot
+        public void AnimatedKeyWait_OnlyHoldsTheNextFileHeader(
+            bool header, byte secondRow, byte bitTest, bool sampleEar, bool shouldStop)
+        {
+            string dir = CreateTempRoms();
+            try
+            {
+                var machine = new SpectrumMachine(dir);
+                var blocks = TapLoader.ParseBlocks(BuildTap(
+                    BuildHeaderBlock(3, "CODE", 2, 0x9000, 0), BuildDataBlock([1, 2]),
+                    BuildHeaderBlock(3, "MORE", 2, 0x9100, 0), BuildDataBlock([3, 4])));
+                var tape = new MountedTape("menu.tap", blocks, initialBlockIndex: header ? 2 : 3);
+                machine.MountTape(tape);
+
+                // Read the signal, then scan two rows once per interrupt.
+                ushort pc = 0x8000;
+                byte[] code = [
+                    0x06, 0x80, 0xDB, 0xFE, 0x10, 0xFC,
+                    0x01, 0x78, 0x0A, 0x0B, 0x78, 0xB1, 0x20, 0xFB, // ~one frame
+                    0x3E, 0xFD, 0xDB, 0xFE, 0xCB, 0x47, 0x20, 0x01, 0xAF,
+                    0x3E, secondRow, 0xDB, 0xFE, 0xCB, bitTest, 0xC2, 0x06, 0x80,
+                    0x18, 0xE4
+                ];
+                foreach (byte value in code)
+                    machine.PokeMemory(pc++, value);
+                machine.Cpu.Regs.PC = 0x8000;
+                machine.Cpu.Regs.SP = 0xFF00;
+                machine.ExecuteFrame();
+                for (int frame = 0; frame < 5; frame++)
+                {
+                    if (sampleEar)
+                        machine.DebugReadPort(0xFFFE);
+                    machine.ExecuteFrame();
+                }
+                Assert.Equal(shouldStop, tape.IsPlaybackPaused);
+            }
+            finally
+            {
+                Directory.Delete(dir, true);
+            }
+        }
+
+        [Theory]
         [InlineData(0xFB, 0x57, false, true)]  // Two rows, two different key bits
         [InlineData(0xDF, 0x47, false, false)] // One row only
         [InlineData(0xFB, 0x77, false, false)] // BIT 6,A samples EAR

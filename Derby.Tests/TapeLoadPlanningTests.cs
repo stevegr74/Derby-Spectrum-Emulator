@@ -1308,6 +1308,33 @@ namespace Derby.Tests
         }
 
         [Theory]
+        [InlineData(SpectrumMachineModel.Spectrum128K, true, TapeLoadPlanReason.ReturningUsrValRequires48Basic)]
+        [InlineData(SpectrumMachineModel.Spectrum128K, false, TapeLoadPlanReason.UsrValRequiresRom)]
+        [InlineData(SpectrumMachineModel.Spectrum48K, true, TapeLoadPlanReason.UsrValRequiresRom)]
+        public void ReturningUsrVal_ProtectsThe128BasicReturnWhenAnotherLoadFollows(
+            SpectrumMachineModel model, bool reload, TapeLoadPlanReason expected)
+        {
+            string roms = Path.Combine(AppContext.BaseDirectory, "ROMs");
+            var machine = new SpectrumMachine(model == SpectrumMachineModel.Spectrum48K
+                ? SpectrumRomSet.Bundled48K(roms) : SpectrumRomSet.Bundled128K(roms));
+            machine.Reset(model);
+            byte[] program = BuildBasicProgram(
+                BuildBasicLine(10, Token(239), QuoteQuote(), Token(175)),
+                BuildBasicLine(20, Token(249), Token(192), Token(176), Ascii("\"32768\"")),
+                BuildBasicLine(30, Token(251)),
+                BuildBasicLine(40, reload ? Token(239) : Token(234), QuoteQuote(), Token(175)));
+            var blocks = TapLoader.ParseBlocks(BuildTap(
+                BuildHeaderBlock(0, "BOOT", (ushort)program.Length, 10, (ushort)program.Length),
+                BuildDataBlock(program),
+                BuildHeaderBlock(3, "START", 2, 0x8000, 0), BuildDataBlock([0xAF, 0xC9]),
+                BuildHeaderBlock(3, "NEXT", 2, 0x9000, 0), BuildDataBlock([0xA5, 0x5A])));
+
+            var plan = TapeLoadPlanner.Create(machine, blocks);
+            Assert.Equal(TapeLoadStrategy.RomBootstrapMounted, plan.Strategy);
+            Assert.Equal(expected, plan.ReasonCode);
+        }
+
+        [Theory]
         [InlineData(SpectrumMachineModel.Spectrum48K)]
         [InlineData(SpectrumMachineModel.Spectrum128K)]
         public void UsrVal_RomEvaluatesLiveProgramAddress(SpectrumMachineModel model)
