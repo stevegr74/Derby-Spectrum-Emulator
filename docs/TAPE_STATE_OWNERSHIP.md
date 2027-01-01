@@ -109,6 +109,9 @@ focused checks for:
 - idle frames may separate positive evidence but cannot create it, while an
   EAR-sensitive read cancels accumulated evidence;
 - keyboard loops that discard EAR with either `AND` or `OR` are recognized;
+- during the pause between standard records, repeated single-bit key tests
+  across at least two keyboard rows can also indicate a wait. Another possible
+  EAR read cancels that evidence. The tape holds its position in the pause;
 - automatic ROM resume requires a genuine automatic handoff and preserves the
   exact pulse/EAR cursor;
 - protected synchronization holds require a pure-tone/pulse-sequence/custom-data
