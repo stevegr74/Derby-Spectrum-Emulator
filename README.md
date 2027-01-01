@@ -148,6 +148,7 @@ Sinclair mappings. See the [Web Player guide](docs/WEB_PLAYER.md#touch-joystick)
 | 40 | [Tape waveform and EAR timing validation](docs/ROADMAP.md#milestone-40---tape-waveform-and-ear-validation) |
 | 41 | [AY and beeper validation](docs/ROADMAP.md#milestone-41---ay-and-beeper-validation) |
 | 42 | [Read-only disk controller validation](docs/ROADMAP.md#milestone-42---read-only-disk-controller-validation) |
+| 48 | [Export a Quick State as a snapshot image](docs/ROADMAP.md#milestone-48---quick-state-snapshot-export) |
 
 Other planned work includes broader +D compatibility, more game and demo
 validation, PAL TV calibration across the full colour range, and an optional

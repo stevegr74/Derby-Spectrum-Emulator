@@ -1654,6 +1654,41 @@ namespace Derby.Tests
             }
         }
 
+        [Theory]
+        [InlineData(0x0556, 0x053F, 0x8FFE)]
+        [InlineData(0x0562, 0x8003, 0x9000)]
+        public void MountedTap_HeaderReadReturnsThroughTheStackBuiltByTheRom(
+            ushort entry, ushort expectedPc, ushort expectedSp)
+        {
+            byte[] header = BuildHeaderBlock(type: 3, fileName: "FIRST", dataLength: 3,
+                parameter1: 0xA000, parameter2: 0x8000);
+            var machine = new SpectrumMachine(SpectrumRomSet.Bundled48K(Path.Combine(AppContext.BaseDirectory, "ROMs")));
+            machine.MountTape(new MountedTape("records.tap", TapFileParser.Parse(BuildTap(
+                header, BuildDataBlock(new byte[] { 1, 2, 3 })))));
+
+            var cpu = machine.Cpu;
+            cpu.Regs.PC = 0x8000;
+            cpu.Regs.SP = 0x9000;
+            cpu.Regs.IX = 0xA100;
+            cpu.Regs.DE = 17;
+            cpu.Regs.AF = 0x0001;
+            // Callers that skip the ROM prologue prepare AF' themselves.
+            cpu.Regs.A_ = 0;
+            cpu.Regs.F_ = 1;
+            machine.PokeMemory(0x8000, 0xCD);
+            machine.PokeMemory(0x8001, (byte)entry);
+            machine.PokeMemory(0x8002, (byte)(entry >> 8));
+            for (int i = 0; i < 24 && cpu.Regs.PC != 0x056B; i++)
+                cpu.Step();
+
+            Assert.Equal(0x056B, cpu.Regs.PC);
+            Assert.True(machine.TryServiceTapeTrap());
+            Assert.Equal(expectedPc, cpu.Regs.PC);
+            Assert.Equal(expectedSp, cpu.Regs.SP);
+            Assert.Equal(1, cpu.Regs.F & 1);
+            Assert.Equal((byte)'F', machine.PeekMemory(0xA101));
+        }
+
         [Fact]
         public void MountedTap_RomTrap_Loads_Header_Block_And_Returns_To_Rom()
         {
